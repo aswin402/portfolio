@@ -1,0 +1,19 @@
+{
+  "project": {
+    "name": "portfolio",
+    "package_manager": "bun",
+    "runtime": "bun",
+    "stack": "next-portfolio"
+  },
+  "architecture": {
+    "components": "components/s0",
+    "data": "data/portfolio.ts",
+    "routing": "app"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint"
+  }
+}
