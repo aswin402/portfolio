@@ -6,7 +6,11 @@ import ParticleRays from "@/components/ui/ParticleRays";
 import { Signature } from "@/components/ui/signature";
 import { EmailCopyButton } from "./SiteHeader";
 
-export function SiteFooter() {
+interface SiteFooterProps {
+  onConnect?: () => void;
+}
+
+export function SiteFooter({ onConnect }: SiteFooterProps) {
   const revealRef = useRef<HTMLDivElement>(null);
   const [sigPlayKey, setSigPlayKey] = useState(0);
   const [footerInView, setFooterInView] = useState(false);
@@ -72,29 +76,41 @@ export function SiteFooter() {
             />
           </div>
 
-          {/* Borderless Japanese Neo-Traditional AV Brand Logo */}
-          <div className="footer-brand-logo">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/kurohi/aswin-logo-dark.webp"
-              alt="Aswin Vishal A Japanese Neo-Traditional AV Logo"
-              className="footer-brand-logo__img"
-            />
-          </div>
-
-          <div className="footer-signature flex items-center justify-center min-h-[78px]">
-            {footerInView && (
-              <Signature
-                key={sigPlayKey}
-                text="Let's Connect"
-                color="#f2ecec"
-                fontSize={40}
-                duration={1.15}
-                stagger={0.08}
-                inView={false}
-              />
-            )}
-          </div>
+          <button
+            type="button"
+            onClick={onConnect}
+            className="footer-signature-btn"
+            aria-label="Let's Connect — go to Get in touch form"
+            data-click-bounce=""
+          >
+            <span className="footer-signature-btn__inner">
+              {footerInView ? (
+                <Signature
+                  key={sigPlayKey}
+                  text="Let's Connect"
+                  color="currentColor"
+                  fontSize={48}
+                  duration={1.15}
+                  stagger={0.08}
+                  inView={false}
+                />
+              ) : (
+                <span className="sr-only">Let&apos;s Connect</span>
+              )}
+              <svg
+                className="footer-signature-btn__arrow"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.1"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M7 17L17 7M8 7h9v9" />
+              </svg>
+            </span>
+          </button>
         </div>
       </footer>
     </div>

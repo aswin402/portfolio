@@ -408,11 +408,36 @@ export function useS0ScrollMetrics(enabled: boolean) {
       document.querySelectorAll<HTMLElement>(".case-section").forEach((sec) => {
         if (sec.classList.contains("case-section--open")) return;
         const rect = sec.getBoundingClientRect();
-        const threshold = isMobile ? 0.88 : 0.62;
+        const threshold = isMobile ? 0.94 : 0.62;
         if (rect.top < vh * threshold) {
           sec.classList.add("case-section--seen");
         } else if (!isMobile && footerRevealProgress !== 1) {
           sec.classList.remove("case-section--seen");
+        }
+
+        // Smooth sticky parallax depth + artwork drift for mobile & compact viewports
+        const norm = Math.max(-1, Math.min(1, (rect.top - headerH) / Math.max(1, vh)));
+        sec.style.setProperty("--card-parallax", `${(norm * 18).toFixed(1)}px`);
+        const nextCard = sec.nextElementSibling as HTMLElement | null;
+        if (
+          isMobile &&
+          nextCard &&
+          nextCard.classList.contains("case-section")
+        ) {
+          const nextTop = nextCard.getBoundingClientRect().top;
+          const overlap = Math.max(
+            0,
+            Math.min(1, 1 - (nextTop - headerH) / Math.max(1, vh * 0.65))
+          );
+          const scale = 1 - overlap * 0.045;
+          sec.style.setProperty("--card-stack-scale", scale.toFixed(4));
+          sec.style.setProperty(
+            "--card-stack-dim",
+            (overlap * 0.22).toFixed(3)
+          );
+        } else {
+          sec.style.setProperty("--card-stack-scale", "1");
+          sec.style.setProperty("--card-stack-dim", "0");
         }
       });
     };
@@ -439,4 +464,48 @@ export function useS0ScrollMetrics(enabled: boolean) {
       window.removeEventListener("resize", onResize);
     };
   }, [enabled]);
+}
+
+/**
+ * Lightweight IntersectionObserver that triggers smooth scroll-reveal entrances
+ * on elements marked with `[data-scroll-reveal]` across mobile and desktop tabs.
+ */
+export function useScrollReveal(key: string) {
+  useEffect(() => {
+    const nodes = Array.from(
+      document.querySelectorAll<HTMLElement>("[data-scroll-reveal]")
+    );
+    if (!nodes.length) return;
+
+    const reduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    if (reduced || typeof IntersectionObserver === "undefined") {
+      nodes.forEach((el) => el.classList.add("is-revealed"));
+      return;
+    }
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-revealed");
+            io.unobserve(entry.target);
+          }
+        }
+      },
+      { threshold: 0.08, rootMargin: "0px 0px -6% 0px" }
+    );
+
+    nodes.forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < window.innerHeight * 0.96) {
+        el.classList.add("is-revealed");
+      } else {
+        io.observe(el);
+      }
+    });
+
+    return () => io.disconnect();
+  }, [key]);
 }

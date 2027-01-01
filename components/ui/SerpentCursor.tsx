@@ -13,9 +13,18 @@ const SEGMENTS = [
   { id: "bibata-seg-7", index: 7 },
 ] as const;
 
+const EDITABLE_SELECTOR =
+  'input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, select, [contenteditable="true"]';
+
+function isEditableElement(node: EventTarget | null): boolean {
+  if (!(node instanceof Element)) return false;
+  return Boolean(node.closest(EDITABLE_SELECTOR));
+}
+
 /**
  * Bibata Modern Ice rounded pointer silhouette — sleek rounded apex, curved
- * tail notch, crisp outline stroke, zero glow, GPU-composited serpent trail.
+ * tail notch, same-color crisp outline stroke, zero glow, GPU-composited serpent trail.
+ * Automatically hides cleanly whenever hovering or typing inside form inputs.
  */
 function BibataIceSvg({ isHead }: { isHead: boolean }) {
   return (
@@ -51,9 +60,21 @@ export function SerpentCursor() {
     let ly = 0;
     let has = false;
     let idle: number | undefined;
+    let typingHidden = false;
+    let hoveringEditable = false;
 
     const set = (prop: string, val: string) => box.style.setProperty(prop, val);
     const root = document.documentElement;
+
+    const syncInputVisibility = () => {
+      const hidden = hoveringEditable || typingHidden;
+      box.classList.toggle("is-hidden-input", hidden);
+      if (hidden) {
+        root.classList.remove("has-snake-cursor");
+      } else if (box.classList.contains("is-active")) {
+        root.classList.add("has-snake-cursor");
+      }
+    };
 
     const onMove = (e: PointerEvent) => {
       if (e.pointerType === "touch") return;
@@ -68,10 +89,18 @@ export function SerpentCursor() {
       }
       set("--x", `${x.toFixed(1)}px`);
       set("--y", `${y.toFixed(1)}px`);
+
+      hoveringEditable = isEditableElement(e.target);
+      if (!hoveringEditable && typingHidden) {
+        // Moving pointer cleanly outside the input restores cursor while keeping caret in input
+        typingHidden = false;
+      }
+
       if (!box.classList.contains("is-active")) {
         box.classList.add("is-active");
-        root.classList.add("has-snake-cursor");
       }
+      syncInputVisibility();
+
       lx = x;
       ly = y;
       has = true;
@@ -79,14 +108,37 @@ export function SerpentCursor() {
       idle = window.setTimeout(() => set("--speed", "0"), 120);
     };
 
+    const onFocusIn = (e: FocusEvent) => {
+      if (isEditableElement(e.target)) {
+        typingHidden = true;
+        syncInputVisibility();
+      }
+    };
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (isEditableElement(e.target) || isEditableElement(document.activeElement)) {
+        typingHidden = true;
+        syncInputVisibility();
+      }
+    };
+
+    const onFocusOut = () => {
+      typingHidden = false;
+      syncInputVisibility();
+    };
+
     const onLeave = () => {
-      box.classList.remove("is-active");
+      box.classList.remove("is-active", "is-hidden-input");
       root.classList.remove("has-snake-cursor");
       set("--speed", "0");
       has = false;
+      hoveringEditable = false;
     };
 
     window.addEventListener("pointermove", onMove, { passive: true });
+    document.addEventListener("focusin", onFocusIn, true);
+    document.addEventListener("focusout", onFocusOut, true);
+    document.addEventListener("keydown", onKeyDown, true);
     document.documentElement.addEventListener("pointerleave", onLeave);
     window.addEventListener("blur", onLeave);
 
@@ -94,6 +146,9 @@ export function SerpentCursor() {
       window.clearTimeout(idle);
       root.classList.remove("has-snake-cursor");
       window.removeEventListener("pointermove", onMove);
+      document.removeEventListener("focusin", onFocusIn, true);
+      document.removeEventListener("focusout", onFocusOut, true);
+      document.removeEventListener("keydown", onKeyDown, true);
       document.documentElement.removeEventListener("pointerleave", onLeave);
       window.removeEventListener("blur", onLeave);
     };

@@ -802,6 +802,7 @@ export const CASE_STUDIES: CaseStudy[] = [
 ];
 
 export interface LabExperiment {
+  slug: string;
   number: string;
   title: string;
   category: string;
@@ -815,6 +816,7 @@ export interface LabExperiment {
 
 export const VISUAL_LAB_ITEMS: LabExperiment[] = [
   {
+    slug: "zpkg",
     number: "01",
     title: "zpkg — 3-Way Drift Scaffolder",
     category: "SCAFFOLDING",
@@ -827,6 +829,7 @@ export const VISUAL_LAB_ITEMS: LabExperiment[] = [
     metric: "3-WAY DRIFT",
   },
   {
+    slug: "bloodytools",
     number: "02",
     title: "bloodytools — WASM Tool-Lattice",
     category: "ZERO-TRUST AI",
@@ -839,6 +842,7 @@ export const VISUAL_LAB_ITEMS: LabExperiment[] = [
     metric: "207 KB WASM",
   },
   {
+    slug: "kurohi",
     number: "03",
     title: "Kurohi — Black Fire Theme Family",
     category: "DESIGN SYSTEM",
@@ -851,6 +855,7 @@ export const VISUAL_LAB_ITEMS: LabExperiment[] = [
     metric: "6 VARIANTS",
   },
   {
+    slug: "elara",
     number: "04",
     title: "ELARA — Offline Vocabulary App",
     category: "FLUTTER MOBILE",
@@ -863,6 +868,7 @@ export const VISUAL_LAB_ITEMS: LabExperiment[] = [
     metric: "OFFLINE SYNC",
   },
   {
+    slug: "zuno",
     number: "05",
     title: "Zuno — Local Music Player + MCP",
     category: "AUDIO & MCP",
@@ -875,6 +881,7 @@ export const VISUAL_LAB_ITEMS: LabExperiment[] = [
     metric: "MCP CONTROL",
   },
   {
+    slug: "agent-wiki",
     number: "06",
     title: "agent_wiki_rs — Hypergraph Memory",
     category: "RUST GRAPHRAG",
@@ -886,6 +893,513 @@ export const VISUAL_LAB_ITEMS: LabExperiment[] = [
       "Zero-dependency Rust bi-temporal hypergraph knowledge, skill, workflow, and self-improvement engine for autonomous AI agents.",
     metric: "BI-TEMPORAL",
   },
+];
+
+export const LAB_CASE_STUDIES: CaseStudy[] = [
+  {
+    slug: "zpkg",
+    number: "05",
+    eyebrow: "Composable Native Scaffolder",
+    brand: "ZPKG",
+    title: "zpkg 3-Way Drift Engine",
+    summary:
+      "Zero-hardcoded composable project scaffolder, reusable feature-brick engine, and Copier-style 3-way upstream template drift merger written natively in Blood.",
+    image: "/projects/cutout/zpkg.webp",
+    titleVariant: "editorial",
+    layout: "right",
+    tags: ["#BLOOD", "#3-WAY-MERGE", "#ZDOCS", "#MCP", "#SCAFFOLDING"],
+    platform: "Native Blood CLI · Stdio MCP Server · zdocs Knowledge Engine",
+    role: "Creator & Systems Architect",
+    wins: "3-Way Upstream Drift · Composable Feature Bricks · Turn-1 Context",
+    ink: "#ff2414",
+    statColor: "#ff2414",
+    intro:
+      "ZPKG — a zero-hardcoded native Blood project scaffolder and Copier-style 3-way template drift engine that turns stack templates, composable feature layers, and progressive zdocs/ knowledge packs into maintainable long-lived repositories.",
+    chapters: [
+      {
+        title: "Composable Bricks & 3-Way Upstream Sync",
+        blocks: [
+          {
+            side: "right",
+            kicker: "Problem: Copy-Pasted Boilerplates Rot the Moment You Scaffold",
+            kickerTone: "red",
+            text: "Traditional project generators dump files once and abandon them. When auth, linting, or CI conventions evolve upstream, every repo drifts silently and teams rebuild configs by hand.",
+            visualType: "flow-deadend",
+            flow: ["Base Stack", "Feature Bricks", "3-Way Drift Sync"],
+          },
+          {
+            side: "left",
+            points: [
+              {
+                kicker: "Deterministic 3-Way Template Merge",
+                text: "Tracks exact ancestor snapshots in zpkg.json so zpkg diff and zpkg update merge upstream template improvements without overwriting local application code.",
+              },
+              {
+                kicker: "Progressive zdocs/ Agent Knowledge Engine",
+                text: "Generates Turn-1 project context (commands, paths, approved packages, invariants) accessible via CLI and native MCP tools while preserving team notes below <!-- zpkg:local -->.",
+              },
+              {
+                kicker: "Explicit Trust Boundaries for Remote Taps",
+                text: "Separates pure template rendering from executable hooks and installers so untrusted remote stacks can be inspected with zpkg show before ever executing a script.",
+              },
+            ],
+            visualType: "reel-3d",
+            screens: [
+              {
+                title: "zpkg new",
+                subtitle: "Zero-Hardcoded Stacks",
+                metric: "Native Bin",
+                tone: "#1f171a",
+              },
+              {
+                title: "zpkg apply",
+                subtitle: "Composable Feature Bricks",
+                metric: "Layered",
+                tone: "#1a1315",
+              },
+              {
+                title: "zpkg update",
+                subtitle: "3-Way Ancestor Merge",
+                metric: "Zero Clobber",
+                tone: "#1f171a",
+              },
+              {
+                title: "zdocs Engine",
+                subtitle: "Turn-1 AI Agent Context",
+                metric: "MCP Native",
+                tone: "#1a1315",
+              },
+            ],
+          },
+        ],
+      },
+    ],
+    stats: [
+      { value: "3-Way", label: "Upstream Drift Merging", trend: "up" },
+      { value: "0", label: "Hardcoded Stack Rules" },
+      { value: "100%", label: "Native Blood Binary" },
+    ],
+    coda:
+      "Scaffolding should be a living contract between upstream engineering standards and local product code — never a one-shot template copy.",
+    links: {
+      github: "https://github.com/aswin402/zpkg",
+    },
+  },
+  {
+    slug: "bloodytools",
+    number: "06",
+    eyebrow: "Zero-Trust WASM Tool Lattice",
+    brand: "BLOODYTOOLS",
+    title: "bloodytools WASM Kernel",
+    summary:
+      "207 KB freestanding WASM/C11 mathematical tool-routing lattice, capability security kernel, and progressive MCP/UTCP gateway.",
+    image: "/projects/cutout/bloodytools.webp",
+    titleVariant: "sans",
+    layout: "left",
+    tags: ["#BLOOD", "#WASM", "#C11", "#ZERO-TRUST", "#MCP"],
+    platform: "207 KB Freestanding WASM · C11 Security Kernel · MCP/UTCP Gateway",
+    role: "Systems & Security Engineer",
+    wins: "207 KB Freestanding Binary · Lattice Routing · Zero-Trust Sandbox",
+    ink: "#ff8c42",
+    statColor: "#ff8c42",
+    intro:
+      "BLOODYTOOLS — a 207 KB freestanding WASM and C11 mathematical tool-routing lattice paired with a zero-trust capability kernel and progressive MCP/UTCP gateway designed for safe, minimal-overhead autonomous tool invocation.",
+    chapters: [
+      {
+        title: "Freestanding Mathematical Tool Routing",
+        blocks: [
+          {
+            side: "right",
+            kicker: "Sub-Millisecond Routing Inside a 207 KB Freestanding Footprint",
+            kickerTone: "red",
+            text: "Replaces heavyweight Python/Node MCP routers with a freestanding WASM/C11 lattice that scores, filters, and gates agent tool calls deterministically before a single parameter reaches host execution.",
+            visualType: "screens-stack",
+            cue: "207 KB FREESTANDING WASM",
+            cueRed: true,
+            screens: [
+              {
+                title: "Lattice Index",
+                subtitle: "Algebraic Tool Ranking",
+                metric: "Deterministic",
+                tone: "#1f171a",
+              },
+              {
+                title: "Policy Kernel",
+                subtitle: "Capability Verification",
+                metric: "Zero Trust",
+                tone: "#1a1315",
+              },
+              {
+                title: "MCP / UTCP",
+                subtitle: "Progressive Gateway",
+                metric: "207 KB",
+                tone: "#1f171a",
+              },
+            ],
+          },
+          {
+            side: "left",
+            points: [
+              {
+                kicker: "Freestanding C11 & WebAssembly Core",
+                text: "Compiles without libc or runtime bloat so the exact same routing and policy kernel embeds in browsers, native CLI hosts, and sandboxed microVMs.",
+              },
+              {
+                kicker: "Progressive Schema Disclosure",
+                text: "Surfaces only mathematically matched tools per turn across MCP and UTCP transports, cutting prompt bloat while blocking unauthorized capability escalation.",
+              },
+            ],
+            visualType: "hud-pipeline",
+          },
+        ],
+      },
+    ],
+    stats: [
+      { value: "207 KB", label: "Freestanding WASM Core", trend: "up" },
+      { value: "0", label: "External Runtime Deps" },
+      { value: "2", label: "Native Protocols (MCP + UTCP)" },
+    ],
+    coda:
+      "Security and tool selection belong in a verifiable, tiny mathematical kernel — not ad-hoc regex filters bolted onto an LLM wrapper.",
+    links: {
+      github: "https://github.com/aswin402/bloodytools",
+    },
+  },
+  {
+    slug: "kurohi",
+    number: "07",
+    eyebrow: "Black Fire Editorial Design System",
+    brand: "KUROHI",
+    title: "Kurohi Theme Architecture",
+    summary:
+      "Single-source OLED-black, Obsidian, Shiro, and Washi daylight theme compiler powering Zed, Terax, and this portfolio with verified WCAG-AAA contrast.",
+    image: "/projects/cutout/kurohi.webp",
+    titleVariant: "editorial",
+    layout: "right",
+    tags: ["#TYPESCRIPT", "#BUN", "#WCAG-AAA", "#ZED", "#DESIGN-SYSTEM"],
+    platform: "Single-Source Token Compiler · 6 Verified Dark & Light Variants",
+    role: "Design Systems Architect",
+    wins: "6 Coordinated Variants · WCAG-AAA Verified · Cross-Tool Token Sync",
+    ink: "#ff2414",
+    statColor: "#ff2414",
+    intro:
+      "KUROHI — a Japanese neo-traditional Black Fire color architecture compiling 6 calibrated surfaces (OLED Black, Obsidian, Sumi, Shiro, Washi Daylight, and Ember Accent) from one canonical token source into Zed, terminal emulators, documentation, and web interfaces.",
+    chapters: [
+      {
+        title: "One Token Truth Across Editors & Web",
+        blocks: [
+          {
+            side: "right",
+            kicker: "Obsidian Warmth & Washi Daylight Without Sterile Greys",
+            text: "Every dark neutral carries calibrated warm-crimson charcoal undertones (#0c090a → #1f171a), paired with vintage washi paper daylight tokens (#f5efea / #fcfafa) and verified WCAG contrast across code, prose, and UI chrome.",
+            visualType: "design-system-wall",
+          },
+          {
+            side: "left",
+            points: [
+              {
+                kicker: "Automated Contrast & Semantic Palette Verification",
+                text: "Compiled via Bun/TypeScript scripts that validate foreground/background luminance ratios for syntax scopes, diagnostics, and interactive focus states.",
+              },
+              {
+                kicker: "Unified Visual DNA Across Products",
+                text: "Drives Zed editor themes, Kurohi HTML audit dashboards in zdoctor, README identity banners, and this portfolio's live circular-blur dark/light switch.",
+              },
+            ],
+            visualType: "ar-deck",
+            screens: [
+              {
+                title: "Obsidian #0c090a",
+                subtitle: "Warm Dark Primary Surface",
+                metric: "WCAG AAA",
+                tone: "#140f11",
+              },
+              {
+                title: "Washi #f5efea",
+                subtitle: "Vintage Paper Daylight",
+                metric: "Zero Glare",
+                tone: "#1f171a",
+              },
+              {
+                title: "Blood #ff2414",
+                subtitle: "Primary Crimson Accent",
+                metric: "Ember Scale",
+                tone: "#140f11",
+              },
+              {
+                title: "6 Targets",
+                subtitle: "Zed · Terminal · Web · Docs",
+                metric: "1 Source",
+                tone: "#1f171a",
+              },
+            ],
+          },
+        ],
+      },
+    ],
+    stats: [
+      { value: "6", label: "Calibrated Theme Variants" },
+      { value: "AAA", label: "Contrast Verification", trend: "up" },
+      { value: "1", label: "Canonical Token Source" },
+    ],
+    coda:
+      "A single disciplined color system turns editors, CLIs, docs, and web applications into one unmistakably cohesive engineering signature.",
+    links: {
+      github: "https://github.com/aswin402/kurohi",
+    },
+  },
+  {
+    slug: "elara",
+    number: "08",
+    eyebrow: "Offline-First Mobile Product",
+    brand: "ELARA",
+    title: "ELARA Vocabulary Engine",
+    summary:
+      "Minimal editorial offline-first English vocabulary learning app built with Flutter, Drift SQLite, Riverpod, and seamless Supabase cloud sync.",
+    image: "/projects/cutout/elara.webp",
+    titleVariant: "editorial",
+    layout: "left",
+    tags: ["#FLUTTER", "#DRIFT-SQLITE", "#RIVERPOD", "#SUPABASE", "#OFFLINE"],
+    platform: "Cross-Platform Flutter App · Local Drift SQLite · Supabase Sync",
+    role: "Mobile & Full-Stack Engineer",
+    wins: "100% Offline-First · Instant Local Search · Editorial Reading UX",
+    ink: "#d98218",
+    statColor: "#ffd07b",
+    intro:
+      "ELARA — a calm, minimal editorial English vocabulary trainer crafted in Flutter with local-first Drift SQLite storage, Riverpod reactive state architecture, spaced repetition scheduling, and automatic conflict-safe cloud sync via Supabase.",
+    chapters: [
+      {
+        title: "Calm Editorial UX Backed by Offline-First Sync",
+        blocks: [
+          {
+            side: "right",
+            kicker: "Zero-Latency Local Reads with Background Cloud Continuity",
+            text: "Language study fails when loading spinners interrupt daily habits. ELARA writes every word, mastery state, and review interval directly to local Drift SQLite first, synchronizing seamlessly to Supabase whenever connectivity returns.",
+            visualType: "reel-3d",
+            screens: [
+              {
+                title: "Daily Deck",
+                subtitle: "Spaced Repetition Queue",
+                metric: "0ms Load",
+                tone: "#1f171a",
+              },
+              {
+                title: "Drift SQLite",
+                subtitle: "Typed Local Persistence",
+                metric: "Offline 100%",
+                tone: "#1a1315",
+              },
+              {
+                title: "Riverpod",
+                subtitle: "Reactive State Graph",
+                metric: "60 FPS",
+                tone: "#1f171a",
+              },
+              {
+                title: "Supabase Sync",
+                subtitle: "Multi-Device Continuity",
+                metric: "Auto Merge",
+                tone: "#1a1315",
+              },
+            ],
+          },
+          {
+            side: "left",
+            points: [
+              {
+                kicker: "Editorial Typography Over Gamified Clutter",
+                text: "Strips away noisy streaks and cartoon popups in favor of crisp definitions, etymology context, usage sentences, and rapid gesture review.",
+              },
+              {
+                kicker: "Type-Safe Reactive Mobile Architecture",
+                text: "Combines compile-time Drift SQL queries with scoped Riverpod providers for predictable state rebuilds and zero UI jank on mid-range Android devices.",
+              },
+            ],
+            visualType: "flow-deadend",
+            flow: ["Local Drift Write", "Instant UI Update", "Supabase Delta Sync"],
+          },
+        ],
+      },
+    ],
+    stats: [
+      { value: "100%", label: "Offline Availability", trend: "up" },
+      { value: "60", label: "FPS Fluid Interactions" },
+      { value: "0ms", label: "Local Review Latency" },
+    ],
+    coda:
+      "Great learning software respects attention: instant offline response, clear typography, and invisible background sync.",
+    links: {
+      github: "https://github.com/aswin402/elara",
+    },
+  },
+  {
+    slug: "zuno",
+    number: "09",
+    eyebrow: "Offline Audio & Agent Control",
+    brand: "ZUNO",
+    title: "Zuno Local Music Player",
+    summary:
+      "Ultra-lightweight offline-first desktop music player engineered for instant local library playback by both humans and AI coding agents via MCP.",
+    image: "/projects/cutout/zuno.webp",
+    titleVariant: "sans",
+    layout: "right",
+    tags: ["#TYPESCRIPT", "#OFFLINE-AUDIO", "#MCP", "#DESKTOP"],
+    platform: "Offline Desktop Music Player · Native MCP Playback Server",
+    role: "Creator & Full-Stack Engineer",
+    wins: "Zero Cloud Lock-In · Native MCP Control · Instant Library Index",
+    ink: "#ff4533",
+    statColor: "#ff4533",
+    intro:
+      "ZUNO — an ultra-lightweight, zero-subscription offline music player built for developers who own their local audio files, pairing fast waveform/metadata indexing with a first-class Model Context Protocol server so AI assistants can queue, search, and control focus soundtracks natively.",
+    chapters: [
+      {
+        title: "Human-First Playback Meets Agent-Native MCP",
+        blocks: [
+          {
+            side: "right",
+            kicker: "Own Your Library, Control It from Keyboard or Agent",
+            text: "Streams local audio directly off disk with minimal RAM overhead while exposing clean MCP tools for track search, mood-based queuing, playback state, and playlist curation without leaving the terminal.",
+            visualType: "screens-stack",
+            cue: "LOCAL AUDIO + MCP",
+            cueRed: false,
+            screens: [
+              {
+                title: "Local Index",
+                subtitle: "Instant Tag & Art Scan",
+                metric: "100% Local",
+                tone: "#1f171a",
+              },
+              {
+                title: "Playback Engine",
+                subtitle: "Gapless Queue & EQ",
+                metric: "Low RAM",
+                tone: "#1a1315",
+              },
+              {
+                title: "MCP Server",
+                subtitle: "Agent Queue & Search",
+                metric: "Stdio API",
+                tone: "#1f171a",
+              },
+            ],
+          },
+          {
+            side: "left",
+            points: [
+              {
+                kicker: "Zero Telemetry & Instant Startup",
+                text: "No Electron bloat or account walls — opens straight into your local folders with crisp album metadata and keyboard-first transport controls.",
+              },
+              {
+                kicker: "First-Class MCP Automation",
+                text: "Lets AI coding workflows trigger deep-work playlists, skip tracks, or query currently playing metadata via structured MCP tool calls.",
+              },
+            ],
+            visualType: "hud-pipeline",
+          },
+        ],
+      },
+    ],
+    stats: [
+      { value: "100%", label: "Offline Local Playback", trend: "up" },
+      { value: "0", label: "Subscriptions or Ads" },
+      { value: "MCP", label: "Native Agent Control" },
+    ],
+    coda:
+      "Local-first desktop tools become dramatically more useful when they expose clean structured protocols for both hands-on UX and agent automation.",
+    links: {
+      github: "https://github.com/aswin402/zuno",
+    },
+  },
+  {
+    slug: "agent-wiki",
+    number: "10",
+    eyebrow: "Bi-Temporal Rust GraphRAG",
+    brand: "AGENT_WIKI_RS",
+    title: "agent_wiki_rs Hypergraph",
+    summary:
+      "Zero-dependency Rust bi-temporal hypergraph knowledge, skill, workflow, and self-improvement engine for autonomous AI agents.",
+    image: "/projects/cutout/agent-wiki.webp",
+    titleVariant: "anton",
+    layout: "left",
+    tags: ["#RUST", "#HYPERGRAPH", "#GRAPHRAG", "#ZERO-DEP", "#AI-MEMORY"],
+    platform: "Zero-Dependency Rust Crate & CLI · Bi-Temporal Knowledge Store",
+    role: "Systems & AI Memory Engineer",
+    wins: "Bi-Temporal Versioning · Hyperedge Queries · Zero External Deps",
+    ink: "#10b981",
+    statColor: "#5ee6b0",
+    intro:
+      "AGENT_WIKI_RS — a zero-dependency Rust bi-temporal hypergraph knowledge engine enabling autonomous AI agents to store multi-entity relations, track when facts became true versus when they were learned, and distill validated skills across sessions.",
+    chapters: [
+      {
+        title: "Bi-Temporal Hypergraph Memory in Pure Rust",
+        blocks: [
+          {
+            side: "right",
+            kicker: "Beyond Flat Vector Chunks: Time-Aware Multi-Entity Relations",
+            text: "Flat vector stores lose causal structure and overwrite history when requirements evolve. agent_wiki_rs models n-ary hyperedges stamped with both valid-time and transaction-time axes so agents can audit exact historical state.",
+            visualType: "ar-deck",
+            screens: [
+              {
+                title: "Hyperedges",
+                subtitle: "N-Ary Entity Relations",
+                metric: "Pure Rust",
+                tone: "#1f171a",
+              },
+              {
+                title: "Bi-Temporal",
+                subtitle: "Valid-Time × Tx-Time",
+                metric: "Time Travel",
+                tone: "#1a1315",
+              },
+              {
+                title: "Skill Distiller",
+                subtitle: "Validated Playbook Memory",
+                metric: "Self-Evolve",
+                tone: "#1f171a",
+              },
+              {
+                title: "Zero Deps",
+                subtitle: "Single Embeddable Engine",
+                metric: "0 Crates",
+                tone: "#1a1315",
+              },
+            ],
+          },
+          {
+            side: "left",
+            points: [
+              {
+                kicker: "Deterministic Subgraph Retrieval",
+                text: "Resolves focused neighborhoods, skill prerequisites, and workflow lineage in microseconds without spinning up external graph databases.",
+              },
+              {
+                kicker: "Closed-Loop Self-Improvement",
+                text: "Links execution outcomes back to stored heuristics and workflows so agents promote proven procedures and retire stale assumptions cleanly.",
+              },
+            ],
+            visualType: "flow-deadend",
+            flow: ["Session Trace", "Bi-Temporal Hyperedge", "Validated Skill"],
+          },
+        ],
+      },
+    ],
+    stats: [
+      { value: "0", label: "External Crate Dependencies" },
+      { value: "2D", label: "Bi-Temporal Time Axes", trend: "up" },
+      { value: "N-Ary", label: "Hypergraph Relations" },
+    ],
+    coda:
+      "Reliable agent memory needs time, provenance, and multi-way structure — compiled down to a fast zero-dependency Rust core.",
+    links: {
+      github: "https://github.com/aswin402/agent_wiki_rs",
+    },
+  },
+];
+
+export const ALL_CASE_STUDIES: CaseStudy[] = [
+  ...CASE_STUDIES,
+  ...LAB_CASE_STUDIES,
 ];
 
 export interface TechStackItem {

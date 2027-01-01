@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { cn } from "@/lib/utils";
+import { OfflineGuardian } from "@/components/s0/OfflineGuardian";
 
 const funtastic = localFont({
   src: "../public/fonts/Funtastic-Regular.woff2",
@@ -58,6 +59,7 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen selection:bg-[var(--kurohi-blood)] selection:text-[#faf5f5]">
         {children}
+        <OfflineGuardian />
       </body>
     </html>
   );

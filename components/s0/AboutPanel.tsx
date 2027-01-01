@@ -65,10 +65,11 @@ export function AboutPanel() {
     };
   }, []);
 
-  // Scroll-driven lanyard fall from navbar when entering Get in Touch, and smooth retract when scrolling back up
+  // Scroll-driven lanyard fall + navbar dark-zone sync when entering dark obsidian Get in Touch
   useEffect(() => {
     const section = contactRef.current;
     if (!section) return;
+    const root = document.documentElement;
 
     const evaluate = () => {
       const rect = section.getBoundingClientRect();
@@ -80,6 +81,11 @@ export function AboutPanel() {
         if (prev && ratio < 0.14) return false;
         return prev;
       });
+
+      const header = document.querySelector<HTMLElement>(".site-header");
+      const headerH = header ? header.getBoundingClientRect().height : 56;
+      const enteredDarkZone = rect.top <= headerH + 2 && rect.bottom > headerH * 0.5;
+      root.toggleAttribute("data-header-black", enteredDarkZone);
     };
 
     let rafId = 0;
@@ -104,6 +110,7 @@ export function AboutPanel() {
       io.disconnect();
       window.removeEventListener("scroll", scheduleEvaluate);
       window.removeEventListener("resize", scheduleEvaluate);
+      root.removeAttribute("data-header-black");
     };
   }, []);
 
@@ -196,8 +203,11 @@ export function AboutPanel() {
       </section>
 
       {/* Clean Tonal Metrics Band with StatsCounter Animation */}
-      <section className="w-full bg-[var(--kurohi-bg-elevated)]">
-        <div className="max-w-6xl mx-auto px-6 md:px-10 py-14 grid grid-cols-2 lg:grid-cols-4 gap-8">
+      <section
+        data-scroll-reveal=""
+        className="w-full bg-[var(--kurohi-bg-elevated)]"
+      >
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 md:px-10 py-10 md:py-14 grid grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8">
           {PROFILE.metrics.map((m) => {
             const parsed = parseMetric(m.value);
             return (
@@ -237,14 +247,15 @@ export function AboutPanel() {
 
       {/* Experience & Education */}
       <section
-        className="max-w-5xl mx-auto px-6 md:px-10 pt-20"
+        data-scroll-reveal=""
+        className="max-w-5xl mx-auto px-4 sm:px-6 md:px-10 pt-14 md:pt-20"
         aria-label="Experience and education"
       >
-        <h2 className="font-[family-name:var(--font-anton)] text-3xl md:text-5xl uppercase leading-none text-[var(--kurohi-text)] mb-8">
+        <h2 className="font-[family-name:var(--font-anton)] text-3xl md:text-5xl uppercase leading-none text-[var(--kurohi-text)] mb-6 md:mb-8">
           Experience
         </h2>
 
-        <div className="bg-[var(--kurohi-bg-elevated)] p-7 md:p-10 space-y-6">
+        <div className="bg-[var(--kurohi-bg-elevated)] p-5 sm:p-7 md:p-10 space-y-5 md:space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 pb-2">
             <div>
               <h3 className="text-xl font-bold text-[var(--kurohi-text)]">
@@ -278,13 +289,14 @@ export function AboutPanel() {
 
       {/* Live GitHub Contributions Calendar (@aswin402) */}
       <section
-        className="max-w-5xl mx-auto px-6 md:px-10 pt-20"
+        data-scroll-reveal=""
+        className="max-w-5xl mx-auto px-4 sm:px-6 md:px-10 pt-14 md:pt-20"
         aria-label="Live GitHub contribution activity"
       >
-        <h2 className="font-[family-name:var(--font-anton)] text-3xl md:text-5xl uppercase leading-none text-[var(--kurohi-text)] mb-8">
+        <h2 className="font-[family-name:var(--font-anton)] text-3xl md:text-5xl uppercase leading-none text-[var(--kurohi-text)] mb-6 md:mb-8">
           GitHub Activity
         </h2>
-        <div className="bg-[var(--kurohi-bg-elevated)] p-7 md:p-10">
+        <div className="bg-[var(--kurohi-bg-elevated)] p-5 sm:p-7 md:p-10">
           <GithubCalendar
             username="aswin402"
             colorSchema="kurohi"
@@ -296,17 +308,19 @@ export function AboutPanel() {
 
       {/* Technical Skills */}
       <section
-        className="max-w-5xl mx-auto px-6 md:px-10 pt-20"
+        className="max-w-5xl mx-auto px-4 sm:px-6 md:px-10 pt-14 md:pt-20"
         aria-label="Technical skills"
       >
-        <h2 className="font-[family-name:var(--font-anton)] text-3xl md:text-5xl uppercase leading-none text-[var(--kurohi-text)] mb-8">
+        <h2 className="font-[family-name:var(--font-anton)] text-3xl md:text-5xl uppercase leading-none text-[var(--kurohi-text)] mb-6 md:mb-8">
           Technical Skills
         </h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {PROFILE.skillGroups.map((group) => (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+          {PROFILE.skillGroups.map((group, gIdx) => (
             <div
               key={group.label}
-              className="p-6 bg-[var(--kurohi-bg-elevated)] space-y-2.5"
+              data-scroll-reveal=""
+              style={{ ["--reveal-delay" as string]: `${(gIdx % 3) * 60}ms` }}
+              className="p-5 sm:p-6 bg-[var(--kurohi-bg-elevated)] space-y-2.5"
             >
               <h3 className="text-sm font-bold text-[var(--kurohi-blood)]">
                 {group.label}
@@ -319,20 +333,24 @@ export function AboutPanel() {
         </div>
       </section>
 
-      {/* Direct Contact Form (Left) + Full-Viewport Navbar-Anchored 3D Lanyard (Right) */}
+      {/* Direct Contact Form (Left) + Full-Viewport Navbar-Anchored 3D Lanyard (Right) — Kurohi Obsidian Dark Band */}
       <section
         ref={contactRef}
         id="contact"
-        className="max-w-6xl mx-auto px-6 md:px-10 py-24"
+        aria-label="Get in touch"
+        className="w-full bg-[#0d090a] text-[#f0e9e9] mt-14 md:mt-20 py-14 md:py-24 px-4 sm:px-6 md:px-10"
       >
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
           {/* Left: Get in Touch Form */}
-          <div className="lg:col-span-7 bg-[var(--kurohi-bg-elevated)] p-8 md:p-11 flex flex-col justify-center">
+          <div
+            data-scroll-reveal=""
+            className="lg:col-span-7 bg-[#140f11] border border-[#24191c] p-6 sm:p-8 md:p-11 flex flex-col justify-center"
+          >
             <div className="space-y-3 mb-8">
-              <h2 className="font-[family-name:var(--font-anton)] text-4xl md:text-5xl uppercase leading-none text-[var(--kurohi-text)]">
+              <h2 className="font-[family-name:var(--font-anton)] text-4xl md:text-5xl uppercase leading-none text-[#f0e9e9]">
                 Get in touch
               </h2>
-              <p className="text-base text-[var(--kurohi-text-muted)] max-w-lg leading-relaxed">
+              <p className="text-base text-[#a39598] max-w-lg leading-relaxed">
                 Hiring for Systems, Full-Stack, AI Agent, or Mobile Engineering
                 roles — or collaborating on open-source tooling? Write directly
                 below.
@@ -340,7 +358,7 @@ export function AboutPanel() {
             </div>
 
             {status === "sent" ? (
-              <div className="p-8 bg-[#0d090a] text-[#f0e9e9] space-y-4">
+              <div className="p-8 bg-[#0c090a] border border-[#2e2024] text-[#f0e9e9] space-y-4">
                 <h3 className="font-[family-name:var(--font-anton)] text-3xl uppercase">
                   Message sent
                 </h3>
@@ -351,7 +369,7 @@ export function AboutPanel() {
                   type="button"
                   onClick={() => setStatus("idle")}
                   data-click-bounce=""
-                  className="px-6 py-2.5 bg-[var(--kurohi-blood)] text-[#faf5f5] text-sm font-semibold hover:bg-[var(--accent-hover-fill)] transition-colors"
+                  className="px-6 py-2.5 bg-[#ff2414] text-[#faf5f5] text-sm font-semibold hover:bg-[#ff4533] transition-colors"
                 >
                   Send another message
                 </button>
@@ -362,7 +380,7 @@ export function AboutPanel() {
                   <div className="space-y-2">
                     <label
                       htmlFor="contact-name"
-                      className="block text-sm font-medium text-[var(--kurohi-text)]"
+                      className="block text-sm font-medium text-[#f0e9e9]"
                     >
                       Name
                     </label>
@@ -374,13 +392,13 @@ export function AboutPanel() {
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Your name"
-                      className="w-full px-4 py-3 border border-[var(--kurohi-border)] bg-[var(--kurohi-bg)] text-base text-[var(--kurohi-text)] placeholder:text-[var(--kurohi-comment)] focus:border-[var(--kurohi-blood)] focus:outline-none transition-colors"
+                      className="w-full px-4 py-3 border border-[#2e2024] bg-[#0c090a] text-base text-[#f0e9e9] placeholder:text-[#7f6e72] focus:border-[#ff2414] focus:outline-none transition-colors"
                     />
                   </div>
                   <div className="space-y-2">
                     <label
                       htmlFor="contact-email"
-                      className="block text-sm font-medium text-[var(--kurohi-text)]"
+                      className="block text-sm font-medium text-[#f0e9e9]"
                     >
                       Email
                     </label>
@@ -391,7 +409,7 @@ export function AboutPanel() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="you@company.com"
-                      className="w-full px-4 py-3 border border-[var(--kurohi-border)] bg-[var(--kurohi-bg)] text-base text-[var(--kurohi-text)] placeholder:text-[var(--kurohi-comment)] focus:border-[var(--kurohi-blood)] focus:outline-none transition-colors"
+                      className="w-full px-4 py-3 border border-[#2e2024] bg-[#0c090a] text-base text-[#f0e9e9] placeholder:text-[#7f6e72] focus:border-[#ff2414] focus:outline-none transition-colors"
                     />
                   </div>
                 </div>
@@ -399,7 +417,7 @@ export function AboutPanel() {
                 <div className="space-y-2">
                   <label
                     htmlFor="contact-message"
-                    className="block text-sm font-medium text-[var(--kurohi-text)]"
+                    className="block text-sm font-medium text-[#f0e9e9]"
                   >
                     Message
                   </label>
@@ -411,12 +429,12 @@ export function AboutPanel() {
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     placeholder="Tell me about the role, project, or collaboration..."
-                    className="w-full px-4 py-3 border border-[var(--kurohi-border)] bg-[var(--kurohi-bg)] text-base text-[var(--kurohi-text)] placeholder:text-[var(--kurohi-comment)] focus:border-[var(--kurohi-blood)] focus:outline-none transition-colors resize-none"
+                    className="w-full px-4 py-3 border border-[#2e2024] bg-[#0c090a] text-base text-[#f0e9e9] placeholder:text-[#7f6e72] focus:border-[#ff2414] focus:outline-none transition-colors resize-none"
                   />
                 </div>
 
                 {status === "error" && (
-                  <p className="text-sm text-[var(--kurohi-blood)] font-semibold">
+                  <p className="text-sm text-[#ff4533] font-semibold">
                     {errorMsg}
                   </p>
                 )}
@@ -425,7 +443,7 @@ export function AboutPanel() {
                   type="submit"
                   disabled={status === "sending"}
                   data-click-bounce=""
-                  className="px-8 py-3.5 bg-[var(--kurohi-blood)] text-[#faf5f5] font-semibold text-sm tracking-wide hover:bg-[var(--accent-hover-fill)] transition-colors disabled:opacity-50"
+                  className="px-8 py-3.5 bg-[#ff2414] text-[#faf5f5] font-semibold text-sm tracking-wide hover:bg-[#ff4533] transition-colors disabled:opacity-50"
                 >
                   {status === "sending" ? "Sending..." : "Send message"}
                 </button>
@@ -436,10 +454,10 @@ export function AboutPanel() {
           {/* Right: Spatial lane aligned with fixed full-viewport Lanyard on desktop; inline Lanyard on mobile */}
           <div
             ref={laneRef}
-            className="lg:col-span-5 relative bg-transparent min-h-[520px] lg:min-h-[600px] flex flex-col"
+            className="lg:col-span-5 relative bg-transparent min-h-[400px] sm:min-h-[460px] lg:min-h-[600px] flex flex-col"
           >
             {!isDesktop && (
-              <div className="relative flex-1 w-full min-h-[520px]">
+              <div className="relative flex-1 w-full min-h-[400px] sm:min-h-[460px]">
                 <Lanyard
                   frontImage="/kurohi/lanyard-front.webp"
                   backImage="/kurohi/lanyard-back.webp"

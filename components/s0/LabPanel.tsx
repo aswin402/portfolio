@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { VISUAL_LAB_ITEMS } from "@/data/portfolio";
+import { LAB_CASE_STUDIES, VISUAL_LAB_ITEMS } from "@/data/portfolio";
 import {
   CORE_STACK_DOMAINS,
   STACK_SPECIALTIES,
@@ -10,6 +10,7 @@ import {
 import AsciiGlitchRipple from "@/components/ui/ascii-glitch-ripple";
 import StatsCounter from "@/components/ui/stats-counter";
 import { LiveAsciiHudCanvas } from "./CaseVisuals";
+import { StandaloneCaseStudyPage } from "./CaseStudyReader";
 
 function StackBrandIcon({ shapes }: { shapes: StackIconShape[] }) {
   return (
@@ -79,23 +80,43 @@ function StackBrandIcon({ shapes }: { shapes: StackIconShape[] }) {
   );
 }
 
-export function LabPanel() {
+interface LabPanelProps {
+  openLabSlug?: string | null;
+  onOpenLabCase?: (slug: string) => void;
+  onSwitchLabCase?: (slug: string) => void;
+}
+
+export function LabPanel({
+  openLabSlug = null,
+  onOpenLabCase,
+  onSwitchLabCase,
+}: LabPanelProps) {
   const [selectedExp, setSelectedExp] = useState(0);
   const current = VISUAL_LAB_ITEMS[selectedExp];
   const coreStackRef = useRef<HTMLElement>(null);
 
+  const openStudy = openLabSlug
+    ? LAB_CASE_STUDIES.find((c) => c.slug === openLabSlug) ?? null
+    : null;
+
   // Switch navbar to dark Kurohi Obsidian theme when scrolling into the dark Core Stack & Tooling section
   useEffect(() => {
+    const root = document.documentElement;
+    if (openStudy) {
+      root.removeAttribute("data-header-black");
+      return;
+    }
+
     const section = coreStackRef.current;
     if (!section) return;
-    const root = document.documentElement;
     let rafId = 0;
 
     const syncHeaderTheme = () => {
       const header = document.querySelector<HTMLElement>(".site-header");
       const headerH = header ? header.getBoundingClientRect().height : 56;
       const rect = section.getBoundingClientRect();
-      const enteredDarkZone = rect.top <= headerH + 2 && rect.bottom > headerH * 0.5;
+      const enteredDarkZone =
+        rect.top <= headerH + 2 && rect.bottom > headerH * 0.5;
       root.toggleAttribute("data-header-black", enteredDarkZone);
     };
 
@@ -117,19 +138,29 @@ export function LabPanel() {
       window.removeEventListener("resize", scheduleSync);
       root.removeAttribute("data-header-black");
     };
-  }, []);
+  }, [openStudy]);
+
+  if (openStudy) {
+    return (
+      <StandaloneCaseStudyPage
+        study={openStudy}
+        moreStudies={LAB_CASE_STUDIES}
+        onSwitchSlug={(slug) => onSwitchLabCase?.(slug)}
+      />
+    );
+  }
 
   return (
     <div className="w-full bg-[var(--kurohi-bg)] text-[var(--kurohi-text)]">
       {/* Editorial Lab Header */}
-      <section className="max-w-6xl mx-auto px-6 md:px-10 pt-14 pb-20">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-10">
-          <h1 className="font-[family-name:var(--font-anton)] text-5xl md:text-7xl uppercase leading-[0.92] tracking-tight text-[var(--kurohi-text)]">
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 md:px-10 pt-8 pb-14 md:pt-14 md:pb-20">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 md:gap-6 pb-8 md:pb-10">
+          <h1 className="font-[family-name:var(--font-anton)] text-4xl sm:text-5xl md:text-7xl uppercase leading-[0.92] tracking-tight text-[var(--kurohi-text)]">
             <AsciiGlitchRipple as="span" dur={950} spread={1.15}>
               Open Systems & Lab
             </AsciiGlitchRipple>
           </h1>
-          <p className="max-w-md text-base text-[var(--kurohi-text-muted)] leading-relaxed">
+          <p className="max-w-md text-sm sm:text-base text-[var(--kurohi-text-muted)] leading-relaxed">
             Zero-dependency Blood and Rust engines, WASM tool-routing lattices,
             Kurohi themes, Flutter offline apps, and Model Context Protocol
             servers.
@@ -137,7 +168,10 @@ export function LabPanel() {
         </div>
 
         {/* Active Project Spotlight (Tonal Surface Step — Zero Nested Boxes or Dots) */}
-        <div className="bg-[var(--kurohi-bg-elevated)] p-6 md:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+        <div
+          data-scroll-reveal=""
+          className="bg-[var(--kurohi-bg-elevated)] p-5 sm:p-6 md:p-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center"
+        >
           <div className="lg:col-span-6 space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center gap-6">
               {/* Borderless Transparent Project Artwork */}
@@ -170,12 +204,20 @@ export function LabPanel() {
               {current.description}
             </p>
 
-            <div className="pt-1">
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <button
+                type="button"
+                onClick={() => onOpenLabCase?.(current.slug)}
+                data-click-bounce=""
+                className="inline-flex items-center px-5 py-2.5 bg-[var(--kurohi-blood)] text-[#faf5f5] text-sm font-semibold tracking-wide hover:bg-[var(--accent-hover-fill)] transition-colors"
+              >
+                Read case study
+              </button>
               <a
                 href={current.github}
                 target="_blank" rel="noopener noreferrer"
                 data-click-bounce=""
-                className="inline-flex items-center px-5 py-2.5 bg-[var(--kurohi-blood)] text-[#faf5f5] text-sm font-semibold tracking-wide hover:bg-[var(--accent-hover-fill)] transition-colors"
+                className="inline-flex items-center px-5 py-2.5 border border-[var(--kurohi-border)] text-[var(--kurohi-text)] text-sm font-semibold tracking-wide hover:border-[var(--kurohi-blood)] hover:text-[var(--kurohi-blood)] transition-colors"
               >
                 View on GitHub
               </a>
@@ -187,18 +229,25 @@ export function LabPanel() {
           </div>
         </div>
 
-        {/* 6 Ecosystem Projects — Clean Editorial Index (Zero Rounded Icon Cards or Pill Badges) */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-10">
+        {/* 6 Ecosystem Projects — Hover Previews Spotlight, Click Opens Full Case Study */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4 mt-8 md:mt-10">
           {VISUAL_LAB_ITEMS.map((item, idx) => {
             const isSelected = idx === selectedExp;
             return (
               <button
-                key={item.number}
+                key={item.slug}
                 type="button"
-                onClick={() => setSelectedExp(idx)}
+                data-scroll-reveal=""
+                onMouseEnter={() => setSelectedExp(idx)}
+                onFocus={() => setSelectedExp(idx)}
+                onClick={() => {
+                  setSelectedExp(idx);
+                  onOpenLabCase?.(item.slug);
+                }}
                 data-click-bounce=""
-                className="text-left p-6 flex items-start gap-5 transition-colors duration-200"
+                className="group text-left p-4 sm:p-6 flex items-start gap-4 sm:gap-5 transition-colors duration-200 border border-transparent hover:border-[var(--kurohi-blood)]/40"
                 style={{
+                  ["--reveal-delay" as string]: `${(idx % 2) * 70}ms`,
                   backgroundColor: isSelected
                     ? "var(--kurohi-bg-surface)"
                     : "var(--kurohi-bg-elevated)",
@@ -235,6 +284,12 @@ export function LabPanel() {
                   <p className="text-sm text-[var(--kurohi-text-muted)] leading-relaxed">
                     {item.description}
                   </p>
+                  <span className="inline-flex items-center gap-1.5 pt-1 text-xs font-semibold uppercase tracking-wider text-[var(--kurohi-blood)] opacity-85 group-hover:opacity-100 transition-opacity">
+                    Read case study
+                    <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">
+                      →
+                    </span>
+                  </span>
                 </div>
               </button>
             );
@@ -247,11 +302,11 @@ export function LabPanel() {
         ref={coreStackRef}
         id="core-stack"
         aria-label="Core stack and tooling"
-        className="w-full bg-[#0d090a] text-[#f0e9e9] py-20 px-6 md:px-10"
+        className="w-full bg-[#0d090a] text-[#f0e9e9] py-14 md:py-20 px-4 sm:px-6 md:px-10"
       >
         <div className="max-w-6xl mx-auto">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-12">
-            <h2 className="font-[family-name:var(--font-anton)] text-4xl md:text-6xl uppercase leading-[0.92] text-[#f0e9e9]">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 md:gap-6 pb-8 md:pb-12">
+            <h2 className="font-[family-name:var(--font-anton)] text-3xl sm:text-4xl md:text-6xl uppercase leading-[0.92] text-[#f0e9e9]">
               <AsciiGlitchRipple as="span" dur={950} spread={1.15}>
                 Core Stack & Tooling
               </AsciiGlitchRipple>
@@ -263,12 +318,16 @@ export function LabPanel() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {CORE_STACK_DOMAINS.map((domain) => (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+            {CORE_STACK_DOMAINS.map((domain, dIdx) => (
               <div
                 key={domain.id}
-                className="bg-[#140f11] p-6 md:p-7 flex flex-col gap-5"
-                style={{ borderTop: `2px solid ${domain.accent}` }}
+                data-scroll-reveal=""
+                className="bg-[#140f11] p-5 sm:p-6 md:p-7 flex flex-col gap-4 sm:gap-5"
+                style={{
+                  borderTop: `2px solid ${domain.accent}`,
+                  ["--reveal-delay" as string]: `${(dIdx % 2) * 70}ms`,
+                }}
               >
                 <div className="flex items-baseline justify-between gap-4 pb-4 border-b border-[#251a1d]">
                   <div className="space-y-1">
