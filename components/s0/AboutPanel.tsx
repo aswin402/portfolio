@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import dynamic from "next/dynamic";
 import { toast } from "@/components/ui/toast";
 import { PROFILE } from "@/data/portfolio";
@@ -692,6 +693,15 @@ export function AboutPanel() {
                 </button>
               </form>
             )}
+
+            <div className="mt-7 pt-5 border-t border-[#24191c] flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[#7f6e72]">
+              <Link href="/contact/" className="hover:text-[#f0e9e9] transition-colors">
+                Direct Contact Details
+              </Link>
+              <Link href="/privacy/" className="hover:text-[#f0e9e9] transition-colors">
+                Privacy Policy
+              </Link>
+            </div>
           </div>
 
           {/* Right: Spatial lane aligned with fixed full-viewport Lanyard on desktop; inline flush Lanyard on mobile */}

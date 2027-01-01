@@ -166,6 +166,8 @@ export default function RootLayout({
               <li><Link href="/">Home &amp; Selected Work</Link></li>
               <li><Link href="/lab/">Open Systems &amp; Lab</Link></li>
               <li><Link href="/about/">About, Experience &amp; Contact</Link></li>
+              <li><Link href="/contact/">Contact &amp; Engineering Availability</Link></li>
+              <li><Link href="/privacy/">Privacy Policy</Link></li>
               {CASE_STUDIES.map((c) => (
                 <li key={c.slug}>
                   <Link href={`/design/${c.slug}/`}>{c.title} — {c.summary}</Link>

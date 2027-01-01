@@ -63,13 +63,44 @@ export function buildPageMetadata(opts: {
 }
 
 /**
- * Global Schema.org graph (Person + WebSite + ProfilePage) for Google Rich Results,
- * Bing, OpenAI ChatGPT Search (OAI-SearchBot), and AI answer engines.
+ * Global Schema.org graph (Organization + Person + WebSite + ProfilePage) for
+ * Google Rich Results, Bing, OpenAI ChatGPT Search (OAI-SearchBot), and AI agents.
  */
 export function buildGlobalJsonLd() {
   return {
     "@context": "https://schema.org",
     "@graph": [
+      {
+        "@type": "Organization",
+        "@id": `${SITE_URL}/#organization`,
+        name: "Aswin Vishal A Engineering",
+        alternateName: ["aswin402", "@aswin402"],
+        url: `${SITE_URL}/`,
+        logo: {
+          "@type": "ImageObject",
+          url: `${SITE_URL}/kurohi/aswin-logo.webp`,
+        },
+        email: PROFILE.email,
+        telephone: PROFILE.phone,
+        founder: { "@id": `${SITE_URL}/#person` },
+        address: {
+          "@type": "PostalAddress",
+          addressLocality: "India",
+          addressCountry: "IN",
+        },
+        contactPoint: [
+          {
+            "@type": "ContactPoint",
+            contactType: "hiring and engineering inquiries",
+            email: PROFILE.email,
+            telephone: PROFILE.phone,
+            url: canonicalUrl("/contact"),
+            availableLanguage: ["English"],
+            areaServed: "Worldwide",
+          },
+        ],
+        sameAs: [PROFILE.github, PROFILE.linkedin],
+      },
       {
         "@type": "WebSite",
         "@id": `${SITE_URL}/#website`,
@@ -79,7 +110,7 @@ export function buildGlobalJsonLd() {
         description:
           "Official engineering portfolio of Aswin Vishal A — Systems, Full-Stack & AI Software Engineer building zero-dependency Rust & Blood engines, Next.js / Hono / FastAPI services, Flutter apps, and MCP tooling.",
         inLanguage: "en-US",
-        publisher: { "@id": `${SITE_URL}/#person` },
+        publisher: { "@id": `${SITE_URL}/#organization` },
       },
       {
         "@type": "Person",
@@ -89,15 +120,22 @@ export function buildGlobalJsonLd() {
         url: `${SITE_URL}/`,
         image: `${SITE_URL}/kurohi/aswin-logo.webp`,
         email: `mailto:${PROFILE.email}`,
+        telephone: PROFILE.phone,
         jobTitle: "Systems, Full-Stack & AI Software Engineer",
         description: PROFILE.bioLead,
+        worksFor: { "@id": `${SITE_URL}/#organization` },
         address: {
           "@type": "PostalAddress",
+          addressLocality: "India",
           addressCountry: "IN",
         },
         alumniOf: {
-          "@type": "EducationalOrganization",
+          "@type": "CollegeOrUniversity",
           name: "Bachelor of Engineering — Electronics & Communication Engineering (ECE)",
+          address: {
+            "@type": "PostalAddress",
+            addressCountry: "IN",
+          },
         },
         sameAs: [PROFILE.github, PROFILE.linkedin],
         knowsAbout: [
@@ -230,8 +268,60 @@ export function buildAboutFaqJsonLd() {
         name: "How can I contact or hire Aswin Vishal A?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: `Reach Aswin Vishal A via the contact form at ${SITE_URL}/about/#contact, email ${PROFILE.email}, LinkedIn (${PROFILE.linkedin}), or GitHub (${PROFILE.github}).`,
+          text: `Reach Aswin Vishal A via ${canonicalUrl("/contact")} or the direct contact form at ${SITE_URL}/about/#contact, email ${PROFILE.email}, phone ${PROFILE.phone}, LinkedIn (${PROFILE.linkedin}), or GitHub (${PROFILE.github}).`,
         },
+      },
+    ],
+  };
+}
+
+export function buildContactJsonLd() {
+  const pageUrl = canonicalUrl("/contact");
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "ContactPage",
+        "@id": `${pageUrl}#contactpage`,
+        url: pageUrl,
+        name: "Contact Aswin Vishal A (@aswin402)",
+        description:
+          "Direct engineering hiring, collaboration, and open-source inquiry channels for Aswin Vishal A.",
+        mainEntity: { "@id": `${SITE_URL}/#organization` },
+        isPartOf: { "@id": `${SITE_URL}/#website` },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
+          { "@type": "ListItem", position: 2, name: "Contact", item: pageUrl },
+        ],
+      },
+    ],
+  };
+}
+
+export function buildPrivacyJsonLd() {
+  const pageUrl = canonicalUrl("/privacy");
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": `${pageUrl}#privacy`,
+        url: pageUrl,
+        name: "Privacy Policy — Aswin Vishal A Portfolio",
+        description:
+          "Privacy practices for aswin402.github.io: zero ad-tracking cookies, static GitHub Pages delivery, local theme preference storage, and direct contact submission handling.",
+        isPartOf: { "@id": `${SITE_URL}/#website` },
+        publisher: { "@id": `${SITE_URL}/#organization` },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
+          { "@type": "ListItem", position: 2, name: "Privacy Policy", item: pageUrl },
+        ],
       },
     ],
   };
