@@ -180,21 +180,60 @@ export function useLenisScroll() {
     });
     lenisRef.current = lenis;
 
+    let rafId = 0;
+    let activeUntil = performance.now() + 450;
+
+    const raf = (time: number) => {
+      rafId = 0;
+      if (document.hidden) return;
+      lenis.raf(time);
+      if (lenis.isScrolling || time < activeUntil) {
+        rafId = requestAnimationFrame(raf);
+      }
+    };
+
+    const wakeLenis = () => {
+      if (document.hidden) return;
+      activeUntil = performance.now() + 500;
+      if (!rafId) {
+        rafId = requestAnimationFrame(raf);
+      }
+    };
+
+    // Ensure programmatic lenis.scrollTo(...) calls also wake the demand-driven loop
+    const origScrollTo = lenis.scrollTo.bind(lenis);
+    lenis.scrollTo = ((...args: Parameters<Lenis["scrollTo"]>) => {
+      wakeLenis();
+      return origScrollTo(...args);
+    }) as Lenis["scrollTo"];
+
     const bodyResizeObserver = new ResizeObserver(() => {
       lenis.resize();
+      wakeLenis();
     });
     bodyResizeObserver.observe(document.body);
 
-    let rafId = 0;
-    const raf = (time: number) => {
-      lenis.raf(time);
-      rafId = requestAnimationFrame(raf);
+    const onVisibility = () => {
+      if (document.hidden && rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
     };
-    rafId = requestAnimationFrame(raf);
+
+    window.addEventListener("wheel", wakeLenis, { passive: true });
+    window.addEventListener("scroll", wakeLenis, { passive: true });
+    window.addEventListener("keydown", wakeLenis, { passive: true });
+    window.addEventListener("pointerdown", wakeLenis, { passive: true });
+    document.addEventListener("visibilitychange", onVisibility);
 
     return () => {
       cancelAnimationFrame(rafId);
       bodyResizeObserver.disconnect();
+      window.removeEventListener("wheel", wakeLenis);
+      window.removeEventListener("scroll", wakeLenis);
+      window.removeEventListener("keydown", wakeLenis);
+      window.removeEventListener("pointerdown", wakeLenis);
+      document.removeEventListener("visibilitychange", onVisibility);
       lenis.destroy();
       lenisRef.current = null;
     };
@@ -236,27 +275,10 @@ export function useHeaderHeightMeasure() {
 
 /**
  * Smoothly lerps normalized mouse coordinates into --hero-cursor-x / --hero-cursor-y.
+ * Demand-driven: only runs rAF while pointer is moving near the Hero and stops at
+ * 0 rAF/sec as soon as the lerp settles or the user scrolls past the Hero.
  */
 export function useHeroCursor(active: boolean) {
-  const pointerRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
-
-  useEffect(() => {
-    const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!fine || reduced) return;
-
-    const onMove = (e: PointerEvent) => {
-      if (window.innerWidth === 0 || window.innerHeight === 0) return;
-      pointerRef.current = {
-        x: Math.max(-1, Math.min(1, (e.clientX / window.innerWidth - 0.5) * 2)),
-        y: Math.max(-1, Math.min(1, (e.clientY / window.innerHeight - 0.5) * 2)),
-      };
-    };
-
-    window.addEventListener("pointermove", onMove);
-    return () => window.removeEventListener("pointermove", onMove);
-  }, []);
-
   useEffect(() => {
     if (!active) return;
     const hero = document.querySelector<HTMLElement>(".work-hero");
@@ -265,21 +287,40 @@ export function useHeroCursor(active: boolean) {
     if (!hero || !fine || reduced) return;
 
     let rafId = 0;
+    let targetX = 0;
+    let targetY = 0;
     let curX = 0;
     let curY = 0;
 
     const tick = () => {
-      const target = pointerRef.current;
-      curX += (target.x - curX) * 0.075;
-      curY += (target.y - curY) * 0.075;
+      rafId = 0;
+      if (document.hidden || window.scrollY > window.innerHeight * 1.15) {
+        return;
+      }
+      curX += (targetX - curX) * 0.075;
+      curY += (targetY - curY) * 0.075;
       hero.style.setProperty("--hero-cursor-x", curX.toFixed(4));
       hero.style.setProperty("--hero-cursor-y", curY.toFixed(4));
-      rafId = requestAnimationFrame(tick);
+
+      if (Math.abs(targetX - curX) > 0.0008 || Math.abs(targetY - curY) > 0.0008) {
+        rafId = requestAnimationFrame(tick);
+      }
     };
 
-    rafId = requestAnimationFrame(tick);
+    const onMove = (e: PointerEvent) => {
+      if (window.innerWidth === 0 || window.innerHeight === 0) return;
+      if (window.scrollY > window.innerHeight * 1.15) return;
+      targetX = Math.max(-1, Math.min(1, (e.clientX / window.innerWidth - 0.5) * 2));
+      targetY = Math.max(-1, Math.min(1, (e.clientY / window.innerHeight - 0.5) * 2));
+      if (!rafId) {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    window.addEventListener("pointermove", onMove, { passive: true });
     return () => {
       cancelAnimationFrame(rafId);
+      window.removeEventListener("pointermove", onMove);
       hero.style.removeProperty("--hero-cursor-x");
       hero.style.removeProperty("--hero-cursor-y");
     };

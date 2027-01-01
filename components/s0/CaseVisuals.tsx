@@ -18,9 +18,19 @@ export function LiveAsciiHudCanvas({ compact = false }: { compact?: boolean }) {
 
     let rafId = 0;
     let start = performance.now();
+    let lastDraw = 0;
+    let inView = false;
     const chars = " .:-=+*#%@";
 
     const render = (now: number) => {
+      rafId = 0;
+      if (!inView || document.hidden) return;
+      // 28fps is silky smooth for an ASCII wave HUD while cutting 2D canvas fillText CPU by >50%
+      if (now - lastDraw < 34) {
+        rafId = requestAnimationFrame(render);
+        return;
+      }
+      lastDraw = now;
       const t = (now - start) * 0.0014;
       const w = canvas.width;
       const h = canvas.height;
@@ -68,19 +78,38 @@ export function LiveAsciiHudCanvas({ compact = false }: { compact?: boolean }) {
       rafId = requestAnimationFrame(render);
     };
 
-    const io = new IntersectionObserver(([entry]) => {
-      if (entry?.isIntersecting) {
-        start = performance.now();
+    const wake = () => {
+      if (inView && !document.hidden && !rafId) {
         rafId = requestAnimationFrame(render);
-      } else {
+      }
+    };
+
+    const io = new IntersectionObserver(([entry]) => {
+      inView = Boolean(entry?.isIntersecting);
+      if (inView) {
+        start = performance.now();
+        wake();
+      } else if (rafId) {
         cancelAnimationFrame(rafId);
+        rafId = 0;
       }
     });
     io.observe(canvas);
 
+    const onVisibility = () => {
+      if (document.hidden && rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      } else {
+        wake();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
     return () => {
       cancelAnimationFrame(rafId);
       io.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
     };
   }, [compact]);
 
@@ -109,6 +138,8 @@ export function CaseCoverVisual({ study }: { study: CaseStudy }) {
       <img
         src={study.image}
         alt={`${study.title} Japanese Neo-Traditional illustration`}
+        loading="lazy"
+        decoding="async"
         className="case-artwork__img"
       />
     </div>
@@ -198,6 +229,7 @@ export function InteractiveReel3D({
   useEffect(() => {
     if (count < 2) return;
     const id = window.setInterval(() => {
+      if (document.hidden) return;
       setActive((prev) => (prev + 1) % count);
     }, 3600);
     return () => window.clearInterval(id);
@@ -291,6 +323,7 @@ export function SpatialARDeck({
   useEffect(() => {
     if (count < 2) return;
     const id = window.setInterval(() => {
+      if (document.hidden) return;
       setActive((prev) => (prev + 1) % count);
     }, 4800);
     return () => window.clearInterval(id);
@@ -308,22 +341,22 @@ export function SpatialARDeck({
               data-pos={pos}
               style={{ ["--pos" as string]: pos }}
             >
-              <div className="w-full h-full p-7 flex flex-col justify-between bg-[var(--kurohi-bg-elevated)] text-[var(--kurohi-text)]">
+              <div className="w-full h-full p-5 sm:p-7 flex flex-col justify-between bg-[var(--kurohi-bg-elevated)] text-[var(--kurohi-text)]">
                 <div
                   className="text-xs font-semibold tracking-wide"
                   style={{ color: accent }}
                 >
                   {scr.metric}
                 </div>
-                <div className="my-auto text-left space-y-2">
-                  <div className="text-2xl font-extrabold tracking-tight text-[var(--kurohi-text)]">
+                <div className="my-auto text-left space-y-1.5 sm:space-y-2">
+                  <div className="text-lg sm:text-2xl font-extrabold tracking-tight text-[var(--kurohi-text)]">
                     {scr.title}
                   </div>
-                  <div className="text-sm text-[var(--kurohi-text-muted)] leading-relaxed">
+                  <div className="text-xs sm:text-sm text-[var(--kurohi-text-muted)] leading-relaxed">
                     {scr.subtitle}
                   </div>
                 </div>
-                <div className="pt-3 text-xs text-[var(--kurohi-text-muted)]">
+                <div className="pt-2 sm:pt-3 text-[11px] sm:text-xs text-[var(--kurohi-text-muted)]">
                   Zero-dependency native module
                 </div>
               </div>
@@ -376,20 +409,20 @@ export function ScreensStackVisual({
   cueRed?: boolean;
 }) {
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-center gap-5 w-full">
-      <div className="flex items-center">
+    <div className="flex flex-col md:flex-row items-center justify-center gap-4 sm:gap-5 w-full">
+      {/* Clean stacked cards on narrow mobile; fanned editorial deck on sm+ */}
+      <div className="grid grid-cols-1 gap-3 w-full sm:flex sm:w-auto sm:items-center">
         {screens.map((scr, idx) => (
           <div
             key={scr.title}
-            className="w-40 sm:w-44 h-60 border border-[var(--kurohi-border)] p-4 flex flex-col justify-between transition-transform duration-500 bg-[var(--kurohi-bg-elevated)] text-[var(--kurohi-text)]"
+            className="case-stage-card w-full sm:w-40 md:w-44 min-h-[112px] sm:h-56 border border-[var(--kurohi-border)] p-4 flex sm:flex-col justify-between items-center sm:items-stretch gap-3 transition-transform duration-500 bg-[var(--kurohi-bg-elevated)] text-[var(--kurohi-text)]"
             style={{
-              marginLeft: idx > 0 ? "-64px" : "0px",
-              transform: `scale(${1 - idx * 0.06})`,
+              ["--stage-overlap" as string]: idx > 0 ? "-52px" : "0px",
+              ["--stage-scale" as string]: String(1 - idx * 0.05),
               zIndex: 10 - idx,
-              opacity: idx > 0 ? 0.9 : 1,
             }}
           >
-            <div className="space-y-1.5 my-auto">
+            <div className="space-y-1 sm:my-auto min-w-0">
               <div className="text-sm font-bold text-[var(--kurohi-text)]">
                 {scr.title}
               </div>
@@ -398,7 +431,7 @@ export function ScreensStackVisual({
               </div>
             </div>
             <div
-              className="pt-2 text-xs font-bold tabular-nums"
+              className="sm:pt-2 text-xs font-bold tabular-nums shrink-0"
               style={{
                 color: idx === 2 ? "var(--kurohi-mint)" : "var(--kurohi-blood)",
               }}
@@ -413,7 +446,7 @@ export function ScreensStackVisual({
         <div
           className={`flex items-center${cueRed ? " case-screens__cue--red" : ""}`}
         >
-          <span className="case-screens__line" />
+          <span className="case-screens__line hidden md:block" />
           <span className="case-screens__pill">{cue}</span>
         </div>
       )}

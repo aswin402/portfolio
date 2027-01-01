@@ -37,16 +37,30 @@ export function OfflineGuardian() {
   const [dismissed, setDismissed] = useState(false);
 
   useEffect(() => {
-    // Warm in-memory blob cache promptly on mount so even quick disconnects show full sprites
-    const timerId = window.setTimeout(() => {
+    // Defer compact blob prefetch until idle so it never competes with initial Hero paint
+    let timeoutId = 0;
+    let idleId = 0;
+    const runWarm = () => {
       void warmOfflineAssets();
-    }, 150);
+    };
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof w.requestIdleCallback === "function") {
+      idleId = w.requestIdleCallback(runWarm, { timeout: 3000 });
+    } else {
+      timeoutId = window.setTimeout(runWarm, 1800);
+    }
 
     const onReconnect = () => setDismissed(false);
     window.addEventListener("online", onReconnect);
 
     return () => {
-      window.clearTimeout(timerId);
+      if (idleId && typeof w.cancelIdleCallback === "function") {
+        w.cancelIdleCallback(idleId);
+      }
+      if (timeoutId) window.clearTimeout(timeoutId);
       window.removeEventListener("online", onReconnect);
     };
   }, []);

@@ -30,11 +30,24 @@ export function AboutPanel() {
   );
   const [errorMsg, setErrorMsg] = useState("");
   const [lanyardDropped, setLanyardDropped] = useState(false);
+  const [lanyardNear, setLanyardNear] = useState(false);
+  const [lanyardMounted, setLanyardMounted] = useState(false);
   const [desktopAnchorX, setDesktopAnchorX] = useState(0.73);
   const [isDesktop, setIsDesktop] = useState(true);
 
   const contactRef = useRef<HTMLElement>(null);
   const laneRef = useRef<HTMLDivElement>(null);
+
+  // Lazy-mount the heavy 3D Three.js Lanyard ONLY when #contact approaches the viewport,
+  // and unmount cleanly ~950ms after retracting back up behind the navbar to reclaim GPU RAM.
+  useEffect(() => {
+    if (lanyardNear || lanyardDropped) {
+      const id = window.setTimeout(() => setLanyardMounted(true), 0);
+      return () => window.clearTimeout(id);
+    }
+    const id = window.setTimeout(() => setLanyardMounted(false), 950);
+    return () => window.clearTimeout(id);
+  }, [lanyardNear, lanyardDropped]);
 
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 1024px)");
@@ -101,6 +114,15 @@ export function AboutPanel() {
       threshold: [0, 0.14, 0.28, 0.5],
     });
     io.observe(section);
+
+    const mountIo = new IntersectionObserver(
+      ([entry]) => {
+        setLanyardNear(Boolean(entry?.isIntersecting));
+      },
+      { rootMargin: "450px 0px" }
+    );
+    mountIo.observe(section);
+
     window.addEventListener("scroll", scheduleEvaluate, { passive: true });
     window.addEventListener("resize", scheduleEvaluate, { passive: true });
     evaluate();
@@ -108,6 +130,7 @@ export function AboutPanel() {
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
       io.disconnect();
+      mountIo.disconnect();
       window.removeEventListener("scroll", scheduleEvaluate);
       window.removeEventListener("resize", scheduleEvaluate);
       root.removeAttribute("data-header-black");
@@ -338,9 +361,9 @@ export function AboutPanel() {
         ref={contactRef}
         id="contact"
         aria-label="Get in touch"
-        className="w-full bg-[#0d090a] text-[#f0e9e9] mt-14 md:mt-20 py-14 md:py-24 px-4 sm:px-6 md:px-10"
+        className="w-full bg-[#0d090a] text-[#f0e9e9] mt-14 md:mt-20 pt-14 pb-10 md:py-24 px-4 sm:px-6 md:px-10"
       >
-        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-0 lg:gap-8 items-stretch">
           {/* Left: Get in Touch Form */}
           <div
             data-scroll-reveal=""
@@ -451,13 +474,13 @@ export function AboutPanel() {
             )}
           </div>
 
-          {/* Right: Spatial lane aligned with fixed full-viewport Lanyard on desktop; inline Lanyard on mobile */}
+          {/* Right: Spatial lane aligned with fixed full-viewport Lanyard on desktop; inline flush Lanyard on mobile */}
           <div
             ref={laneRef}
-            className="lg:col-span-5 relative bg-transparent min-h-[400px] sm:min-h-[460px] lg:min-h-[600px] flex flex-col"
+            className="lg:col-span-5 relative bg-transparent -mt-px lg:mt-0 h-[470px] sm:h-[510px] lg:h-auto lg:min-h-[600px] flex flex-col"
           >
-            {!isDesktop && (
-              <div className="relative flex-1 w-full min-h-[400px] sm:min-h-[460px]">
+            {!isDesktop && lanyardMounted && (
+              <div className="relative flex-1 w-full h-full">
                 <Lanyard
                   frontImage="/kurohi/lanyard-front.webp"
                   backImage="/kurohi/lanyard-back.webp"
@@ -468,13 +491,13 @@ export function AboutPanel() {
                   finish="satin"
                   metal="silver"
                   cornerRadius={0.26}
-                  size={0.62}
-                  strapLength={0.30}
-                  strapWidth={0.7}
-                  gravity={1}
-                  damping={0.5}
-                  elasticity={0.5}
-                  breeze={0.45}
+                  size={0.5}
+                  strapLength={0.14}
+                  strapWidth={0.62}
+                  gravity={0.95}
+                  damping={0.54}
+                  elasticity={0.48}
+                  breeze={0.42}
                   interactive={true}
                   intro={true}
                   dropped={lanyardDropped}
@@ -486,7 +509,7 @@ export function AboutPanel() {
       </section>
 
       {/* Desktop Full-Viewport Lanyard Overlay anchored flush beneath navbar — zero clip on drag */}
-      {isDesktop && (
+      {isDesktop && lanyardMounted && (
         <div
           aria-hidden="true"
           className="fixed left-0 right-0 bottom-0 pointer-events-none"

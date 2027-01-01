@@ -59,8 +59,15 @@ export function HeroCharacterSVG({
   const rightLashRef = useRef<SVGPathElement>(null);
 
   const [isDragging, setIsDragging] = useState(false);
+  // Only load & decode the 7 side/back 360° views once the user interacts or selects another view
+  const [turntableArmed, setTurntableArmed] = useState(viewMode !== "front");
+  const wakeLoopRef = useRef<(() => void) | null>(null);
 
   const isAutoSpin = viewMode === "auto";
+  const allViewsMounted = turntableArmed || viewMode !== "front";
+  const mountedViews: CharacterSvgView[] = allViewsMounted
+    ? SVG_VIEW_ORDER
+    : ["front"];
 
   const flagsRef = useRef({
     visible,
@@ -71,6 +78,7 @@ export function HeroCharacterSVG({
 
   useEffect(() => {
     flagsRef.current = { visible, paused, autoSpin: isAutoSpin };
+    if (!paused) wakeLoopRef.current?.();
   }, [visible, paused, isAutoSpin]);
 
   useEffect(() => {
@@ -122,13 +130,22 @@ export function HeroCharacterSVG({
       },
       getFlags: () => flagsRef.current,
       onViewChange: (view) => onSelectViewRef.current(view),
+      registerWake: (fn) => {
+        wakeLoopRef.current = fn;
+      },
     });
+  }, []);
+
+  // Arm remaining 7 angles on first hover/touch so dragging 360° is instantaneous
+  const armTurntable = useCallback(() => {
+    setTurntableArmed(true);
   }, []);
 
   // Smooth horizontal drag-to-rotate 360° with touch vertical-scroll axis lock
   const handlePointerDown = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
       if (!visible) return;
+      setTurntableArmed(true);
       const sim = simRef.current;
       sim.sweepActive = false;
       sim.angularVelocity = 0;
@@ -215,6 +232,7 @@ export function HeroCharacterSVG({
     (e: React.MouseEvent<HTMLDivElement>) => {
       if (!visible) return;
       e.stopPropagation();
+      setTurntableArmed(true);
       const sim = simRef.current;
       sim.angularVelocity = 0;
       sim.sweepActive = true;
@@ -244,6 +262,7 @@ export function HeroCharacterSVG({
       {/* Interactive character rig (no cursor tilt/follow) */}
       <div
         className="hero-svg-rig"
+        onPointerEnter={armTurntable}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
@@ -252,7 +271,7 @@ export function HeroCharacterSVG({
       >
         {/* Grounded organic breathing container anchored at shoe soles */}
         <div ref={breatheRef} className="hero-svg-breathe">
-          {SVG_VIEW_ORDER.map((view) => (
+          {mountedViews.map((view) => (
             <div
               key={view}
               ref={(el) => {

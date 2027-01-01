@@ -45,9 +45,10 @@ function decodeImage(key: string, src: string): HTMLImageElement {
 }
 
 /**
- * Fetches and pins lightweight Japanese game sprites + offline emblem as in-memory
+ * Fetches and pins the compact compressed WebP assets (~250 KB total) as in-memory
  * `blob:` URLs while online so disconnecting network still renders 100% crisp art
- * with zero network revalidation requests.
+ * offline — WITHOUT eagerly decoding ~15 MB of uncompressed RGBA bitmaps into RAM
+ * until the user actually enters the offline / 404 Flappy Crane game.
  */
 export function warmOfflineAssets(): Promise<void> {
   if (typeof window === "undefined") return Promise.resolve();
@@ -58,12 +59,9 @@ export function warmOfflineAssets(): Promise<void> {
     ...EXTRA_OFFLINE_URLS,
   ];
 
-  warmPromise = Promise.all(
-    allUrls.map(async (url) => {
-      const resolved = await fetchToBlobUrl(url);
-      decodeImage(url, resolved);
-    })
-  ).then(() => undefined);
+  warmPromise = Promise.all(allUrls.map((url) => fetchToBlobUrl(url))).then(
+    () => undefined
+  );
 
   return warmPromise;
 }

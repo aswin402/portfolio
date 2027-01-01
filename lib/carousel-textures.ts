@@ -3,17 +3,17 @@ import { CarouselCardSpec } from "@/data/portfolio";
 
 /**
  * Generates clean Kurohi Japanese art-print poster textures for the 3D cylinder
- * carousel. Unboxed transparent illustrations float directly on solid Obsidian
- * or Washi surfaces with restrained editorial typography — zero nested boxes,
- * fake unit codes, or decorative dots.
+ * carousel. Sized to 320x720 (crisp >1.5x density on screen while cutting CPU/GPU
+ * RGBA texture memory by ~37%), releases temporary Image references after paint,
+ * and caps anisotropy cleanly to minimize VRAM footprint.
  */
 export function createCarouselCardTexture(
   card: CarouselCardSpec,
-  maxAnisotropy = 8,
+  maxAnisotropy = 4,
   themeDark = false
 ): THREE.CanvasTexture {
-  const width = 402;
-  const height = 906;
+  const width = 320;
+  const height = 720;
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
@@ -42,13 +42,13 @@ export function createCarouselCardTexture(
 
     // Subtle inset gallery border
     ctx.strokeStyle = edgeCol;
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(18, 18, width - 36, height - 36);
+    ctx.lineWidth = 1.25;
+    ctx.strokeRect(14, 14, width - 28, height - 28);
 
     // 2. Large unboxed transparent Japanese Neo-Traditional illustration
-    const artSize = 334;
+    const artSize = 266;
     const artX = (width - artSize) / 2;
-    const artY = 128;
+    const artY = 102;
 
     if (artImg) {
       ctx.drawImage(artImg, artX, artY, artSize, artSize);
@@ -56,21 +56,21 @@ export function createCarouselCardTexture(
 
     // 3. Restrained editorial title & concise plain subtitle
     ctx.fillStyle = fg;
-    ctx.font = "800 30px Montserrat, sans-serif";
+    ctx.font = "800 24px Montserrat, sans-serif";
     ctx.textAlign = "left";
     ctx.textBaseline = "top";
-    ctx.fillText(card.title, 36, height - 156);
+    ctx.fillText(card.title, 28, height - 124);
 
     ctx.fillStyle = subFg;
-    ctx.font = "500 16px Montserrat, sans-serif";
-    ctx.fillText(card.subtitle, 36, height - 110);
+    ctx.font = "500 13px Montserrat, sans-serif";
+    ctx.fillText(card.subtitle, 28, height - 88);
   };
 
   drawCard();
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = maxAnisotropy;
+  texture.anisotropy = Math.min(4, maxAnisotropy);
   texture.needsUpdate = true;
 
   if (card.image) {
@@ -79,6 +79,14 @@ export function createCarouselCardTexture(
     img.onload = () => {
       drawCard(img);
       texture.needsUpdate = true;
+      // Release Image handlers & decoded buffer reference promptly after GPU upload
+      img.onload = null;
+      img.onerror = null;
+      img.src = "";
+    };
+    img.onerror = () => {
+      img.onload = null;
+      img.onerror = null;
     };
     img.src = card.image;
   }

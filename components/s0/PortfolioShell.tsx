@@ -117,6 +117,7 @@ export function PortfolioShell({
   const [wordIndex, setWordIndex] = useState(0);
   const [introReplayKey, setIntroReplayKey] = useState(0);
   const [charViewMode, setCharViewMode] = useState<CharacterViewMode>("front");
+  const [heroOccluded, setHeroOccluded] = useState(false);
 
   const handleSelectCharView = useCallback((view: CharacterSvgView) => {
     setCharViewMode(view);
@@ -229,10 +230,36 @@ export function PortfolioShell({
     };
   }, [minDelayDone, sceneReady, isWork]);
 
-  // Cycle 3D cylinder headline word every 3 seconds
+  // Pause sticky Hero WebGL & avatar loops completely once Case Stack covers the Hero
+  useEffect(() => {
+    if (!isWork || isCaseOpen) {
+      const id = window.setTimeout(() => setHeroOccluded(false), 0);
+      return () => window.clearTimeout(id);
+    }
+    let rafId = 0;
+    const evaluate = () => {
+      rafId = 0;
+      const covered = window.scrollY > (window.innerHeight || 800) * 0.98;
+      setHeroOccluded((prev) => (prev === covered ? prev : covered));
+    };
+    const schedule = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(evaluate);
+    };
+    evaluate();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule, { passive: true });
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
+  }, [isWork, isCaseOpen]);
+
+  // Cycle 3D cylinder headline word every 3 seconds only while visible near top of Work
   useEffect(() => {
     if (!isWork || introPhase !== "explore" || isCaseOpen) return;
     const id = window.setInterval(() => {
+      if (document.hidden || window.scrollY > window.innerHeight * 1.15) return;
       setWordIndex((i) => (i + 1) % PROFILE.heroCycleWords.length);
     }, 3000);
     return () => window.clearInterval(id);
@@ -553,7 +580,7 @@ export function PortfolioShell({
                     introPhase === "explore"
                   }
                   introReplayKey={introReplayKey}
-                  paused={isCaseOpen || !isWork}
+                  paused={isCaseOpen || !isWork || heroOccluded}
                   spinIntroStarted={spinStarted}
                   textIntroStarted={spinStarted}
                   titleWord={currentWord}
@@ -568,7 +595,7 @@ export function PortfolioShell({
                     introPhase === "header" ||
                     introPhase === "explore"
                   }
-                  paused={isCaseOpen || !isWork}
+                  paused={isCaseOpen || !isWork || heroOccluded}
                   viewMode={charViewMode}
                   onSelectView={handleSelectCharView}
                 />

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { useInView, useMotionValue, useSpring } from "motion/react";
 import { cn } from "@/lib/utils";
 
@@ -12,6 +12,15 @@ export interface StatsCounterProps {
   decimals?: number;
   formatCommas?: boolean;
   className?: string;
+}
+
+function formatNumber(val: number, decimals: number, formatCommas: boolean) {
+  return formatCommas
+    ? val.toLocaleString("en-US", {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals,
+      })
+    : val.toFixed(decimals);
 }
 
 export default function StatsCounter({
@@ -30,7 +39,6 @@ export default function StatsCounter({
     duration: duration * 1000,
     bounce: 0,
   });
-  const [displayValue, setDisplayValue] = useState(0);
 
   useEffect(() => {
     if (isInView) {
@@ -39,23 +47,23 @@ export default function StatsCounter({
   }, [isInView, value, motionValue]);
 
   useEffect(() => {
+    // Write directly to textContent instead of calling setState 90x per counter during scroll
     const unsubscribe = springValue.on("change", (latest) => {
-      setDisplayValue(latest);
+      if (ref.current) {
+        ref.current.textContent = `${prefix}${formatNumber(
+          latest,
+          decimals,
+          formatCommas
+        )}${suffix}`;
+      }
     });
     return unsubscribe;
-  }, [springValue]);
-
-  const formatted = formatCommas
-    ? displayValue.toLocaleString("en-US", {
-        minimumFractionDigits: decimals,
-        maximumFractionDigits: decimals,
-      })
-    : displayValue.toFixed(decimals);
+  }, [springValue, prefix, suffix, decimals, formatCommas]);
 
   return (
     <span ref={ref} className={cn("tabular-nums", className)}>
       {prefix}
-      {formatted}
+      {formatNumber(0, decimals, formatCommas)}
       {suffix}
     </span>
   );

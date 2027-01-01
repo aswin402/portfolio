@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 
 export type IntroPhase = "loading" | "media" | "text" | "header" | "explore";
 
@@ -12,6 +12,17 @@ interface IntroLoaderProps {
 
 export function IntroLoader({ entered, phase, fading }: IntroLoaderProps) {
   const isVisible = phase === "loading" || phase === "media";
+  const [unmounted, setUnmounted] = useState(phase === "explore" && fading);
+
+  // Completely unmount the finished full-viewport SVG mask & will-change layers
+  // once the intro animation completes so they stop holding GPU compositor memory.
+  useEffect(() => {
+    if (phase !== "explore") return;
+    const id = window.setTimeout(() => setUnmounted(true), 450);
+    return () => window.clearTimeout(id);
+  }, [phase]);
+
+  if (unmounted) return null;
 
   return (
     <div

@@ -177,16 +177,16 @@ const THICKNESS = 0.018;
 const BEVEL = 0.007;
 const JOINTS = 4;
 const NODE_WEIGHT = 1 / 0.05;
-const MAX_STEP = 1 / 960;
+const MAX_STEP = 1 / 480;
 const ITERATIONS = 2;
-const SAMPLES = 72;
+const SAMPLES = 56;
 const FOV = 24;
 const STRAP_WIDTH = 0.36;
 const RING_RADIUS = 0.095;
 const RING_TUBE = 0.0135;
 const EYELET_RADIUS = 0.036;
 const CLAMP_BODY = 0.15;
-const FACE_WIDTH = 1024;
+const FACE_WIDTH = 512;
 
 const FINISHES: Record<string, FinishLook> = {
   glossy: { roughness: 0.42, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.06, foil: 0, anisotropy: 0 },
@@ -954,7 +954,7 @@ const Lanyard = ({
     canvas.setAttribute('aria-hidden', 'true');
     container.appendChild(canvas);
 
-    const anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    const anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
     const scene = new THREE.Scene();
     const environment = buildEnvironment(renderer);
     scene.environment = environment.texture;
@@ -1383,8 +1383,8 @@ const Lanyard = ({
 
     const tick = (now: number) => {
       raf = 0;
-      if (!alive) return;
-      const realDt = Math.min(0.1, Math.max(1 / 240, (now - last) / 1000));
+      if (!alive || document.hidden) return;
+      const realDt = Math.min(0.25, Math.max(1 / 240, (now - last) / 1000));
       const dt = Math.min(1 / 30, realDt);
       last = now;
       time += dt;
@@ -1580,7 +1580,8 @@ const Lanyard = ({
     const resize = () => {
       view.width = Math.max(1, container.clientWidth);
       view.height = Math.max(1, container.clientHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      const budgetDpr = Math.sqrt(1_600_000 / Math.max(1, view.width * view.height));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5, Math.max(1, budgetDpr)));
       renderer.setSize(view.width, view.height, false);
       apply();
       render();
@@ -1621,8 +1622,15 @@ const Lanyard = ({
       [bodyMesh, frontMesh, backMesh, ring, clampMesh, eyelet, band].forEach(mesh => mesh.geometry?.dispose());
       [frontMaterial, backMaterial, edgeMaterial, metalMaterial, bandMaterial].forEach(material => material.dispose());
       [frontTexture, backTexture, strapTexture, grain, weave].forEach(texture => texture.dispose());
+      images.front = null;
+      images.back = null;
+      images.strap = null;
+      imageCache.clear();
       environment.dispose();
       renderer.dispose();
+      renderer.forceContextLoss();
+      canvas.width = 0;
+      canvas.height = 0;
       if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
     };
   }, []);

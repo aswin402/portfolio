@@ -259,6 +259,8 @@ export function LabPanel({
                   <img
                     src={item.image}
                     alt={`${item.title} illustration`}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-contain block"
                   />
                 </div>

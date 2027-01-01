@@ -178,38 +178,30 @@ export function startSvgAvatarLoop(opts: {
     autoSpin: boolean;
   };
   onViewChange: (view: CharacterSvgView) => void;
+  registerWake?: (wake: (() => void) | null) => void;
 }): () => void {
-  const { sim, getRefs, getFlags, onViewChange } = opts;
+  const { sim, getRefs, getFlags, onViewChange, registerWake } = opts;
 
   let inViewport = true;
+  let disposed = false;
   let rafId = 0;
   let lastNow = performance.now();
   let elapsed = 0;
-
-  const initialRefs = getRefs();
-  const io = new IntersectionObserver(
-    ([entry]) => {
-      inViewport = Boolean(entry?.isIntersecting);
-      lastNow = performance.now();
-    },
-    { rootMargin: "160px 0px" }
-  );
-  if (initialRefs?.stage) {
-    io.observe(initialRefs.stage);
-  }
 
   const reducedMotion = window.matchMedia(
     "(prefers-reduced-motion: reduce)"
   ).matches;
 
   const tick = (now: number) => {
-    rafId = requestAnimationFrame(tick);
-    const dt = Math.min(Math.max((now - lastNow) / 1000, 0), 0.05);
-    lastNow = now;
+    rafId = 0;
+    if (disposed) return;
 
     const refs = getRefs();
     const { visible, paused, autoSpin } = getFlags();
     if (!refs || !inViewport || document.hidden || paused) return;
+
+    const dt = Math.min(Math.max((now - lastNow) / 1000, 0), 0.05);
+    lastNow = now;
 
     elapsed += dt;
 
@@ -356,12 +348,54 @@ export function startSvgAvatarLoop(opts: {
       const shadowScaleY = 1 + idleBreath * 0.03;
       refs.floorShadow.style.transform = `scale(${stanceScaleX.toFixed(3)}, ${shadowScaleY.toFixed(3)})`;
     }
+
+    rafId = requestAnimationFrame(tick);
   };
 
-  rafId = requestAnimationFrame(tick);
+  const wake = () => {
+    if (disposed || rafId || !inViewport || document.hidden || getFlags().paused) return;
+    lastNow = performance.now();
+    rafId = requestAnimationFrame(tick);
+  };
+
+  registerWake?.(wake);
+
+  const initialRefs = getRefs();
+  const io = new IntersectionObserver(
+    ([entry]) => {
+      inViewport = Boolean(entry?.isIntersecting);
+      if (inViewport) {
+        wake();
+      } else if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    },
+    { rootMargin: "120px 0px" }
+  );
+  if (initialRefs?.stage) {
+    io.observe(initialRefs.stage);
+  }
+
+  const onVisibility = () => {
+    if (document.hidden) {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    } else {
+      wake();
+    }
+  };
+  document.addEventListener("visibilitychange", onVisibility);
+
+  wake();
 
   return () => {
+    disposed = true;
+    registerWake?.(null);
     cancelAnimationFrame(rafId);
     io.disconnect();
+    document.removeEventListener("visibilitychange", onVisibility);
   };
 }

@@ -326,7 +326,7 @@ export default function ParticleRays({
   className = "",
   style,
 }: ParticleRaysProps) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const hostRef = useRef<HTMLDivElement>(null);
   const wakeRef = useRef<(() => void) | null>(null);
   const [generation, setGeneration] = useState(0);
   const settings = {
@@ -357,20 +357,33 @@ export default function ParticleRays({
   });
 
   useEffect(() => {
-    const canvas = canvasRef.current;
-    const gl = canvas?.getContext("webgl2", {
+    const host = hostRef.current;
+    if (!host) return;
+
+    // Create a fresh <canvas> per mount so unmount can force-lose the WebGL2 context and reclaim GPU RAM immediately
+    const canvas = document.createElement("canvas");
+    canvas.className = "pointer-events-none block h-full w-full";
+    canvas.setAttribute("aria-hidden", "true");
+    host.appendChild(canvas);
+
+    const gl = canvas.getContext("webgl2", {
       alpha: true,
       antialias: false,
       depth: false,
       stencil: false,
+      powerPreference: "low-power",
     });
-    if (!gl || !canvas) return;
+    if (!gl) {
+      canvas.remove();
+      return;
+    }
 
     const beam = createProgram(gl, screenVertex, beamFragment);
     const dust = createProgram(gl, dustVertex, dustFragment);
     if (!beam || !dust) {
       if (beam) gl.deleteProgram(beam.program);
       if (dust) gl.deleteProgram(dust.program);
+      canvas.remove();
       return;
     }
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -410,10 +423,11 @@ export default function ParticleRays({
         const w = canvas.clientWidth;
         const h = canvas.clientHeight;
         if (!w || !h) return;
+        // Volumetric rays & bokeh motes look identical at <= 1.5M pixels while halving GPU shader & framebuffer cost
         const ratio = Math.min(
           window.devicePixelRatio || 1,
-          2,
-          Math.sqrt(3200000 / (w * h))
+          1.5,
+          Math.sqrt(1_500_000 / (w * h))
         );
         canvas.width = Math.max(1, Math.round(w * ratio));
         canvas.height = Math.max(1, Math.round(h * ratio));
@@ -601,13 +615,17 @@ export default function ParticleRays({
       if (!contextLost) {
         gl.deleteProgram(beam.program);
         gl.deleteProgram(dust.program);
+        gl.getExtension("WEBGL_lose_context")?.loseContext();
       }
+      canvas.width = 0;
+      canvas.height = 0;
+      canvas.remove();
     };
   }, [generation]);
 
   return (
-    <canvas
-      ref={canvasRef}
+    <div
+      ref={hostRef}
       className={`pointer-events-none block h-full w-full ${className}`}
       style={style}
       aria-hidden="true"

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 const SEGMENTS = [
   { id: "bibata-seg-0", index: 0 },
@@ -48,13 +48,26 @@ function BibataIceSvg({ isHead }: { isHead: boolean }) {
 
 export function SerpentCursor() {
   const boxRef = useRef<HTMLDivElement>(null);
+  // Skip rendering 8 GPU-promoted SVG layers on touch/mobile or reduced-motion devices
+  const [enabled, setEnabled] = useState(false);
 
   useEffect(() => {
+    const fineMq = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const reducedMq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setEnabled(fineMq.matches && !reducedMq.matches);
+    sync();
+    fineMq.addEventListener("change", sync);
+    reducedMq.addEventListener("change", sync);
+    return () => {
+      fineMq.removeEventListener("change", sync);
+      reducedMq.removeEventListener("change", sync);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!enabled) return;
     const box = boxRef.current;
     if (!box) return;
-
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) return;
 
     let lx = 0;
     let ly = 0;
@@ -152,7 +165,9 @@ export function SerpentCursor() {
       document.documentElement.removeEventListener("pointerleave", onLeave);
       window.removeEventListener("blur", onLeave);
     };
-  }, []);
+  }, [enabled]);
+
+  if (!enabled) return null;
 
   return (
     <div

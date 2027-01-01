@@ -67,79 +67,88 @@ export function SiteHeader({
   caseOpen,
   theme,
 }: SiteHeaderProps) {
-  const { triggerTransition } = useCircularTheme();
-  const [infoOpen, setInfoOpen] = useState(false);
-  const [indicator, setIndicator] = useState({ left: 0, width: 0 });
-  const navRef = useRef<HTMLElement>(null);
-  const btnRefs = useRef<Record<NavTabId, HTMLButtonElement | null>>({
-    work: null,
-    lab: null,
-    about: null,
+  const [menuOpen, setMenuOpen] = useState(false);
+  const tabsRef = useRef<HTMLElement>(null);
+  const btnRefs = useRef<Partial<Record<NavTabId, HTMLButtonElement | null>>>({});
+  const [indicator, setIndicator] = useState<{ left: number; width: number }>({
+    left: 0,
+    width: 0,
   });
-
+  const { triggerTransition } = useCircularTheme();
   const isDark = theme === "Dark";
 
   useLayoutEffect(() => {
-    const updateIndicator = () => {
-      const btn = btnRefs.current[activeTab];
-      if (!btn || !navRef.current) return;
-      if (btn.offsetWidth > 0) {
-        setIndicator({ left: btn.offsetLeft, width: btn.offsetWidth });
-      }
+    const syncIndicator = () => {
+      const activeBtn = btnRefs.current[activeTab];
+      const nav = tabsRef.current;
+      if (!activeBtn || !nav) return;
+      const btnRect = activeBtn.getBoundingClientRect();
+      const navRect = nav.getBoundingClientRect();
+      if (btnRect.width === 0) return;
+      setIndicator({
+        left: btnRect.left - navRect.left,
+        width: btnRect.width,
+      });
     };
-    updateIndicator();
-    window.addEventListener("resize", updateIndicator);
-    document.fonts?.ready.then(updateIndicator).catch(() => {});
-    return () => window.removeEventListener("resize", updateIndicator);
-  }, [activeTab, caseOpen]);
+
+    syncIndicator();
+    const ro = new ResizeObserver(syncIndicator);
+    if (tabsRef.current) ro.observe(tabsRef.current);
+    window.addEventListener("resize", syncIndicator);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", syncIndicator);
+    };
+  }, [activeTab]);
 
   const handleSelectTab = (tab: NavTabId) => {
-    setInfoOpen(false);
+    setMenuOpen(false);
     onTabChange(tab);
   };
 
   return (
     <>
       <header
-        className={`site-header${infoOpen ? " site-header--info-open" : ""}`}
-        aria-label="Main navigation"
+        className={`site-header${menuOpen ? " site-header--info-open" : ""}`}
+        aria-hidden={caseOpen}
       >
-        {/* Left: Custom Borderless Japanese Neo-Traditional AV Logo + Location */}
+        {/* Left: Custom Japanese Neo-Traditional AV Brand Logo + Location */}
         <div className="brand-area">
           <button
-            type="button"
             className="logo-link"
+            type="button"
+            aria-label={`${PROFILE.brand} — back to Work`}
             onClick={() => handleSelectTab("work")}
-            aria-label="Aswin Vishal Home"
             data-click-burst=""
           >
             <span className="logo-mark">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/kurohi/aswin-logo-dark.webp"
-                alt="Aswin Vishal AV Logo"
+                alt="Aswin Vishal A Japanese Neo-Traditional AV Logo"
                 className="logo-mark__img logo-mark__img--dark"
               />
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/kurohi/aswin-logo-light.webp"
-                alt="Aswin Vishal AV Logo"
+                alt="Aswin Vishal A Japanese Neo-Traditional AV Logo"
                 className="logo-mark__img logo-mark__img--light"
               />
             </span>
           </button>
-          <span className="header-location" data-click-burst="">
+          <span className="header-location" aria-label={`Based in ${PROFILE.location}`}>
             {PROFILE.location}
           </span>
         </div>
 
-        {/* Center: Sliding Pill Indicator Tabs */}
-        <nav className="tabs" aria-label="Portfolio sections" ref={navRef}>
+        {/* Center: Desktop Animated Sliding-Pill Navigation */}
+        <nav className="tabs" aria-label="Primary navigation" ref={tabsRef}>
           <span
             className="tabs-indicator"
+            aria-hidden="true"
             style={{
-              translate: `${indicator.left}px -50%`,
-              width: `${indicator.width}px`,
+              width: indicator.width ? `${indicator.width}px` : undefined,
+              transform: `translateX(${indicator.left}px)`,
             }}
           />
           {TABS.map((tab) => {
@@ -152,10 +161,8 @@ export function SiteHeader({
                 }}
                 type="button"
                 aria-current={isActive ? "page" : undefined}
-                {...(isActive
-                  ? { "data-click-burst": "" }
-                  : { "data-click-bounce": "" })}
                 onClick={() => handleSelectTab(tab.id)}
+                data-click-bounce=""
               >
                 {tab.label}
               </button>
@@ -163,8 +170,8 @@ export function SiteHeader({
           })}
         </nav>
 
-        {/* Right: Click-to-Copy Email + Socials + Kurohi Theme Switcher */}
-        <div className="header-contact" aria-label="Contact links and theme">
+        {/* Right (Desktop): Email + Socials + Classic Circular Blur Theme Toggle */}
+        <div className="header-contact">
           <EmailCopyButton />
           <a
             className="social-link social-link--github"
@@ -195,74 +202,91 @@ export function SiteHeader({
           />
         </div>
 
-        {/* Mobile info drawer trigger */}
-        <button
-          className="header-info-toggle"
-          type="button"
-          aria-expanded={infoOpen}
-          aria-label={infoOpen ? "Close contact info" : "Show contact info"}
-          onClick={() => setInfoOpen((prev) => !prev)}
-          data-click-bounce=""
-        >
-          <span className="header-info-toggle__i" aria-hidden="true">
-            <span className="header-info-toggle__i-dot" />
-            <span className="header-info-toggle__i-stem" />
-          </span>
-        </button>
+        {/* Right (Mobile <= 760px): GitHub + LinkedIn + Theme Toggle outside + 3-Bar Menu Button */}
+        <div className="header-mobile-actions">
+          <a
+            className="social-link social-link--github"
+            href={PROFILE.github}
+            target="_blank" rel="noopener noreferrer"
+            aria-label="GitHub"
+            data-click-bounce=""
+          />
+          <a
+            className="social-link social-link--linkedin"
+            href={PROFILE.linkedin}
+            target="_blank" rel="noopener noreferrer"
+            aria-label="LinkedIn"
+            data-click-bounce=""
+          />
+          <Classic
+            toggled={isDark}
+            duration={500}
+            className="theme-toggle"
+            onClick={(e) => triggerTransition(e.currentTarget)}
+            aria-label={
+              isDark
+                ? "Switch to Kurohi Washi light theme"
+                : "Switch to Kurohi Obsidian dark theme"
+            }
+            title={isDark ? "Switch to light theme" : "Switch to dark theme"}
+            data-click-bounce=""
+          />
+          <button
+            className="header-menu-toggle"
+            type="button"
+            aria-expanded={menuOpen}
+            aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+            onClick={() => setMenuOpen((prev) => !prev)}
+            data-click-bounce=""
+          >
+            <span className="header-menu-toggle__bar header-menu-toggle__bar--1" aria-hidden="true" />
+            <span className="header-menu-toggle__bar header-menu-toggle__bar--2" aria-hidden="true" />
+            <span className="header-menu-toggle__bar header-menu-toggle__bar--3" aria-hidden="true" />
+          </button>
+        </div>
 
-        {/* Mobile info drawer */}
-        <div className="header-info-panel" aria-hidden={!infoOpen}>
+        {/* Mobile Slide-Down Navigation Drawer (Work / Lab / About + Email) */}
+        <div className="header-info-panel" aria-hidden={!menuOpen}>
           <div className="header-info-panel__inner">
-            <div className="flex items-center justify-between gap-4">
+            <nav className="mobile-drawer-nav" aria-label="Mobile navigation">
+              {TABS.map((tab) => {
+                const isActive = activeTab === tab.id;
+                return (
+                  <button
+                    key={`mobile-${tab.id}`}
+                    type="button"
+                    className={`mobile-drawer-nav__btn${
+                      isActive ? " mobile-drawer-nav__btn--active" : ""
+                    }`}
+                    aria-current={isActive ? "page" : undefined}
+                    tabIndex={menuOpen ? 0 : -1}
+                    onClick={() => handleSelectTab(tab.id)}
+                    data-click-bounce=""
+                  >
+                    <span>{tab.label}</span>
+                    <span className="mobile-drawer-nav__arrow" aria-hidden="true">
+                      ↗
+                    </span>
+                  </button>
+                );
+              })}
+            </nav>
+            <div className="mobile-drawer-meta">
               <EmailCopyButton />
-              <div className="flex items-center gap-3">
-                <a
-                  className="social-link social-link--github"
-                  href={PROFILE.github}
-                  target="_blank" rel="noopener noreferrer"
-                  aria-label="GitHub"
-                  tabIndex={infoOpen ? 0 : -1}
-                  data-click-bounce=""
-                />
-                <a
-                  className="social-link social-link--linkedin"
-                  href={PROFILE.linkedin}
-                  target="_blank" rel="noopener noreferrer"
-                  aria-label="LinkedIn"
-                  tabIndex={infoOpen ? 0 : -1}
-                  data-click-bounce=""
-                />
-              </div>
-            </div>
-            <div className="flex items-center justify-between gap-3">
-              <span className="text-sm font-medium text-[var(--kurohi-text-muted)]">
+              <span className="text-xs font-medium uppercase tracking-wider text-[var(--kurohi-text-muted)]">
                 {PROFILE.location}
               </span>
-              <Classic
-                toggled={isDark}
-                duration={500}
-                className="theme-toggle"
-                onClick={(e) => triggerTransition(e.currentTarget)}
-                tabIndex={infoOpen ? 0 : -1}
-                aria-label={
-                  isDark
-                    ? "Switch to Kurohi Washi light theme"
-                    : "Switch to Kurohi Obsidian dark theme"
-                }
-                title={isDark ? "Switch to light theme" : "Switch to dark theme"}
-                data-click-bounce=""
-              />
             </div>
           </div>
         </div>
       </header>
 
       <button
-        className={`header-info-scrim${infoOpen ? " header-info-scrim--on" : ""}`}
+        className={`header-info-scrim${menuOpen ? " header-info-scrim--on" : ""}`}
         type="button"
         tabIndex={-1}
         aria-hidden="true"
-        onClick={() => setInfoOpen(false)}
+        onClick={() => setMenuOpen(false)}
       />
     </>
   );

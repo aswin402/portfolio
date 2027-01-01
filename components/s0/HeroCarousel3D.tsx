@@ -55,11 +55,20 @@ function createRoundedRectShape(w: number, h: number, r: number) {
   return shape;
 }
 
+// Reuse one tiny offscreen measurement context instead of creating a new canvas per measurement
+let measureCtxCache: CanvasRenderingContext2D | null = null;
 function measureTextWidth(text: string, font: string) {
-  const ctx = document.createElement("canvas").getContext("2d");
-  if (!ctx) return 0;
-  ctx.font = font;
-  return ctx.measureText(text).width;
+  if (!measureCtxCache) {
+    measureCtxCache = document.createElement("canvas").getContext("2d");
+  }
+  if (!measureCtxCache) return 0;
+  measureCtxCache.font = font;
+  return measureCtxCache.measureText(text).width;
+}
+
+function getTextTextureDpr() {
+  if (typeof window === "undefined") return 1.5;
+  return Math.min(window.devicePixelRatio || 1, 1.5);
 }
 
 function createTextCanvasTexture(
@@ -71,13 +80,14 @@ function createTextCanvasTexture(
     textColor: string;
     widthMultiplier?: number;
     letterSpacing?: string;
+    anisotropy?: number;
   }
 ) {
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
 
-  const dpr = 2;
+  const dpr = getTextTextureDpr();
   ctx.font = opts.font;
   if (opts.letterSpacing && "letterSpacing" in ctx) {
     (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing =
@@ -88,8 +98,8 @@ function createTextCanvasTexture(
   const w = Math.ceil((metrics.width + opts.padding * 2) * (opts.widthMultiplier ?? 1));
   const h = opts.height;
 
-  canvas.width = Math.max(2, w * dpr);
-  canvas.height = Math.max(2, h * dpr);
+  canvas.width = Math.max(2, Math.round(w * dpr));
+  canvas.height = Math.max(2, Math.round(h * dpr));
   ctx.scale(dpr, dpr);
   ctx.clearRect(0, 0, w, h);
   ctx.font = opts.font;
@@ -113,14 +123,19 @@ function createTextCanvasTexture(
   tex.generateMipmaps = true;
   tex.minFilter = THREE.LinearMipmapLinearFilter;
   tex.magFilter = THREE.LinearFilter;
-  tex.anisotropy = 8;
+  tex.anisotropy = opts.anisotropy ?? 4;
   tex.wrapS = THREE.RepeatWrapping;
   tex.repeat.x = -1;
   tex.offset.x = 1;
   return tex;
 }
 
-function createTypingTextTexture(
+/**
+ * Repaints typing characters in-place onto an existing CanvasTexture (or creates
+ * one once), preventing 10–15 GPU texture allocations & disposals on every word cycle.
+ */
+function paintTypingTextTexture(
+  existingTex: THREE.Texture | null,
   word: string,
   count: number,
   opts: {
@@ -131,12 +146,17 @@ function createTypingTextTexture(
     restColor: string;
     letterSpacing: string;
   }
-) {
-  const canvas = document.createElement("canvas");
+): THREE.CanvasTexture | null {
+  const existingCanvas =
+    existingTex instanceof THREE.CanvasTexture &&
+    existingTex.image instanceof HTMLCanvasElement
+      ? existingTex.image
+      : null;
+  const canvas = existingCanvas ?? document.createElement("canvas");
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
 
-  const dpr = 2;
+  const dpr = getTextTextureDpr();
   ctx.font = opts.font;
   if (opts.letterSpacing && "letterSpacing" in ctx) {
     (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing =
@@ -146,10 +166,16 @@ function createTypingTextTexture(
   const fullW = ctx.measureText(word).width;
   const w = Math.ceil(fullW + opts.padding * 2);
   const h = opts.textureHeight;
+  const targetW = Math.max(2, Math.round(w * dpr));
+  const targetH = Math.max(2, Math.round(h * dpr));
 
-  canvas.width = Math.max(2, w * dpr);
-  canvas.height = Math.max(2, h * dpr);
-  ctx.scale(dpr, dpr);
+  const resized = canvas.width !== targetW || canvas.height !== targetH;
+  if (resized) {
+    canvas.width = targetW;
+    canvas.height = targetH;
+  }
+
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, w, h);
   ctx.font = opts.font;
   if (opts.letterSpacing && "letterSpacing" in ctx) {
@@ -182,13 +208,20 @@ function createTypingTextTexture(
     x += ctx.measureText(ch).width;
   }
 
+  if (existingTex instanceof THREE.CanvasTexture && existingCanvas && !resized) {
+    existingTex.needsUpdate = true;
+    return existingTex;
+  }
+
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
+  tex.generateMipmaps = false;
   tex.minFilter = THREE.LinearFilter;
   tex.magFilter = THREE.LinearFilter;
   tex.wrapS = THREE.RepeatWrapping;
   tex.repeat.x = -1;
   tex.offset.x = 1;
+  tex.needsUpdate = true;
   return tex;
 }
 
@@ -219,7 +252,7 @@ export function HeroCarousel3D({
   titleWord,
   onSceneReady,
 }: HeroCarousel3DProps) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const hostRef = useRef<HTMLDivElement>(null);
   const ringAngleRef = useRef(0);
   const completedIntroSpinRef = useRef(false);
 
@@ -233,8 +266,12 @@ export function HeroCarousel3D({
   const updateWordFnRef = useRef<((word: string) => void) | null>(null);
   const startTextFnRef = useRef<(() => void) | null>(null);
   const replayFnRef = useRef<(() => void) | null>(null);
+  const wakeFnRef = useRef<(() => void) | null>(null);
 
-  useEffect(() => { pausedRef.current = paused; }, [paused]);
+  useEffect(() => {
+    pausedRef.current = paused;
+    if (!paused) wakeFnRef.current?.();
+  }, [paused]);
   useEffect(() => { cursorEngagedRef.current = cursorEngaged; }, [cursorEngaged]);
   useEffect(() => { spinStartedRef.current = spinIntroStarted; }, [spinIntroStarted]);
   useEffect(() => { onSceneReadyRef.current = onSceneReady; }, [onSceneReady]);
@@ -260,14 +297,23 @@ export function HeroCarousel3D({
   }, [introReplayKey]);
 
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
+    const host = hostRef.current;
+    if (!host) return;
+
+    // Create a fresh <canvas> per mount so unmount can forceContextLoss() and immediately reclaim GPU VRAM
+    const canvas = document.createElement("canvas");
+    canvas.className = "carousel-canvas";
+    canvas.setAttribute(
+      "aria-label",
+      "Interactive 3D rotating project carousel — drag cards to spin"
+    );
+    host.appendChild(canvas);
 
     let fontIndex = 0;
     const titleConfig = {
       font: FONT_CANDIDATES[0],
       stripHeight: 1.0,
-      textureHeight: 293,
+      textureHeight: 260,
       texturePadding: 15,
       gapWidth: 3,
       referenceThetaLength: 0.92,
@@ -276,7 +322,7 @@ export function HeroCarousel3D({
     const metaConfig = {
       font: "600 52px Montserrat, Arial, sans-serif",
       stripHeight: 0.24,
-      textureHeight: 92,
+      textureHeight: 88,
       texturePadding: 10,
       textureWidthMultiplier: 1.45,
       thetaLength: 0.5,
@@ -292,10 +338,10 @@ export function HeroCarousel3D({
     });
     renderer.setClearColor(0xffffff, 0);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 2.0 : 1.75));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
 
-    const heroEl = canvas.closest<HTMLElement>(".work-hero");
-    const stageEl = canvas.parentElement;
+    const heroEl = host.closest<HTMLElement>(".work-hero");
+    const stageEl = host.parentElement;
     const scene = new THREE.Scene();
 
     const camera = new THREE.PerspectiveCamera(FOV_DESKTOP, 1, 0.1, 100);
@@ -303,7 +349,7 @@ export function HeroCarousel3D({
     camera.lookAt(0, 0, 1);
 
     const rig = new THREE.Group();
-    rig.position.y = 0.28;
+    rig.position.y = isMobile ? 0.16 : 0.28;
     scene.add(rig);
 
     const ringGroup = new THREE.Group();
@@ -318,10 +364,10 @@ export function HeroCarousel3D({
 
     if (isMobile) {
       metaGroup.visible = false;
-      ringGroup.scale.setScalar(1.2);
-      ringGroup.position.y = -1.2;
-      titleGroup.scale.setScalar(1.3);
-      titleGroup.position.y = 1.62;
+      ringGroup.scale.setScalar(1.16);
+      ringGroup.position.y = -1.1;
+      titleGroup.scale.setScalar(1.22);
+      titleGroup.position.y = 1.42;
       titleGroup.position.x = 0.06;
     }
 
@@ -394,11 +440,10 @@ export function HeroCarousel3D({
     const outlineW = cardW + borderPad * 2;
     const outlineH = cardH + borderPad * 2;
     const outlineR = 0.14 + borderPad;
-    const thinStroke = 0.008;
-    const thickStroke = 0.068;
     const outlineIdleColor = new THREE.Color(themeDark ? 0x3a2a2f : 0xc9b8bb);
     const outlineHoverColor = new THREE.Color(themeDark ? 0xff4533 : 0xc4160c);
 
+    // Build ONE shared outline geometry (zero per-frame ShapeGeometry allocations on hover)
     const createOutlineGeo = (thickness: number) => {
       const outer = createRoundedRectShape(
         outlineW + thickness * 2,
@@ -408,8 +453,9 @@ export function HeroCarousel3D({
       outer.holes.push(createRoundedRectShape(outlineW, outlineH, outlineR));
       return new THREE.ShapeGeometry(outer);
     };
+    const sharedOutlineGeo = createOutlineGeo(0.022);
 
-    const maxAnisotropy = renderer.capabilities.getMaxAnisotropy();
+    const maxAnisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
 
     // =========================================================================
     // VIRTUAL 3D PROJECTION ANCHOR FOR CRISP VECTOR SVG CHARACTER
@@ -418,19 +464,21 @@ export function HeroCarousel3D({
     // =========================================================================
     const charH = isMobile ? 4.35 : 3.92;
     const charW = charH * (420 / 1000); // Exact match to SVG viewBox="0 0 420 1000"
-    const preloadSvg = new Image();
+    const preloadChar = new Image();
     const markCharLoaded = () => {
       characterReady = true;
+      preloadChar.onload = null;
+      preloadChar.onerror = null;
       maybeNotifyReady();
     };
-    preloadSvg.onload = markCharLoaded;
-    preloadSvg.onerror = markCharLoaded;
-    preloadSvg.src = "/characters/aswin-front.svg";
+    preloadChar.onload = markCharLoaded;
+    preloadChar.onerror = markCharLoaded;
+    preloadChar.src = "/characters/seq/aswin-000.webp";
 
     const charAnchor = new THREE.Group();
     charAnchor.position.set(
       0,
-      isMobile ? -1.40 - charH / 2 : -0.44 - charH / 2,
+      isMobile ? -1.30 - charH / 2 : -0.44 - charH / 2,
       5.02
     );
     rig.add(charAnchor);
@@ -441,43 +489,50 @@ export function HeroCarousel3D({
       new THREE.Vector3(charW / 2, charH, 0),
       new THREE.Vector3(-charW / 2, charH, 0),
     ];
+    const projVec = new THREE.Vector3();
+    let lastRevealKey = "";
 
-    const syncIntroRevealRect = () => {
+    const syncIntroRevealRect = (force = false) => {
       const rect = canvas.getBoundingClientRect();
       if (rect.width === 0 || rect.height === 0) return;
       charAnchor.updateMatrixWorld(true);
-      const pts = charCorners.map((c) => {
-        const v = c.clone();
-        charAnchor.localToWorld(v);
-        v.project(camera);
-        return {
-          x: rect.left + (v.x * 0.5 + 0.5) * rect.width,
-          y: rect.top + (-v.y * 0.5 + 0.5) * rect.height,
-        };
-      });
-      const minX = Math.min(...pts.map((p) => p.x));
-      const maxX = Math.max(...pts.map((p) => p.x));
-      const minY = Math.min(...pts.map((p) => p.y));
-      const maxY = Math.max(...pts.map((p) => p.y));
+      let minX = Infinity;
+      let maxX = -Infinity;
+      let minY = Infinity;
+      let maxY = -Infinity;
+      for (let i = 0; i < charCorners.length; i++) {
+        projVec.copy(charCorners[i]);
+        charAnchor.localToWorld(projVec);
+        projVec.project(camera);
+        const px = rect.left + (projVec.x * 0.5 + 0.5) * rect.width;
+        const py = rect.top + (-projVec.y * 0.5 + 0.5) * rect.height;
+        if (px < minX) minX = px;
+        if (px > maxX) maxX = px;
+        if (py < minY) minY = py;
+        if (py > maxY) maxY = py;
+      }
       const width = maxX - minX;
       const height = maxY - minY;
+      const revealKey = `${minX.toFixed(1)}|${minY.toFixed(1)}|${width.toFixed(1)}|${height.toFixed(1)}`;
+      if (!force && revealKey === lastRevealKey) return;
+      lastRevealKey = revealKey;
 
       const rootStyle = document.documentElement.style;
-      rootStyle.setProperty("--intro-reveal-left", `${minX}px`);
-      rootStyle.setProperty("--intro-reveal-top", `${minY}px`);
-      rootStyle.setProperty("--intro-reveal-width", `${width}px`);
-      rootStyle.setProperty("--intro-reveal-height", `${height}px`);
+      rootStyle.setProperty("--intro-reveal-left", `${minX.toFixed(1)}px`);
+      rootStyle.setProperty("--intro-reveal-top", `${minY.toFixed(1)}px`);
+      rootStyle.setProperty("--intro-reveal-width", `${width.toFixed(1)}px`);
+      rootStyle.setProperty("--intro-reveal-height", `${height.toFixed(1)}px`);
 
       if (stageEl) {
         const stageRect = stageEl.getBoundingClientRect();
-        stageEl.style.setProperty("--hero-char-left", `${minX - stageRect.left}px`);
-        stageEl.style.setProperty("--hero-char-top", `${minY - stageRect.top}px`);
-        stageEl.style.setProperty("--hero-char-width", `${width}px`);
-        stageEl.style.setProperty("--hero-char-height", `${height}px`);
+        stageEl.style.setProperty("--hero-char-left", `${(minX - stageRect.left).toFixed(1)}px`);
+        stageEl.style.setProperty("--hero-char-top", `${(minY - stageRect.top).toFixed(1)}px`);
+        stageEl.style.setProperty("--hero-char-width", `${width.toFixed(1)}px`);
+        stageEl.style.setProperty("--hero-char-height", `${height.toFixed(1)}px`);
       }
     };
 
-    // Build 26 cards (desktop) or 16 cards (mobile) around full 360° cylinder
+    // Build 26 cards (desktop) or 16 cards (mobile) around full 360° cylinder — sharing 1 cardGeo & 1 sharedOutlineGeo
     const ringSpecs = isMobile
       ? [...CAROUSEL_CARDS, ...CAROUSEL_CARDS.slice(0, 3)]
       : [...CAROUSEL_CARDS, ...CAROUSEL_CARDS];
@@ -509,7 +564,7 @@ export function HeroCarousel3D({
       };
       mat.customProgramCacheKey = () => "card-saturation";
 
-      const mesh = new THREE.Mesh(cardGeo.clone(), mat);
+      const mesh = new THREE.Mesh(cardGeo, mat);
       const outlineMat = new THREE.MeshBasicMaterial({
         color: outlineIdleColor.clone(),
         depthWrite: false,
@@ -517,10 +572,9 @@ export function HeroCarousel3D({
         transparent: true,
         toneMapped: false,
       });
-      const outlineMesh = new THREE.Mesh(createOutlineGeo(thinStroke), outlineMat);
+      const outlineMesh = new THREE.Mesh(sharedOutlineGeo, outlineMat);
       outlineMesh.position.z = 0.006;
       outlineMesh.renderOrder = 2;
-      outlineMesh.userData.thickness = thinStroke;
       outlineMesh.userData.colorMix = 0;
 
       mesh.userData.saturation = satUniform;
@@ -622,7 +676,8 @@ export function HeroCarousel3D({
     };
 
     const buildTitleStrip = (text: string, thetaLength: number, color: string) => {
-      const mult = isMobile ? 2.2 : 1;
+      // Keep mobile text canvas crisp without blowing up to a 26MB 5200x1290 canvas
+      const mult = isMobile ? 1.25 : 1;
       const scaledFont = titleConfig.font.replace(
         /(\d+(?:\.\d+)?)px/,
         (_, px) => `${Math.round(Number(px) * mult)}px`
@@ -751,8 +806,21 @@ export function HeroCarousel3D({
     let pointerInside = false;
     let hoveredCard: THREE.Object3D | null = null;
     let inViewport = true;
+    let pendingWord: string | null = null;
     let marqueeTrack: HTMLElement | null = null;
     let marqueeHalfW = 0;
+
+    const flushQueuedTypeAnims = () => {
+      // Dispose any superseded typing/erasing meshes so typeAnims never accumulates
+      for (let i = typeAnims.length - 1; i >= 0; i--) {
+        const anim = typeAnims[i];
+        if (anim.removeOnComplete && anim.mesh !== dynamicWordMesh) {
+          titleGroup.remove(anim.mesh);
+          disposeMesh(anim.mesh);
+          typeAnims.splice(i, 1);
+        }
+      }
+    };
 
     const primeTextMeshes = () => {
       if (!fontsReady || disposed || staticWordMesh || dynamicWordMesh) return;
@@ -781,6 +849,14 @@ export function HeroCarousel3D({
 
     const setTitleWord = (word: string) => {
       if (!fontsReady || !textStartedRef.current || disposed) return;
+      // CRITICAL MEMORY LEAK GUARD: never spawn new GPU textures/meshes while off-screen or hidden
+      if ((!inViewport || document.hidden || pausedRef.current) && dynamicWordMesh) {
+        pendingWord = word;
+        return;
+      }
+      pendingWord = null;
+      flushQueuedTypeAnims();
+
       const now = getElapsedSeconds();
       const arcs = computeWordArcs(word);
       const isFirst = !introPlayed && !dynamicWordMesh;
@@ -874,7 +950,8 @@ export function HeroCarousel3D({
           introPlayed = true;
           triggerMetaEntrance(now);
         } else {
-          const emptyTex = createTypingTextTexture(arcs.word, 0, {
+          const mat = nextMesh.material as THREE.MeshBasicMaterial;
+          const emptyTex = paintTypingTextTexture(mat.map, arcs.word, 0, {
             font: titleConfig.font,
             padding: titleConfig.texturePadding,
             textureHeight: titleConfig.textureHeight,
@@ -882,8 +959,7 @@ export function HeroCarousel3D({
             restColor: heroTextColor,
             letterSpacing: LETTER_SPACINGS[fontIndex] ?? "",
           });
-          if (emptyTex) {
-            const mat = nextMesh.material as THREE.MeshBasicMaterial;
+          if (emptyTex && emptyTex !== mat.map) {
             mat.map?.dispose();
             mat.map = emptyTex;
             mat.needsUpdate = true;
@@ -1025,8 +1101,9 @@ export function HeroCarousel3D({
     }
 
     const resize = () => {
-      const parent = canvas.parentElement ?? canvas;
+      const parent = stageEl ?? host;
       const rect = parent.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
       const style = getComputedStyle(parent);
       const topExtra = parseFloat(style.getPropertyValue("--scene-top-extra")) || 0;
       const bottomExtra =
@@ -1034,6 +1111,11 @@ export function HeroCarousel3D({
       const fullH = rect.height + bottomExtra;
       const viewH = Math.max(1, rect.height - topExtra);
 
+      // Cap WebGL backbuffer to <= 2.0M pixels & 1.5 DPR so Retina/4K never balloons GPU VRAM
+      const budgetDpr = Math.sqrt(2_000_000 / Math.max(1, rect.width * fullH));
+      renderer.setPixelRatio(
+        Math.min(window.devicePixelRatio || 1, 1.5, Math.max(1, budgetDpr))
+      );
       renderer.setSize(rect.width, fullH, false);
       camera.fov = rect.width < 600 ? FOV_MOBILE : FOV_DESKTOP;
       camera.aspect = rect.width / viewH;
@@ -1043,6 +1125,7 @@ export function HeroCarousel3D({
         camera.clearViewOffset();
       }
       camera.updateProjectionMatrix();
+      syncIntroRevealRect(true);
     };
 
     // Raycasting: check 3D character FIRST, then 3D cards, then metadata banners
@@ -1182,18 +1265,30 @@ export function HeroCarousel3D({
       canvas.addEventListener("wheel", onWheel, { passive: false });
     }
 
-    // Main Render Loop
+    // Main Render Loop (sleeps completely at 0 rAF/sec when off-screen, hidden, or paused)
     const pivotVec = new THREE.Vector3();
     let rafId = 0;
 
-    const animate = () => {
+    const startLoop = () => {
+      if (disposed || rafId || !inViewport || document.hidden || pausedRef.current) return;
       timer.update();
-      const dt = Math.min(Math.max(timer.getDelta(), 0), 0.05);
+      if (pendingWord && dynamicWordMesh && pendingWord.toUpperCase() !== dynamicWordMesh.userData.word) {
+        const queued = pendingWord;
+        pendingWord = null;
+        setTitleWord(queued);
+      }
+      rafId = requestAnimationFrame(animate);
+    };
+    wakeFnRef.current = startLoop;
 
-      if (!inViewport || document.hidden || pausedRef.current) {
-        rafId = requestAnimationFrame(animate);
+    const animate = () => {
+      rafId = 0;
+      if (disposed || !inViewport || document.hidden || pausedRef.current) {
         return;
       }
+
+      timer.update();
+      const dt = Math.min(Math.max(timer.getDelta(), 0), 0.05);
 
       elapsedTime += dt;
       const now = elapsedTime;
@@ -1215,9 +1310,9 @@ export function HeroCarousel3D({
           ? THREE.MathUtils.lerp(introBurstSpeed, cruiseSpeed, decelEased)
           : cruiseSpeed;
 
-      const heroStyle = heroEl ? getComputedStyle(heroEl) : null;
-      const rawCx = parseFloat(heroStyle?.getPropertyValue("--hero-cursor-x") || "0") || 0;
-      const rawCy = parseFloat(heroStyle?.getPropertyValue("--hero-cursor-y") || "0") || 0;
+      // Read inline CSS vars directly (zero forced getComputedStyle per frame)
+      const rawCx = parseFloat(heroEl?.style.getPropertyValue("--hero-cursor-x") || "0") || 0;
+      const rawCy = parseFloat(heroEl?.style.getPropertyValue("--hero-cursor-y") || "0") || 0;
 
       if (dragPointerId === null) {
         lockedCursorX = rawCx;
@@ -1253,17 +1348,19 @@ export function HeroCarousel3D({
       ringGroup.rotation.y = ringAngle;
       ringAngleRef.current = ringAngle;
 
-      // Sync mobile marquee with 3D rotation
-      if (!marqueeTrack || !marqueeTrack.isConnected) {
-        marqueeTrack = document.querySelector<HTMLElement>(".hero-marquee__track");
-        marqueeHalfW = 0;
-      }
-      if (marqueeTrack) {
-        if (marqueeHalfW <= 0) marqueeHalfW = marqueeTrack.scrollWidth / 2;
-        if (marqueeHalfW > 0) {
-          const raw = (ringAngle * MARQUEE_FACTOR) % marqueeHalfW;
-          const pos = raw < 0 ? raw + marqueeHalfW : raw;
-          marqueeTrack.style.transform = `translate3d(${-pos}px, 0, 0)`;
+      // Sync mobile marquee with 3D rotation (mobile only — desktop hides marquee)
+      if (isMobile) {
+        if (!marqueeTrack || !marqueeTrack.isConnected) {
+          marqueeTrack = document.querySelector<HTMLElement>(".hero-marquee__track");
+          marqueeHalfW = 0;
+        }
+        if (marqueeTrack) {
+          if (marqueeHalfW <= 0) marqueeHalfW = marqueeTrack.scrollWidth / 2;
+          if (marqueeHalfW > 0) {
+            const raw = (ringAngle * MARQUEE_FACTOR) % marqueeHalfW;
+            const pos = raw < 0 ? raw + marqueeHalfW : raw;
+            marqueeTrack.style.transform = `translate3d(${-pos}px, 0, 0)`;
+          }
         }
       }
 
@@ -1310,9 +1407,9 @@ export function HeroCarousel3D({
           const nextCount = Math.min(len, step + 1);
           if (nextCount !== a.lastCount) {
             a.lastCount = nextCount;
-            const tex = createTypingTextTexture(a.word, nextCount, typeOpts);
-            if (tex) {
-              const mat = a.mesh.material as THREE.MeshBasicMaterial;
+            const mat = a.mesh.material as THREE.MeshBasicMaterial;
+            const tex = paintTypingTextTexture(mat.map, a.word, nextCount, typeOpts);
+            if (tex && tex !== mat.map) {
               mat.map?.dispose();
               mat.map = tex;
               mat.needsUpdate = true;
@@ -1322,12 +1419,12 @@ export function HeroCarousel3D({
             if (a.cooldownAt === null) {
               a.cooldownAt = now + 0.14;
             } else if (now >= a.cooldownAt) {
-              const finalTex = createTypingTextTexture(a.word, len, {
+              const mat = a.mesh.material as THREE.MeshBasicMaterial;
+              const finalTex = paintTypingTextTexture(mat.map, a.word, len, {
                 ...typeOpts,
                 accentColor: heroTextColor,
               });
-              if (finalTex) {
-                const mat = a.mesh.material as THREE.MeshBasicMaterial;
+              if (finalTex && finalTex !== mat.map) {
                 mat.map?.dispose();
                 mat.map = finalTex;
                 mat.needsUpdate = true;
@@ -1346,9 +1443,9 @@ export function HeroCarousel3D({
               }
               typeAnims.splice(i, 1);
             } else {
-              const tex = createTypingTextTexture(a.word, nextCount, typeOpts);
-              if (tex) {
-                const mat = a.mesh.material as THREE.MeshBasicMaterial;
+              const mat = a.mesh.material as THREE.MeshBasicMaterial;
+              const tex = paintTypingTextTexture(mat.map, a.word, nextCount, typeOpts);
+              if (tex && tex !== mat.map) {
                 mat.map?.dispose();
                 mat.map = tex;
                 mat.needsUpdate = true;
@@ -1404,19 +1501,12 @@ export function HeroCarousel3D({
         const outline = mesh.userData.outline as THREE.Mesh;
         const oMat = outline.material as THREE.MeshBasicMaterial;
         oMat.opacity +=
-          (THREE.MathUtils.lerp(0.42, 0.85, isHover) * cardFade - oMat.opacity) * 0.16;
+          (THREE.MathUtils.lerp(0.42, 0.9, isHover) * cardFade - oMat.opacity) * 0.16;
         const mix = outline.userData.colorMix + (isHover - outline.userData.colorMix) * 0.16;
         outline.userData.colorMix = mix;
         oMat.color.lerpColors(outlineIdleColor, outlineHoverColor, mix);
-
-        const targetThick = THREE.MathUtils.lerp(thinStroke, thickStroke, isHover);
-        const curThick = outline.userData.thickness as number;
-        const nextThick = curThick + (targetThick - curThick) * 0.16;
-        if (Math.abs(nextThick - curThick) > 0.0005) {
-          outline.userData.thickness = nextThick;
-          outline.geometry.dispose();
-          outline.geometry = createOutlineGeo(nextThick);
-        }
+        // Scale shared outline cleanly on hover instead of recreating ShapeGeometry every frame
+        outline.scale.set(1 + mix * 0.022, 1 + mix * 0.01, 1);
       }
 
       // Metallic shimmer glint on hovered metadata strip
@@ -1447,24 +1537,48 @@ export function HeroCarousel3D({
     const io = new IntersectionObserver(
       ([entry]) => {
         inViewport = Boolean(entry?.isIntersecting);
-        timer.update();
+        if (inViewport) {
+          startLoop();
+        } else if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
       },
-      { rootMargin: "180px 0px" }
+      { rootMargin: "120px 0px" }
     );
-    io.observe(canvas);
-    rafId = requestAnimationFrame(animate);
+    io.observe(host);
+
+    const onVisibility = () => {
+      if (document.hidden) {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      } else {
+        startLoop();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    startLoop();
 
     const ro = new ResizeObserver(resize);
-    if (canvas.parentElement) ro.observe(canvas.parentElement);
+    if (stageEl) ro.observe(stageEl);
     window.addEventListener("resize", resize);
 
     return () => {
       disposed = true;
+      wakeFnRef.current = null;
+      updateWordFnRef.current = null;
+      startTextFnRef.current = null;
+      replayFnRef.current = null;
+      preloadChar.onload = null;
+      preloadChar.onerror = null;
       window.clearTimeout(fontFallbackTimer);
       cancelAnimationFrame(rafId);
       timer.dispose();
       io.disconnect();
       ro.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("resize", resize);
       window.removeEventListener("keydown", onKeyDown);
       canvas.removeEventListener("pointerdown", onPointerDown);
@@ -1477,22 +1591,19 @@ export function HeroCarousel3D({
       clearGroup(metaGroup);
       cardMeshes.forEach((m) => {
         const outline = m.userData.outline as THREE.Mesh;
-        outline?.geometry.dispose();
         (outline?.material as THREE.Material)?.dispose();
-        m.geometry.dispose();
         (m.material as THREE.Material).dispose();
       });
       cardTextures.forEach((t) => t.dispose());
+      sharedOutlineGeo.dispose();
       cardGeo.dispose();
       renderer.dispose();
+      renderer.forceContextLoss();
+      canvas.width = 0;
+      canvas.height = 0;
+      canvas.remove();
     };
   }, [heroTextColor, heroTypingColor, themeDark]);
 
-  return (
-    <canvas
-      ref={canvasRef}
-      className="carousel-canvas"
-      aria-label="Interactive 3D rotating project carousel — drag cards to spin"
-    />
-  );
+  return <div ref={hostRef} className="carousel-canvas-host" />;
 }

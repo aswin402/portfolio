@@ -14,12 +14,24 @@ export function SiteFooter({ onConnect }: SiteFooterProps) {
   const revealRef = useRef<HTMLDivElement>(null);
   const [sigPlayKey, setSigPlayKey] = useState(0);
   const [footerInView, setFooterInView] = useState(false);
+  const [raysMounted, setRaysMounted] = useState(false);
 
-  // Trigger calligraphic signature animation when the homepage curtain footer scrolls into view
+  // Because .site-footer is `position: fixed; inset: 0`, observe the in-flow
+  // `.footer-reveal` spacer so ParticleRays WebGL2 ONLY mounts near the bottom
+  // of the page — never simultaneously with the Hero 3D WebGL context.
   useEffect(() => {
     const el = revealRef.current;
     if (!el) return;
-    const io = new IntersectionObserver(
+
+    const raysIo = new IntersectionObserver(
+      ([entry]) => {
+        setRaysMounted(Boolean(entry?.isIntersecting));
+      },
+      { rootMargin: "320px 0px" }
+    );
+    raysIo.observe(el);
+
+    const sigIo = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting && entry.intersectionRatio >= 0.2) {
           setFooterInView(true);
@@ -28,33 +40,39 @@ export function SiteFooter({ onConnect }: SiteFooterProps) {
       },
       { threshold: [0, 0.2, 0.5] }
     );
-    io.observe(el);
-    return () => io.disconnect();
+    sigIo.observe(el);
+
+    return () => {
+      raysIo.disconnect();
+      sigIo.disconnect();
+    };
   }, []);
 
   return (
     <div ref={revealRef} className="footer-reveal">
       <footer className="site-footer" aria-label="Footer">
         <div className="footer-rays-bg" aria-hidden="true">
-          <ParticleRays
-            color="#ff4d3d"
-            particleColor="#ff9270"
-            intensity={1}
-            spread={1}
-            length={1}
-            originX={0.5}
-            angle={0}
-            rayCount={12}
-            particleCount={16500}
-            particleSize={1}
-            speed={1}
-            sparkle={1}
-            hoverRadius={0.16}
-            rippleStrength={1}
-            rippleSpeed={1}
-            intro={true}
-            introDuration={1.6}
-          />
+          {raysMounted && (
+            <ParticleRays
+              color="#ff4d3d"
+              particleColor="#ff9270"
+              intensity={1.06}
+              spread={1}
+              length={1}
+              originX={0.5}
+              angle={0}
+              rayCount={12}
+              particleCount={7500}
+              particleSize={1.12}
+              speed={1}
+              sparkle={1}
+              hoverRadius={0.16}
+              rippleStrength={1}
+              rippleSpeed={1}
+              intro={true}
+              introDuration={1.4}
+            />
+          )}
         </div>
 
         <div className="footer-main">
