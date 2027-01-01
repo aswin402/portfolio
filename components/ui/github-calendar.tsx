@@ -199,17 +199,10 @@ export function GithubCalendar({
         setLoading(true);
         setError(null);
 
-        let response = await fetch(
-          `/api/github-contributions?username=${encodeURIComponent(username)}`,
+        const response = await fetch(
+          `https://github-contributions-api.jogruber.de/v4/${encodeURIComponent(username)}?y=last`,
           { signal: controller.signal }
         );
-
-        if (!response.ok) {
-          response = await fetch(
-            `https://github-contributions-api.jogruber.de/v4/${encodeURIComponent(username)}?y=last`,
-            { signal: controller.signal }
-          );
-        }
 
         if (!response.ok) {
           throw new Error(

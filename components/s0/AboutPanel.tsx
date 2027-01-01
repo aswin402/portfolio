@@ -142,15 +142,41 @@ export function AboutPanel() {
     setStatus("sending");
     setErrorMsg("");
 
+    const endpoint =
+      process.env.NEXT_PUBLIC_CONTACT_ENDPOINT ||
+      `https://formsubmit.co/ajax/${PROFILE.email}`;
+
     try {
-      const res = await fetch("/api/contact", {
+      const res = await fetch(endpoint, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, message }),
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          name: name.trim(),
+          email: email.trim(),
+          message: message.trim(),
+          _subject: `[ASWIN VISHAL PORTFOLIO] Inquiry from ${name.trim()}`,
+          _template: "table",
+          _captcha: "false",
+        }),
       });
-      const json = await res.json();
-      if (!res.ok || !json.success) {
-        throw new Error(json.error || "Could not send message. Please try again.");
+      const json = (await res.json().catch(() => ({}))) as {
+        success?: boolean | string;
+        message?: string;
+        error?: string;
+      };
+      const ok =
+        res.ok &&
+        json.success !== false &&
+        json.success !== "false";
+      if (!ok) {
+        throw new Error(
+          json.error ||
+            json.message ||
+            "Could not send message. Please email directly below."
+        );
       }
       setStatus("sent");
       setName("");
@@ -161,7 +187,7 @@ export function AboutPanel() {
       setErrorMsg(
         err instanceof Error
           ? err.message
-          : "Could not send message. Please try again."
+          : "Could not send message. Please email directly below."
       );
     }
   };
@@ -458,7 +484,15 @@ export function AboutPanel() {
 
                 {status === "error" && (
                   <p className="text-sm text-[#ff4533] font-semibold">
-                    {errorMsg}
+                    {errorMsg}{" "}
+                    <a
+                      href={`mailto:${PROFILE.email}?subject=${encodeURIComponent(
+                        `Portfolio inquiry from ${name || "visitor"}`
+                      )}&body=${encodeURIComponent(message)}`}
+                      className="underline text-[#f0e9e9] hover:text-[#ff8c42]"
+                    >
+                      Open in email client
+                    </a>
                   </p>
                 )}
 

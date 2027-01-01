@@ -2,6 +2,12 @@ import { notFound } from "next/navigation";
 import { CASE_STUDIES } from "@/data/portfolio";
 import { PortfolioShell } from "@/components/s0/PortfolioShell";
 
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return CASE_STUDIES.map((study) => ({ slug: study.slug }));
+}
+
 export default async function DesignCasePage({
   params,
 }: {

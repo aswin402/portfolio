@@ -66,13 +66,13 @@
 ### Human Quick Start (30 Seconds)
 
 ```sh
-git clone https://github.com/aswin402/portfolio.git
-cd portfolio
+git clone https://github.com/aswin402/aswin402.github.io.git
+cd aswin402.github.io
 bun install
 bun run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). The portfolio runs out of the box with zero required environment variables; copy `.env.example` to `.env.local` only if you want `/api/contact` to forward submissions over SMTP.
+Open [http://localhost:3000](http://localhost:3000). The portfolio runs out of the box with zero required environment variables.
 
 > [!TIP]
 > All profile data, hero cycle words, 13 carousel projects, 4 flagship case studies, 6 Lab entries, and 6 skill categories live in a single typed file: [`data/portfolio.ts`](./data/portfolio.ts).
@@ -200,13 +200,12 @@ flowchart LR
 </details>
 
 <details>
-<summary><strong>Deployment on Vercel</strong></summary>
+<summary><strong>Deployment on GitHub Pages</strong></summary>
 <br />
 
-1. Push changes to the `main` branch on GitHub.
-2. Import `aswin402/portfolio` in the [Vercel Dashboard](https://vercel.com/new).
-3. *(Optional)* Configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`, and `CONTACT_TO_EMAIL` under **Project Settings -> Environment Variables**.
-4. Deploy — Vercel detects `bun.lock` and builds automatically with `next build`.
+1. Push changes to the `main` branch on `aswin402/aswin402.github.io`.
+2. GitHub Actions (`.github/workflows/deploy.yml`) installs dependencies with Bun, builds the static export (`next build` → `out/`), and deploys directly to [https://aswin402.github.io/](https://aswin402.github.io/).
+3. *(Optional)* Set `NEXT_PUBLIC_CONTACT_ENDPOINT` as a repository variable if you want to route contact submissions to a custom Formspree / Web3Forms endpoint instead of the default FormSubmit delivery to `aswinvishal402@gmail.com`.
 
 </details>
 
@@ -222,7 +221,7 @@ flowchart LR
 - [ ] Add live interactive architecture walkthroughs as new flagship tools ship
 - [ ] Add direct downloadable PDF resume action inside the About panel
 
-**Contributing:** Fork `aswin402/portfolio`, branch from `main` (`feat/your-change`), run `bun run lint` and `bun run build`, and open a pull request.
+**Contributing:** Fork `aswin402/aswin402.github.io`, branch from `main` (`feat/your-change`), run `bun run lint` and `bun run build`, and open a pull request.
 
 **Contact:** Aswin Vishal A &middot; `aswinvishal402@gmail.com` &middot; [GitHub](https://github.com/aswin402) &middot; [LinkedIn](https://linkedin.com/in/aswin-vishal)
 
@@ -256,15 +255,15 @@ flowchart LR
 
 <!-- MARKDOWN LINKS & IMAGES -->
 [demo-shield]: https://img.shields.io/badge/LIVE_DEMO-PORTFOLIO-ff2414?style=for-the-badge&labelColor=0d090a
-[demo-url]: https://my-protfolio-beryl-psi.vercel.app/
+[demo-url]: https://aswin402.github.io/
 [stack-shield]: https://img.shields.io/badge/STACK-NEXT.JS_16_%C2%B7_THREE.JS-ff8c42?style=for-the-badge&labelColor=0d090a
 [quickstart-url]: #quick-start
 [theme-shield]: https://img.shields.io/badge/THEME-KUROHI_OBSIDIAN_%26_WASHI-ffd07b?style=for-the-badge&labelColor=0d090a
 [theme-url]: https://github.com/aswin402/kurohi
-[stars-shield]: https://img.shields.io/github/stars/aswin402/portfolio?style=for-the-badge&labelColor=0d090a&color=5ee6b0
-[stars-url]: https://github.com/aswin402/portfolio/stargazers
+[stars-shield]: https://img.shields.io/github/stars/aswin402/aswin402.github.io?style=for-the-badge&labelColor=0d090a&color=5ee6b0
+[stars-url]: https://github.com/aswin402/aswin402.github.io/stargazers
 [license-shield]: https://img.shields.io/badge/LICENSE-MIT-78dcff?style=for-the-badge&labelColor=0d090a
-[license-url]: https://github.com/aswin402/portfolio
+[license-url]: https://github.com/aswin402/aswin402.github.io
 [nextjs-badge]: https://img.shields.io/badge/Next.js_16-0d090a?style=for-the-badge&logo=nextdotjs&logoColor=ff2414
 [nextjs-url]: https://nextjs.org/
 [react-badge]: https://img.shields.io/badge/React_19-0d090a?style=for-the-badge&logo=react&logoColor=78dcff
