@@ -2,12 +2,35 @@
 
 import React from "react";
 import { PROFILE } from "@/data/portfolio";
+import ParticleRays from "@/components/ui/ParticleRays";
 import { EmailCopyButton } from "./SiteHeader";
 
 export function SiteFooter() {
   return (
     <div className="footer-reveal">
       <footer className="site-footer" aria-label="Footer">
+        <div className="footer-rays-bg" aria-hidden="true">
+          <ParticleRays
+            color="#ff4d3d"
+            particleColor="#ff9270"
+            intensity={1}
+            spread={1}
+            length={1}
+            originX={0.5}
+            angle={0}
+            rayCount={12}
+            particleCount={16500}
+            particleSize={1}
+            speed={1}
+            sparkle={1}
+            hoverRadius={0.16}
+            rippleStrength={1}
+            rippleSpeed={1}
+            intro={true}
+            introDuration={1.6}
+          />
+        </div>
+
         <div className="footer-main">
           <div className="footer-contact" aria-label="Footer contact links">
             <EmailCopyButton className="footer-email" />
@@ -37,7 +60,7 @@ export function SiteFooter() {
             />
           </div>
 
-          <p className="footer-year">Aswin Vishal A — 2026</p>
+          <p className="footer-year">Aswin Vishal A</p>
         </div>
       </footer>
     </div>

@@ -1,8 +1,81 @@
 "use client";
 
 import React, { useState } from "react";
-import { TECH_STACK_ITEMS, VISUAL_LAB_ITEMS } from "@/data/portfolio";
+import { VISUAL_LAB_ITEMS } from "@/data/portfolio";
+import {
+  CORE_STACK_DOMAINS,
+  STACK_SPECIALTIES,
+  StackIconShape,
+} from "@/data/stack-icons";
 import { LiveAsciiHudCanvas } from "./CaseVisuals";
+
+function StackBrandIcon({ shapes }: { shapes: StackIconShape[] }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className="w-[18px] h-[18px] shrink-0"
+      aria-hidden="true"
+    >
+      {shapes.map((shape, index) => {
+        const key = `${shape.tag}-${index}`;
+        const fillRule = shape.attrs.fillRule as
+          | "nonzero"
+          | "evenodd"
+          | "inherit"
+          | undefined;
+        if (shape.tag === "path") {
+          return (
+            <path
+              key={key}
+              d={shape.attrs.d}
+              fill={shape.attrs.fill}
+              fillRule={fillRule}
+              opacity={shape.attrs.opacity}
+            />
+          );
+        }
+        if (shape.tag === "circle") {
+          return (
+            <circle
+              key={key}
+              cx={shape.attrs.cx}
+              cy={shape.attrs.cy}
+              r={shape.attrs.r}
+              fill={shape.attrs.fill}
+              opacity={shape.attrs.opacity}
+            />
+          );
+        }
+        if (shape.tag === "ellipse") {
+          return (
+            <ellipse
+              key={key}
+              cx={shape.attrs.cx}
+              cy={shape.attrs.cy}
+              rx={shape.attrs.rx}
+              ry={shape.attrs.ry}
+              fill={shape.attrs.fill}
+              opacity={shape.attrs.opacity}
+            />
+          );
+        }
+        return (
+          <rect
+            key={key}
+            x={shape.attrs.x}
+            y={shape.attrs.y}
+            width={shape.attrs.width}
+            height={shape.attrs.height}
+            rx={shape.attrs.rx}
+            ry={shape.attrs.ry}
+            fill={shape.attrs.fill}
+            opacity={shape.attrs.opacity}
+          />
+        );
+      })}
+    </svg>
+  );
+}
 
 export function LabPanel() {
   const [selectedExp, setSelectedExp] = useState(0);
@@ -123,35 +196,71 @@ export function LabPanel() {
         </div>
       </section>
 
-      {/* Core Stack & Tooling (Clean Kurohi Obsidian Field — Zero Fake HUD Codes) */}
+      {/* Core Stack & Tooling — Expanded from Resume & GitHub Profile with Brand Icons */}
       <section className="w-full bg-[#0d090a] text-[#f0e9e9] py-20 px-6 md:px-10">
         <div className="max-w-6xl mx-auto">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-12">
             <h2 className="font-[family-name:var(--font-anton)] text-4xl md:text-6xl uppercase leading-[0.92] text-[#f0e9e9]">
               Core Stack &amp; Tooling
             </h2>
-            <p className="max-w-sm text-sm text-[#a39598] leading-relaxed">
-              Native Rust and Blood systems, full-stack web and Flutter apps,
-              cloud infrastructure, and deterministic AI tooling.
+            <p className="max-w-md text-sm text-[#a39598] leading-relaxed">
+              67 production languages, cloud platforms, frameworks, native GPU
+              toolchains, and autonomous AI agent runtimes shipped across 150+
+              repositories.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {TECH_STACK_ITEMS.map((tech) => (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {CORE_STACK_DOMAINS.map((domain) => (
               <div
-                key={tech.code}
-                className="p-6 bg-[#140f11] flex flex-col justify-between gap-5"
+                key={domain.id}
+                className="bg-[#140f11] p-6 md:p-7 flex flex-col gap-5"
+                style={{ borderTop: `2px solid ${domain.accent}` }}
               >
-                <div className="space-y-1.5">
-                  <h3 className="text-lg font-bold tracking-tight text-[#f0e9e9]">
-                    {tech.name}
-                  </h3>
-                  <p className="text-sm text-[#a39598]">{tech.role}</p>
+                <div className="flex items-baseline justify-between gap-4 pb-4 border-b border-[#251a1d]">
+                  <div className="space-y-1">
+                    <h3 className="text-lg font-bold tracking-tight text-[#f0e9e9]">
+                      {domain.title}
+                    </h3>
+                    <p className="text-xs text-[#928387] leading-relaxed">
+                      {domain.subtitle}
+                    </p>
+                  </div>
+                  <span className="font-[family-name:var(--font-mono)] text-xs font-semibold tabular-nums text-[#7f6e72] shrink-0">
+                    {String(domain.items.length).padStart(2, "0")}
+                  </span>
                 </div>
 
-                <div className="text-sm font-medium text-[#ffd07b] leading-relaxed">
-                  {tech.metric}
+                <ul className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  {domain.items.map((tool) => (
+                    <li
+                      key={`${domain.id}-${tool.name}`}
+                      className="flex items-center gap-2.5 px-2.5 py-2 bg-[#1a1316]/70 hover:bg-[#23191d] transition-colors"
+                    >
+                      <StackBrandIcon shapes={tool.shapes} />
+                      <span className="text-[13px] font-medium text-[#ede6e6] truncate">
+                        {tool.name}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+
+          {/* Cloud Platform & Zero-Trust Deep Capabilities Strip */}
+          <div className="mt-6 bg-[#140f11] p-6 md:p-7 grid grid-cols-1 md:grid-cols-3 gap-6">
+            {STACK_SPECIALTIES.map((spec) => (
+              <div key={spec.label} className="space-y-1.5">
+                <div
+                  className="font-[family-name:var(--font-mono)] text-xs font-bold uppercase tracking-wider"
+                  style={{ color: spec.accent }}
+                >
+                  {spec.label}
                 </div>
+                <p className="text-xs text-[#a39598] leading-relaxed">
+                  {spec.items}
+                </p>
               </div>
             ))}
           </div>

@@ -33,7 +33,7 @@ export default function RootLayout({
         <link
           rel="preload"
           as="image"
-          href="/characters/aswin-front.svg"
+          href="/characters/seq/aswin-000.webp"
           fetchPriority="high"
         />
         <link

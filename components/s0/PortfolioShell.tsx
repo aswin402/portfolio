@@ -33,6 +33,7 @@ import { CaseStack } from "./CaseStack";
 import { LabPanel } from "./LabPanel";
 import { AboutPanel } from "./AboutPanel";
 import { SiteFooter } from "./SiteFooter";
+import CircularThemeProvider from "@/components/ui/CircularThemeProvider";
 
 interface PortfolioShellProps {
   initialTab?: NavTabId;
@@ -105,19 +106,16 @@ export function PortfolioShell({
     setCharViewMode(view);
   }, []);
 
-  const handleToggleAutoSpin = useCallback(() => {
-    setCharViewMode((prev) => (prev === "auto" ? "front" : "auto"));
-  }, []);
-
-  const handleToggleTheme = useCallback(() => {
-    const next: S0ThemeName = theme === "Dark" ? "Light" : "Dark";
+  const handleThemeChange = useCallback((nextMode: "light" | "dark") => {
+    const next: S0ThemeName = nextMode === "dark" ? "Dark" : "Light";
+    applyS0Theme(next);
     try {
       localStorage.setItem(THEME_STORAGE_KEY, next);
     } catch {
       // ignore storage errors
     }
     window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
-  }, [theme]);
+  }, []);
 
   const introStartedRef = useRef(skipIntro);
   const prevTabRef = useRef<NavTabId>(activeTab);
@@ -340,14 +338,21 @@ export function PortfolioShell({
     .join(" ");
 
   return (
-    <main
-      className={pageClassName}
-      style={
-        openCase
-          ? ({ ["--open-case-ink"]: openCase.ink } as React.CSSProperties)
-          : undefined
-      }
+    <CircularThemeProvider
+      theme={theme === "Dark" ? "dark" : "light"}
+      duration={650}
+      easing="cubic-bezier(0.22, 1, 0.36, 1)"
+      blurPx={14}
+      onThemeChange={handleThemeChange}
     >
+      <main
+        className={pageClassName}
+        style={
+          openCase
+            ? ({ ["--open-case-ink"]: openCase.ink } as React.CSSProperties)
+            : undefined
+        }
+      >
       {/* Cinematic Radial Crimson Iris Intro Loader */}
       <IntroLoader
         entered={introEntered}
@@ -361,7 +366,6 @@ export function PortfolioShell({
         onTabChange={handleTabChange}
         caseOpen={isCaseOpen}
         theme={theme}
-        onToggleTheme={handleToggleTheme}
       />
 
       {/* Floating Difference-Blend Back to Gallery Pill */}
@@ -438,7 +442,6 @@ export function PortfolioShell({
                   paused={isCaseOpen || !isWork}
                   viewMode={charViewMode}
                   onSelectView={handleSelectCharView}
-                  onToggleAutoSpin={handleToggleAutoSpin}
                 />
               </div>
 
@@ -485,6 +488,7 @@ export function PortfolioShell({
           ABOUT VIEW: Custom AV Emblem + Resume Experience + Direct Dispatch
          ==================================================================== */}
       {activeTab === "about" && <AboutPanel />}
-    </main>
+      </main>
+    </CircularThemeProvider>
   );
 }

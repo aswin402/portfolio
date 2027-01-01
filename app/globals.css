@@ -746,36 +746,30 @@ html[data-header-black] .logo-mark__img--light {
   appearance: none;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  height: 26px;
-  padding: 0 10px;
-  border-radius: 2px;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 999px;
   border: 0;
-  background: var(--kurohi-bg-surface);
+  background: transparent;
   color: var(--header-ink);
-  font-family: inherit;
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  white-space: nowrap;
-  transition: color 0.18s ease, background-color 0.18s ease;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 0.2s ease, background-color 0.2s ease;
 }
 .theme-toggle:hover {
-  background: var(--kurohi-blood);
-  color: #faf5f5;
-}
-.theme-toggle__icon {
-  width: 13px;
-  height: 13px;
-  flex: 0 0 auto;
+  background: color-mix(in srgb, var(--header-ink) 10%, transparent);
+  color: var(--header-hover-ink);
 }
 html[data-header-black] .site-header .theme-toggle {
-  background: #1f171a;
+  background: transparent;
   color: var(--footer-header-ink);
 }
 html[data-header-black] .site-header .theme-toggle:hover {
-  background: var(--kurohi-blood);
-  color: #faf5f5;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--footer-header-hover);
 }
 
 .logo {
@@ -1163,60 +1157,6 @@ html[data-footer-reveal] .work-hero {
 }
 .hero-svg-iris {
   will-change: transform;
-}
-
-/* Subtle Kurohi 360° Turntable Sequence Toggle */
-.hero-avatar-spin-btn {
-  position: absolute;
-  left: 50%;
-  bottom: -4px;
-  translate: -50% 0;
-  z-index: 5;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 5px 11px;
-  border-radius: 2px;
-  border: 0;
-  background: var(--kurohi-bg-surface);
-  color: var(--kurohi-text-muted);
-  font-family: inherit;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  line-height: 1;
-  pointer-events: none;
-  opacity: 0;
-  transition:
-    opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 0.18s ease,
-    color 0.18s ease;
-}
-.hero-svg-stage--engaged .hero-avatar-spin-btn {
-  opacity: 0.88;
-  pointer-events: auto;
-}
-.hero-svg-stage--engaged .hero-avatar-spin-btn:hover,
-.hero-svg-stage--engaged .hero-avatar-spin-btn--active {
-  opacity: 1;
-  background: var(--kurohi-blood);
-  color: #faf5f5;
-}
-.hero-avatar-spin-btn__icon {
-  display: inline-block;
-  font-size: 11px;
-  line-height: 1;
-}
-.hero-avatar-spin-btn--active .hero-avatar-spin-btn__icon {
-  animation: hero-spin-icon 2.4s linear infinite;
-}
-@keyframes hero-spin-icon {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
 }
 
 .carousel-stage {
@@ -2549,7 +2489,16 @@ html[data-last-case-docked] .case-divider-pin {
   clip-path: inset(var(--header-height) 0 0 0);
   overflow: hidden;
 }
+.footer-rays-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
 .footer-main {
+  position: relative;
+  z-index: 2;
   flex: 1 1 auto;
   min-height: 0;
   width: 100%;
@@ -2917,8 +2866,7 @@ html[data-last-case-docked] .case-divider-pin {
 @media (prefers-reduced-motion: reduce) {
   [data-click-burst].is-clicked,
   [data-click-bounce].is-clicked,
-  .ds-wall__track,
-  .hero-avatar-spin-btn--active .hero-avatar-spin-btn__icon {
+  .ds-wall__track {
     animation: none !important;
   }
   .click-burst {

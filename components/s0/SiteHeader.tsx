@@ -2,6 +2,8 @@
 
 import React, { useLayoutEffect, useRef, useState } from "react";
 import { PROFILE, S0ThemeName } from "@/data/portfolio";
+import { Classic } from "@/components/ui/classic";
+import { useCircularTheme } from "@/components/ui/CircularThemeProvider";
 
 export type NavTabId = "work" | "lab" | "about";
 
@@ -46,43 +48,11 @@ export function EmailCopyButton({ className = "" }: EmailCopyButtonProps) {
   );
 }
 
-function ThemeToggleIcon({ isDark }: { isDark: boolean }) {
-  return isDark ? (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="theme-toggle__icon"
-    >
-      <circle cx="12" cy="12" r="4" />
-      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
-    </svg>
-  ) : (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="theme-toggle__icon"
-    >
-      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-    </svg>
-  );
-}
-
 interface SiteHeaderProps {
   activeTab: NavTabId;
   onTabChange: (tab: NavTabId) => void;
   caseOpen: boolean;
   theme: S0ThemeName;
-  onToggleTheme: () => void;
 }
 
 const TABS: { id: NavTabId; label: string }[] = [
@@ -96,8 +66,8 @@ export function SiteHeader({
   onTabChange,
   caseOpen,
   theme,
-  onToggleTheme,
 }: SiteHeaderProps) {
+  const { triggerTransition } = useCircularTheme();
   const [infoOpen, setInfoOpen] = useState(false);
   const [indicator, setIndicator] = useState({ left: 0, width: 0 });
   const navRef = useRef<HTMLElement>(null);
@@ -210,23 +180,19 @@ export function SiteHeader({
             aria-label="LinkedIn"
             data-click-bounce=""
           />
-          <button
-            type="button"
+          <Classic
+            toggled={isDark}
+            duration={500}
             className="theme-toggle"
-            onClick={onToggleTheme}
+            onClick={(e) => triggerTransition(e.currentTarget)}
             aria-label={
               isDark
                 ? "Switch to Kurohi Washi light theme"
                 : "Switch to Kurohi Obsidian dark theme"
             }
-            title={isDark ? "Switch to Washi Light" : "Switch to Obsidian Dark"}
+            title={isDark ? "Switch to light theme" : "Switch to dark theme"}
             data-click-bounce=""
-          >
-            <ThemeToggleIcon isDark={isDark} />
-            <span className="theme-toggle__label">
-              {isDark ? "Washi" : "Obsidian"}
-            </span>
-          </button>
+          />
         </div>
 
         {/* Mobile info drawer trigger */}
@@ -272,23 +238,20 @@ export function SiteHeader({
               <span className="text-sm font-medium text-[var(--kurohi-text-muted)]">
                 {PROFILE.location}
               </span>
-              <button
-                type="button"
+              <Classic
+                toggled={isDark}
+                duration={500}
                 className="theme-toggle"
-                onClick={onToggleTheme}
+                onClick={(e) => triggerTransition(e.currentTarget)}
                 tabIndex={infoOpen ? 0 : -1}
                 aria-label={
                   isDark
                     ? "Switch to Kurohi Washi light theme"
                     : "Switch to Kurohi Obsidian dark theme"
                 }
+                title={isDark ? "Switch to light theme" : "Switch to dark theme"}
                 data-click-bounce=""
-              >
-                <ThemeToggleIcon isDark={isDark} />
-                <span className="theme-toggle__label">
-                  {isDark ? "Washi Light" : "Obsidian Dark"}
-                </span>
-              </button>
+              />
             </div>
           </div>
         </div>

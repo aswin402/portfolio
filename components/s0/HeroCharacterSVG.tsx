@@ -23,7 +23,6 @@ interface HeroCharacterSVGProps {
   paused?: boolean;
   viewMode: CharacterViewMode;
   onSelectView: (view: CharacterSvgView) => void;
-  onToggleAutoSpin?: () => void;
 }
 
 /**
@@ -38,7 +37,6 @@ export function HeroCharacterSVG({
   paused = false,
   viewMode,
   onSelectView,
-  onToggleAutoSpin,
 }: HeroCharacterSVGProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const breatheRef = useRef<HTMLDivElement>(null);
@@ -61,9 +59,8 @@ export function HeroCharacterSVG({
   const rightLashRef = useRef<SVGPathElement>(null);
 
   const [isDragging, setIsDragging] = useState(false);
-  const [internalAutoSpin, setInternalAutoSpin] = useState(false);
 
-  const isAutoSpin = viewMode === "auto" || internalAutoSpin;
+  const isAutoSpin = viewMode === "auto";
 
   const flagsRef = useRef({
     visible,
@@ -146,7 +143,6 @@ export function HeroCharacterSVG({
 
       if (!isTouch) {
         if (flagsRef.current.autoSpin) {
-          setInternalAutoSpin(false);
           onSelectViewRef.current(angleToNearestView(sim.angle));
         }
         setIsDragging(true);
@@ -174,7 +170,6 @@ export function HeroCharacterSVG({
         }
         sim.lockedAxis = "x";
         if (flagsRef.current.autoSpin) {
-          setInternalAutoSpin(false);
           onSelectViewRef.current(angleToNearestView(sim.angle));
         }
         setIsDragging(true);
@@ -229,18 +224,6 @@ export function HeroCharacterSVG({
       sim.sweepDuration = 2.4;
     },
     [visible]
-  );
-
-  const handleSpinToggle = useCallback(
-    (e: React.MouseEvent<HTMLButtonElement>) => {
-      e.stopPropagation();
-      if (onToggleAutoSpin) {
-        onToggleAutoSpin();
-      } else {
-        setInternalAutoSpin((prev) => !prev);
-      }
-    },
-    [onToggleAutoSpin]
   );
 
   return (
@@ -327,28 +310,6 @@ export function HeroCharacterSVG({
           ))}
         </div>
       </div>
-
-      {/* Minimal monochrome 360° sequence turntable toggle */}
-      <button
-        type="button"
-        className={`hero-avatar-spin-btn${
-          isAutoSpin ? " hero-avatar-spin-btn--active" : ""
-        }`}
-        onClick={handleSpinToggle}
-        onPointerDown={(e) => e.stopPropagation()}
-        aria-pressed={isAutoSpin}
-        aria-label={
-          isAutoSpin
-            ? "Pause 360 degree character rotation"
-            : "Play smooth 360 degree character rotation"
-        }
-        data-click-bounce=""
-      >
-        <span className="hero-avatar-spin-btn__icon" aria-hidden="true">
-          ↻
-        </span>
-        <span>{isAutoSpin ? "360° ON" : "360°"}</span>
-      </button>
     </div>
   );
 }
