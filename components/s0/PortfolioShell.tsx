@@ -1,10 +1,17 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import {
   CASE_STUDIES,
   PROFILE,
   S0_THEMES,
+  S0ThemeName,
 } from "@/data/portfolio";
 import {
   applyS0Theme,
@@ -32,7 +39,32 @@ interface PortfolioShellProps {
   initialCaseSlug?: string;
 }
 
+const THEME_STORAGE_KEY = "kurohi-portfolio-theme";
+const THEME_CHANGE_EVENT = "kurohi-theme-change";
 const MARQUEE_TEXT = `${PROFILE.metaLeft} · ${PROFILE.metaRight} · `;
+
+function subscribeTheme(onStoreChange: () => void) {
+  window.addEventListener("storage", onStoreChange);
+  window.addEventListener(THEME_CHANGE_EVENT, onStoreChange);
+  return () => {
+    window.removeEventListener("storage", onStoreChange);
+    window.removeEventListener(THEME_CHANGE_EVENT, onStoreChange);
+  };
+}
+
+function getThemeSnapshot(): S0ThemeName {
+  try {
+    return localStorage.getItem(THEME_STORAGE_KEY) === "Light"
+      ? "Light"
+      : "Dark";
+  } catch {
+    return "Dark";
+  }
+}
+
+function getServerThemeSnapshot(): S0ThemeName {
+  return "Dark";
+}
 
 function findCaseIndexBySlug(slug?: string): number | null {
   if (!slug) return null;
@@ -47,6 +79,11 @@ export function PortfolioShell({
   const [activeTab, setActiveTab] = useState<NavTabId>(initialTab);
   const [openCaseIndex, setOpenCaseIndex] = useState<number | null>(() =>
     findCaseIndexBySlug(initialCaseSlug)
+  );
+  const theme = useSyncExternalStore(
+    subscribeTheme,
+    getThemeSnapshot,
+    getServerThemeSnapshot
   );
 
   // Intro orchestration state (skip cinematic curtain if landing directly on a case/tab)
@@ -68,6 +105,20 @@ export function PortfolioShell({
     setCharViewMode(view);
   }, []);
 
+  const handleToggleAutoSpin = useCallback(() => {
+    setCharViewMode((prev) => (prev === "auto" ? "front" : "auto"));
+  }, []);
+
+  const handleToggleTheme = useCallback(() => {
+    const next: S0ThemeName = theme === "Dark" ? "Light" : "Dark";
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, next);
+    } catch {
+      // ignore storage errors
+    }
+    window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
+  }, [theme]);
+
   const introStartedRef = useRef(skipIntro);
   const prevTabRef = useRef<NavTabId>(activeTab);
   const savedScrollYRef = useRef(0);
@@ -75,7 +126,7 @@ export function PortfolioShell({
   const isWork = activeTab === "work";
   const isCaseOpen = openCaseIndex !== null;
   const openCase = openCaseIndex !== null ? CASE_STUDIES[openCaseIndex] : null;
-  const activeTheme = S0_THEMES.Black;
+  const activeTheme = S0_THEMES[theme];
   const currentWord = PROFILE.heroCycleWords[wordIndex];
 
   // Global s0 engines
@@ -91,15 +142,10 @@ export function PortfolioShell({
         introPhase === "explore")
   );
 
-  // Enforce Black theme strictly
+  // Apply Kurohi theme CSS variables whenever theme changes
   useEffect(() => {
-    applyS0Theme("Black");
-    try {
-      localStorage.removeItem("s0-portfolio-theme");
-    } catch {
-      // ignore storage failure
-    }
-  }, []);
+    applyS0Theme(theme);
+  }, [theme]);
 
   // Intro minimum dwell + safety timeout so intro never stalls
   useEffect(() => {
@@ -172,6 +218,18 @@ export function PortfolioShell({
     },
     [lenisRef]
   );
+
+  // Smooth Lenis scroll from hero Explore cue into Case 01 without native hash jump
+  const handleExplore = useCallback(() => {
+    const target = document.getElementById("selected-work-start");
+    if (!target) return;
+    lenisRef.current?.resize();
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(target, { duration: 1.05 });
+    } else {
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [lenisRef]);
 
   // Keep Lenis scroll limits synchronized whenever tab or open case layout changes
   useEffect(() => {
@@ -290,18 +348,20 @@ export function PortfolioShell({
           : undefined
       }
     >
-      {/* Cinematic Radial Iris Intro Loader */}
+      {/* Cinematic Radial Crimson Iris Intro Loader */}
       <IntroLoader
         entered={introEntered}
         phase={introPhase}
         fading={introFading}
       />
 
-      {/* Fixed 3-Column Header with Live Contour Inversion */}
+      {/* Fixed 3-Column Header with Live Contour Inversion & Kurohi Theme Switcher */}
       <SiteHeader
         activeTab={activeTab}
         onTabChange={handleTabChange}
         caseOpen={isCaseOpen}
+        theme={theme}
+        onToggleTheme={handleToggleTheme}
       />
 
       {/* Floating Difference-Blend Back to Gallery Pill */}
@@ -336,7 +396,7 @@ export function PortfolioShell({
         <>
           <section
             className="work-hero"
-            aria-label="Aswin Vishal A Software Developer Portfolio"
+            aria-label="Aswin Vishal A Systems, Full-Stack and AI Engineer Portfolio"
           >
             <div className="hero-intro">
               <h1 className="sr-only">
@@ -353,6 +413,7 @@ export function PortfolioShell({
                 <HeroCarousel3D
                   heroTextColor={activeTheme.heroText}
                   heroTypingColor={activeTheme.heroTyping}
+                  themeDark={theme === "Dark"}
                   cursorEngaged={
                     introPhase === "text" ||
                     introPhase === "header" ||
@@ -366,7 +427,7 @@ export function PortfolioShell({
                   onSceneReady={() => setSceneReady(true)}
                 />
 
-                {/* Crisp Multi-Layer Interactive Vector SVG Character */}
+                {/* Crisp 8-Angle Flat Vector Character with Smooth 360° Turntable */}
                 <HeroCharacterSVG
                   visible={charVisible}
                   cursorEngaged={
@@ -374,8 +435,10 @@ export function PortfolioShell({
                     introPhase === "header" ||
                     introPhase === "explore"
                   }
+                  paused={isCaseOpen || !isWork}
                   viewMode={charViewMode}
                   onSelectView={handleSelectCharView}
+                  onToggleAutoSpin={handleToggleAutoSpin}
                 />
               </div>
 
@@ -405,20 +468,21 @@ export function PortfolioShell({
             openCaseIndex={openCaseIndex}
             onOpenCase={handleOpenCase}
             onSwitchCase={handleSwitchCase}
+            onExplore={handleExplore}
           />
 
-          {/* Full-Viewport Black Curtain Sticky Footer */}
+          {/* Full-Viewport Kurohi Curtain Sticky Footer */}
           <SiteFooter />
         </>
       )}
 
       {/* ====================================================================
-          LAB VIEW: Experimental Visual Lab + System Architecture Stack
+          LAB VIEW: Open Systems Lab + Core Stack Architecture
          ==================================================================== */}
       {activeTab === "lab" && <LabPanel />}
 
       {/* ====================================================================
-          ABOUT VIEW: Bio + Key Metrics + Direct Contact Dispatch
+          ABOUT VIEW: Custom AV Emblem + Resume Experience + Direct Dispatch
          ==================================================================== */}
       {activeTab === "about" && <AboutPanel />}
     </main>

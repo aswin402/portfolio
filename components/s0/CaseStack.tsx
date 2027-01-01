@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
-import { CASE_STUDIES, CaseStudy } from "@/data/portfolio";
+import { CASE_STUDIES } from "@/data/portfolio";
 import {
   CaseCoverVisual,
   DesignSystemWall,
@@ -11,31 +11,8 @@ import {
   SpatialARDeck,
 } from "./CaseVisuals";
 
-function renderTitleWithVariant(
-  title: string,
-  variant: CaseStudy["titleVariant"],
-  splitLines = true
-) {
+function renderTitleLines(title: string, splitLines = true) {
   const words = title.trim().split(" ");
-  if (variant === "editorial" && words.length >= 2) {
-    const last = words[words.length - 1];
-    const head = words.slice(0, -1).join(" ");
-    if (splitLines) {
-      return (
-        <>
-          <span className="case-title-line">{head}</span>
-          <span className="case-title-line">
-            <em className="case-title-italic">{last}</em>
-          </span>
-        </>
-      );
-    }
-    return (
-      <>
-        {head} <em className="case-title-italic">{last}</em>
-      </>
-    );
-  }
   if (splitLines && words.length >= 3) {
     const mid = Math.ceil(words.length / 2);
     return (
@@ -76,10 +53,14 @@ function RevealParagraph({
     );
   };
 
-  // Split into natural sentence/clause segments for crisp 3D flip-in cadence
   const sentences = text
     .split(/(?<=[.!?—])\s+/)
-    .filter(Boolean);
+    .filter(Boolean)
+    .map((line, pos) => ({
+      id: `${indexOffset}-${line.slice(0, 28)}-${line.length}-${pos}`,
+      line,
+      pos,
+    }));
 
   return (
     <p className={className}>
@@ -93,13 +74,13 @@ function RevealParagraph({
           {kicker}
         </span>
       )}
-      {sentences.map((line, i) => (
+      {sentences.map((seg) => (
         <span
-          key={i}
+          key={seg.id}
           className="rp-line"
-          style={{ ["--rp-i" as string]: indexOffset + (kicker ? 1 : 0) + i }}
+          style={{ ["--rp-i" as string]: indexOffset + (kicker ? 1 : 0) + seg.pos }}
         >
-          {renderHighlighted(line)}
+          {renderHighlighted(seg.line)}
         </span>
       ))}
     </p>
@@ -123,16 +104,17 @@ interface CaseStackProps {
   openCaseIndex: number | null;
   onOpenCase: (index: number) => void;
   onSwitchCase: (index: number) => void;
+  onExplore?: () => void;
 }
 
 export function CaseStack({
   openCaseIndex,
   onOpenCase,
   onSwitchCase,
+  onExplore,
 }: CaseStackProps) {
   const stackRef = useRef<HTMLDivElement>(null);
 
-  // Scroll-triggered .is-in + animated counting numbers inside opened case study
   useEffect(() => {
     if (openCaseIndex === null) return;
     const root = stackRef.current;
@@ -141,7 +123,9 @@ export function CaseStack({
     const targets = root.querySelectorAll<HTMLElement>(
       ".case-story__row, .case-story__coda, .case-stats__cell"
     );
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
     const countedSet = new WeakSet<HTMLElement>();
     const rafIds = new Set<number>();
 
@@ -197,6 +181,7 @@ export function CaseStack({
       {CASE_STUDIES.map((study, idx) => {
         const isOpen = openCaseIndex === idx;
         const isAway = openCaseIndex !== null && !isOpen;
+        const keyStats = study.stats.slice(0, 2);
 
         return (
           <React.Fragment key={study.slug}>
@@ -206,7 +191,7 @@ export function CaseStack({
 
             <section
               id={idx === 0 ? "selected-work-start" : undefined}
-              aria-label={`Case study ${study.number}: ${study.title}`}
+              aria-label={`Project showcase: ${study.title}`}
               className={`case-section${isOpen ? " case-section--open" : ""}${
                 isAway ? " case-section--away" : ""
               }`}
@@ -219,48 +204,35 @@ export function CaseStack({
                 ["--case-stat-color" as string]: study.statColor,
               }}
             >
-              {/* Floating Explore Pill Cue anchored to Case 01 */}
+              {/* Floating Explore Cue anchored to Case 01 */}
               {idx === 0 && (
                 <a
                   className="explore-cue"
                   href="#selected-work-start"
                   aria-label="Explore selected work"
                   data-click-bounce=""
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onExplore?.();
+                  }}
                 >
                   <span>Explore</span>
                   <span className="explore-arrow" aria-hidden="true" />
                 </a>
               )}
 
-              {/* Double-Hairline Calibration Frame */}
+              {/* Architectural Framing Container */}
               <div className="case-frame">
-                <span className="case-number" aria-hidden="true">
-                  case {study.number}
-                </span>
-
-                {/* Live Animated Product Visual Stage */}
+                {/* Borderless Japanese Neo-Traditional Illustration Stage */}
                 <div className="case-phone-mask" aria-hidden="true">
                   <div className="case-phone-stage">
                     <CaseCoverVisual study={study} />
                   </div>
                 </div>
 
-                {/* 4 Center-Edge Calibration Ticks */}
-                <div className="case-frame__safe" aria-hidden="true">
-                  <span />
-                  <span />
-                  <span />
-                  <span />
-                </div>
-
-                {/* Editorial Cover Content */}
+                {/* Editorial Monograph Copy Column (Zero Badges, Zero Hashtag Soup, Zero Dots) */}
                 <div className="case-cover">
                   <div className="case-cover__content">
-                    <div className="case-crest">
-                      <span className="case-brand-mark">{study.brand}</span>
-                      <span className="case-badge-pill">{study.eyebrow}</span>
-                    </div>
-
                     <h2
                       className={
                         study.titleVariant === "editorial"
@@ -270,14 +242,17 @@ export function CaseStack({
                           : undefined
                       }
                     >
-                      {renderTitleWithVariant(study.title, study.titleVariant, true)}
+                      {renderTitleLines(study.title, true)}
                     </h2>
 
-                    <div className="case-tags">
-                      {study.tags.map((tag) => (
-                        <span key={tag} className="case-tag">
-                          {tag}
-                        </span>
+                    <p className="case-summary">{study.summary}</p>
+
+                    <div className="case-figures">
+                      {keyStats.map((st) => (
+                        <div key={st.label} className="case-figure">
+                          <span className="case-figure__value">{st.value}</span>
+                          <span className="case-figure__label">{st.label}</span>
+                        </div>
                       ))}
                     </div>
 
@@ -288,7 +263,7 @@ export function CaseStack({
                       tabIndex={openCaseIndex === null ? 0 : -1}
                       data-click-bounce=""
                     >
-                      Deep dive
+                      Read case study
                     </button>
                   </div>
                 </div>
@@ -299,7 +274,7 @@ export function CaseStack({
                  ============================================================ */}
               {isOpen && (
                 <>
-                  {/* Pure Black Intro + Metadata Grid */}
+                  {/* Kurohi Obsidian Intro + Metadata Grid */}
                   <div
                     className="case-page-body"
                     aria-label={`${study.title} overview`}
@@ -315,7 +290,7 @@ export function CaseStack({
                         <span className="case-meta-value">{study.role}</span>
                       </div>
                       <div className="case-meta-cell">
-                        <span className="case-meta-label">Highlights</span>
+                        <span className="case-meta-label">Key results</span>
                         <span className="case-meta-value">{study.wins}</span>
                       </div>
                     </div>
@@ -331,24 +306,20 @@ export function CaseStack({
                   {study.chapters.map((chapter, cIdx) => (
                     <div key={chapter.title} className="case-story">
                       <div className="case-chapter-banner">
-                        <span className="case-chapter-banner__index">
-                          CH_0{cIdx + 1} {"//"} ARCHITECTURE
-                        </span>
                         <h3 className="case-chapter-banner__title">
                           {chapter.title}
                         </h3>
                       </div>
 
-                      {chapter.blocks.map((block, bIdx) => (
+                      {chapter.blocks.map((block) => (
                         <div
-                          key={bIdx}
+                          key={`${chapter.title}-${block.visualType}-${block.side}-${block.kicker ?? block.points?.[0]?.kicker ?? "block"}`}
                           className={`case-story__row case-story__row--${block.side}${
                             block.visualType === "design-system-wall"
                               ? " case-story__row--system"
                               : ""
                           }`}
                         >
-                          {/* Text Column */}
                           {block.points ? (
                             <div className="case-story__text case-story__text--points">
                               {block.points.map((pt, pIdx) => (
@@ -371,15 +342,15 @@ export function CaseStack({
                             />
                           )}
 
-                          {/* Interactive Visual Column */}
                           <div className="case-story__media">
-                            {block.visualType === "screens-stack" && block.screens && (
-                              <ScreensStackVisual
-                                screens={block.screens}
-                                cue={block.cue}
-                                cueRed={block.cueRed}
-                              />
-                            )}
+                            {block.visualType === "screens-stack" &&
+                              block.screens && (
+                                <ScreensStackVisual
+                                  screens={block.screens}
+                                  cue={block.cue}
+                                  cueRed={block.cueRed}
+                                />
+                              )}
 
                             {block.visualType === "reel-3d" && block.screens && (
                               <InteractiveReel3D
@@ -397,14 +368,18 @@ export function CaseStack({
                                       {sIdx > 0 && (
                                         <span
                                           className={`case-screens__line${
-                                            isLast ? " case-screens__line--dead" : ""
+                                            isLast
+                                              ? " case-screens__line--dead"
+                                              : ""
                                           }`}
                                           style={{ ["--q" as string]: sIdx }}
                                         />
                                       )}
                                       <span
                                         className={`case-screens__pill${
-                                          isLast ? " case-screens__pill--dead" : ""
+                                          isLast
+                                            ? " case-screens__pill--dead"
+                                            : ""
                                         }`}
                                         style={{ ["--q" as string]: sIdx }}
                                       >
@@ -435,7 +410,6 @@ export function CaseStack({
                         </div>
                       ))}
 
-                      {/* Animated Counting Stats Grid on final chapter */}
                       {cIdx === study.chapters.length - 1 && (
                         <>
                           <div className="case-stats">
@@ -466,32 +440,29 @@ export function CaseStack({
                             ))}
                           </div>
 
-                          {/* Coda Reflection + Links */}
                           <div className="case-story__coda">
                             <RevealParagraph
                               className="case-story__text"
                               text={study.coda}
                             />
-                            <div className="flex flex-wrap items-center justify-center gap-3 pt-4">
+                            <div className="flex flex-wrap items-center justify-center gap-4 pt-4">
                               {study.links.live && (
                                 <a
                                   href={study.links.live}
-                                  target="_blank"
-                                  rel="noreferrer"
+                                  target="_blank" rel="noopener noreferrer"
                                   className="case-button"
                                   data-click-bounce=""
                                 >
-                                  Live Preview
+                                  Open live preview
                                 </a>
                               )}
                               <a
                                 href={study.links.github}
-                                target="_blank"
-                                rel="noreferrer"
+                                target="_blank" rel="noopener noreferrer"
                                 className="case-button"
                                 data-click-bounce=""
                               >
-                                GitHub Repository ↗
+                                View on GitHub
                               </a>
                             </div>
                           </div>
@@ -500,19 +471,16 @@ export function CaseStack({
                     </div>
                   ))}
 
-                  {/* More Cases Teaser Strips */}
-                  <aside className="case-next" aria-label="More cases">
+                  {/* More Projects Strips */}
+                  <aside className="case-next" aria-label="More projects">
                     {CASE_STUDIES.map((other, otherIdx) => ({ other, otherIdx }))
                       .filter((item) => item.otherIdx !== idx)
                       .map(({ other, otherIdx }) => (
                         <div key={other.slug} className="case-next__slot">
                           <div className="case-next__strip">
-                            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6">
-                              <span
-                                className="font-mono text-xs font-bold uppercase tracking-widest"
-                                style={{ color: other.ink }}
-                              >
-                                CASE {other.number} · {other.brand}
+                            <div className="flex flex-col gap-1">
+                              <span className="text-sm text-[var(--kurohi-text-muted)]">
+                                {other.eyebrow}
                               </span>
                               <span
                                 className={`case-next__title${
@@ -523,11 +491,7 @@ export function CaseStack({
                                     : ""
                                 }`}
                               >
-                                {renderTitleWithVariant(
-                                  other.title,
-                                  other.titleVariant,
-                                  false
-                                )}
+                                {renderTitleLines(other.title, false)}
                               </span>
                             </div>
 
@@ -537,7 +501,7 @@ export function CaseStack({
                               onClick={() => onSwitchCase(otherIdx)}
                               data-click-bounce=""
                             >
-                              Deep dive
+                              Read case study
                             </button>
                           </div>
                         </div>

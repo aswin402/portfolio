@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useLayoutEffect, useRef, useState } from "react";
-import { PROFILE } from "@/data/portfolio";
+import { PROFILE, S0ThemeName } from "@/data/portfolio";
 
 export type NavTabId = "work" | "lab" | "about";
 
@@ -46,10 +46,43 @@ export function EmailCopyButton({ className = "" }: EmailCopyButtonProps) {
   );
 }
 
+function ThemeToggleIcon({ isDark }: { isDark: boolean }) {
+  return isDark ? (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="theme-toggle__icon"
+    >
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+    </svg>
+  ) : (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="theme-toggle__icon"
+    >
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+    </svg>
+  );
+}
+
 interface SiteHeaderProps {
   activeTab: NavTabId;
   onTabChange: (tab: NavTabId) => void;
   caseOpen: boolean;
+  theme: S0ThemeName;
+  onToggleTheme: () => void;
 }
 
 const TABS: { id: NavTabId; label: string }[] = [
@@ -62,6 +95,8 @@ export function SiteHeader({
   activeTab,
   onTabChange,
   caseOpen,
+  theme,
+  onToggleTheme,
 }: SiteHeaderProps) {
   const [infoOpen, setInfoOpen] = useState(false);
   const [indicator, setIndicator] = useState({ left: 0, width: 0 });
@@ -71,6 +106,8 @@ export function SiteHeader({
     lab: null,
     about: null,
   });
+
+  const isDark = theme === "Dark";
 
   useLayoutEffect(() => {
     const updateIndicator = () => {
@@ -97,7 +134,7 @@ export function SiteHeader({
         className={`site-header${infoOpen ? " site-header--info-open" : ""}`}
         aria-label="Main navigation"
       >
-        {/* Left: Brand Mark + Location */}
+        {/* Left: Custom Borderless Japanese Neo-Traditional AV Logo + Location */}
         <div className="brand-area">
           <button
             type="button"
@@ -106,7 +143,20 @@ export function SiteHeader({
             aria-label="Aswin Vishal Home"
             data-click-burst=""
           >
-            <span className="logo" aria-hidden="true" />
+            <span className="logo-mark">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/kurohi/aswin-logo-dark.webp"
+                alt="Aswin Vishal AV Logo"
+                className="logo-mark__img logo-mark__img--dark"
+              />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/kurohi/aswin-logo-light.webp"
+                alt="Aswin Vishal AV Logo"
+                className="logo-mark__img logo-mark__img--light"
+              />
+            </span>
           </button>
           <span className="header-location" data-click-burst="">
             {PROFILE.location}
@@ -143,25 +193,40 @@ export function SiteHeader({
           })}
         </nav>
 
-        {/* Right: Click-to-Copy Email + Socials */}
-        <div className="header-contact" aria-label="Contact links">
+        {/* Right: Click-to-Copy Email + Socials + Kurohi Theme Switcher */}
+        <div className="header-contact" aria-label="Contact links and theme">
           <EmailCopyButton />
           <a
             className="social-link social-link--github"
             href={PROFILE.github}
-            target="_blank"
-            rel="noreferrer"
+            target="_blank" rel="noopener noreferrer"
             aria-label="GitHub"
             data-click-bounce=""
           />
           <a
             className="social-link social-link--linkedin"
             href={PROFILE.linkedin}
-            target="_blank"
-            rel="noreferrer"
+            target="_blank" rel="noopener noreferrer"
             aria-label="LinkedIn"
             data-click-bounce=""
           />
+          <button
+            type="button"
+            className="theme-toggle"
+            onClick={onToggleTheme}
+            aria-label={
+              isDark
+                ? "Switch to Kurohi Washi light theme"
+                : "Switch to Kurohi Obsidian dark theme"
+            }
+            title={isDark ? "Switch to Washi Light" : "Switch to Obsidian Dark"}
+            data-click-bounce=""
+          >
+            <ThemeToggleIcon isDark={isDark} />
+            <span className="theme-toggle__label">
+              {isDark ? "Washi" : "Obsidian"}
+            </span>
+          </button>
         </div>
 
         {/* Mobile info drawer trigger */}
@@ -184,12 +249,11 @@ export function SiteHeader({
           <div className="header-info-panel__inner">
             <div className="flex items-center justify-between gap-4">
               <EmailCopyButton />
-              <div className="flex items-center gap-4">
+              <div className="flex items-center gap-3">
                 <a
                   className="social-link social-link--github"
                   href={PROFILE.github}
-                  target="_blank"
-                  rel="noreferrer"
+                  target="_blank" rel="noopener noreferrer"
                   aria-label="GitHub"
                   tabIndex={infoOpen ? 0 : -1}
                   data-click-bounce=""
@@ -197,16 +261,34 @@ export function SiteHeader({
                 <a
                   className="social-link social-link--linkedin"
                   href={PROFILE.linkedin}
-                  target="_blank"
-                  rel="noreferrer"
+                  target="_blank" rel="noopener noreferrer"
                   aria-label="LinkedIn"
                   tabIndex={infoOpen ? 0 : -1}
                   data-click-bounce=""
                 />
               </div>
             </div>
-            <div className="flex items-center justify-between text-xs uppercase font-semibold tracking-wider text-neutral-500">
-              <span>{PROFILE.location}</span>
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-sm font-medium text-[var(--kurohi-text-muted)]">
+                {PROFILE.location}
+              </span>
+              <button
+                type="button"
+                className="theme-toggle"
+                onClick={onToggleTheme}
+                tabIndex={infoOpen ? 0 : -1}
+                aria-label={
+                  isDark
+                    ? "Switch to Kurohi Washi light theme"
+                    : "Switch to Kurohi Obsidian dark theme"
+                }
+                data-click-bounce=""
+              >
+                <ThemeToggleIcon isDark={isDark} />
+                <span className="theme-toggle__label">
+                  {isDark ? "Washi Light" : "Obsidian Dark"}
+                </span>
+              </button>
             </div>
           </div>
         </div>

@@ -9,58 +9,69 @@ export function LabPanel() {
   const current = VISUAL_LAB_ITEMS[selectedExp];
 
   return (
-    <div className="w-full bg-white text-black">
-      {/* Lab Section Header */}
-      <section className="max-w-7xl mx-auto px-5 md:px-8 pt-12 pb-16">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-[#d3d2d2]">
-          <div>
-            <div className="font-mono text-[11px] uppercase tracking-[0.18em] text-neutral-500 font-semibold mb-2">
-              UNIT_03 // ENGINEERING WORKSPACE
-            </div>
-            <h1 className="font-[family-name:var(--font-anton)] text-5xl md:text-7xl uppercase leading-[0.9] tracking-tight text-black">
-              SKILLS &amp; BUILD LAB
-            </h1>
-          </div>
-          <p className="max-w-sm text-xs font-mono uppercase tracking-wider text-neutral-500 leading-relaxed">
-            Hands-on engineering across Flutter offline mobile apps, Hono + Bun REST APIs,
-            Next.js + TypeScript UIs, and PostgreSQL / MongoDB systems.
+    <div className="w-full bg-[var(--kurohi-bg)] text-[var(--kurohi-text)]">
+      {/* Editorial Lab Header */}
+      <section className="max-w-6xl mx-auto px-6 md:px-10 pt-14 pb-20">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-10">
+          <h1 className="font-[family-name:var(--font-anton)] text-5xl md:text-7xl uppercase leading-[0.92] tracking-tight text-[var(--kurohi-text)]">
+            Open Systems &amp; Lab
+          </h1>
+          <p className="max-w-md text-base text-[var(--kurohi-text-muted)] leading-relaxed">
+            Zero-dependency Blood and Rust engines, WASM tool-routing lattices,
+            Kurohi themes, Flutter offline apps, and Model Context Protocol
+            servers.
           </p>
         </div>
 
-        {/* Live Inspector Strip */}
-        <div className="mt-8 border border-[#d3d2d2] p-5 md:p-7 relative">
-          <span className="absolute top-0 left-1/2 -translate-x-1/2 w-[1px] h-3 bg-[#d3d2d2]" />
-          <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[1px] h-3 bg-[#d3d2d2]" />
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-5 space-y-4">
-              <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-widest">
-                <span className="font-bold text-black">
-                  ACTIVE_NODE // EXP_{current.number}
-                </span>
-                <span className="px-2.5 py-0.5 border border-[#d3d2d2] rounded-full text-[10px]">
+        {/* Active Project Spotlight (Tonal Surface Step — Zero Nested Boxes or Dots) */}
+        <div className="bg-[var(--kurohi-bg-elevated)] p-6 md:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+          <div className="lg:col-span-6 space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-6">
+              {/* Borderless Transparent Project Artwork */}
+              <div className="w-36 h-36 sm:w-40 sm:h-40 shrink-0 flex items-center justify-center">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={current.image}
+                  alt={`${current.title} illustration`}
+                  className="w-full h-full object-contain block"
+                />
+              </div>
+              <div className="space-y-2">
+                <h2 className="font-[family-name:var(--font-anton)] text-3xl md:text-4xl uppercase leading-[0.95] text-[var(--kurohi-text)]">
+                  {current.title}
+                </h2>
+                <span
+                  className="block text-sm font-semibold tabular-nums"
+                  style={{ color: current.accent }}
+                >
                   {current.metric}
                 </span>
               </div>
-              <h2 className="font-[family-name:var(--font-anton)] text-3xl md:text-4xl uppercase leading-[0.95] text-black">
-                {current.title}
-              </h2>
-              <p className="text-sm text-neutral-600 leading-relaxed">
-                {current.description}
-              </p>
-              <div className="font-mono text-xs text-neutral-400 uppercase tracking-wider">
-                {current.category} · {current.tag}
-              </div>
             </div>
 
-            <div className="lg:col-span-7">
-              <LiveAsciiHudCanvas compact />
+            <p className="text-base text-[var(--kurohi-text-muted)] leading-relaxed max-w-xl">
+              {current.description}
+            </p>
+
+            <div className="pt-1">
+              <a
+                href={current.github}
+                target="_blank" rel="noopener noreferrer"
+                data-click-bounce=""
+                className="inline-flex items-center px-5 py-2.5 bg-[var(--kurohi-blood)] text-[#faf5f5] text-sm font-semibold tracking-wide hover:bg-[var(--accent-hover-fill)] transition-colors"
+              >
+                View on GitHub
+              </a>
             </div>
+          </div>
+
+          <div className="lg:col-span-6">
+            <LiveAsciiHudCanvas compact />
           </div>
         </div>
 
-        {/* 6 Tone-Coded Experiment Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-0 border-l border-t border-[#d3d2d2] mt-10">
+        {/* 6 Ecosystem Projects — Clean Editorial Index (Zero Rounded Icon Cards or Pill Badges) */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-10">
           {VISUAL_LAB_ITEMS.map((item, idx) => {
             const isSelected = idx === selectedExp;
             return (
@@ -68,39 +79,43 @@ export function LabPanel() {
                 key={item.number}
                 type="button"
                 onClick={() => setSelectedExp(idx)}
-                data-click-burst=""
-                className="text-left p-7 border-r border-b border-[#d3d2d2] flex flex-col justify-between min-h-[250px] transition-all duration-300 group relative overflow-hidden"
+                data-click-bounce=""
+                className="text-left p-6 flex items-start gap-5 transition-colors duration-200"
                 style={{
-                  backgroundColor: isSelected ? item.toneBg : "#ffffff",
-                  color: isSelected ? item.toneText : "#000000",
+                  backgroundColor: isSelected
+                    ? "var(--kurohi-bg-surface)"
+                    : "var(--kurohi-bg-elevated)",
                 }}
               >
-                <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-widest">
-                  <span
-                    className="font-bold"
-                    style={{
-                      color: isSelected ? item.accent : "#000000",
-                    }}
-                  >
-                    EXP_{item.number}
-                  </span>
-                  <span className="px-2.5 py-0.5 rounded-full border border-current/25 text-[10px] font-semibold">
-                    {item.category}
-                  </span>
+                {/* Borderless Miniature Cutout directly on Surface */}
+                <div className="w-16 h-16 shrink-0 flex items-center justify-center">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={item.image}
+                    alt={`${item.title} illustration`}
+                    className="w-full h-full object-contain block"
+                  />
                 </div>
 
-                <div className="space-y-2 my-6">
-                  <h3 className="font-[family-name:var(--font-anton)] text-2xl uppercase leading-tight tracking-tight">
-                    {item.title}
-                  </h3>
-                  <p className="text-xs opacity-75 leading-relaxed">
+                <div className="min-w-0 flex-1 space-y-1.5">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <h3 className="text-lg font-bold tracking-tight text-[var(--kurohi-text)]">
+                      {item.title}
+                    </h3>
+                    <span
+                      className="text-xs font-semibold tabular-nums shrink-0"
+                      style={{
+                        color: isSelected
+                          ? "var(--kurohi-blood)"
+                          : "var(--kurohi-text-muted)",
+                      }}
+                    >
+                      {item.metric}
+                    </span>
+                  </div>
+                  <p className="text-sm text-[var(--kurohi-text-muted)] leading-relaxed">
                     {item.description}
                   </p>
-                </div>
-
-                <div className="flex items-center justify-between pt-4 border-t border-current/15 font-mono text-[11px] opacity-80">
-                  <span>{item.tag}</span>
-                  <span className="font-bold">{item.metric}</span>
                 </div>
               </button>
             );
@@ -108,47 +123,34 @@ export function LabPanel() {
         </div>
       </section>
 
-      {/* System Architecture & Tech Stack Section */}
-      <section className="w-full bg-black text-white py-20 px-5 md:px-8 border-t border-[#d3d2d2]">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-10 border-b border-white/15">
-            <div>
-              <div className="font-mono text-[11px] uppercase tracking-[0.18em] text-white/55 font-semibold mb-2">
-                UNIT_04 // TECHNICAL SKILLS
-              </div>
-              <h2 className="font-[family-name:var(--font-anton)] text-4xl md:text-6xl uppercase leading-[0.9] text-white">
-                CORE STACK &amp; TOOLING
-              </h2>
-            </div>
-            <p className="max-w-xs font-mono text-xs uppercase tracking-wider text-white/55 leading-relaxed">
-              Full-stack web, Flutter mobile, relational &amp; NoSQL databases, and UI design workflow.
+      {/* Core Stack & Tooling (Clean Kurohi Obsidian Field — Zero Fake HUD Codes) */}
+      <section className="w-full bg-[#0d090a] text-[#f0e9e9] py-20 px-6 md:px-10">
+        <div className="max-w-6xl mx-auto">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-12">
+            <h2 className="font-[family-name:var(--font-anton)] text-4xl md:text-6xl uppercase leading-[0.92] text-[#f0e9e9]">
+              Core Stack &amp; Tooling
+            </h2>
+            <p className="max-w-sm text-sm text-[#a39598] leading-relaxed">
+              Native Rust and Blood systems, full-stack web and Flutter apps,
+              cloud infrastructure, and deterministic AI tooling.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 border-l border-t border-white/15 mt-10">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {TECH_STACK_ITEMS.map((tech) => (
               <div
                 key={tech.code}
-                data-click-bounce=""
-                className="p-7 border-r border-b border-white/15 flex flex-col justify-between gap-6 hover:bg-white/[0.04] transition-colors"
+                className="p-6 bg-[#140f11] flex flex-col justify-between gap-5"
               >
-                <div className="flex items-center justify-between font-mono text-[10px] tracking-widest uppercase">
-                  <span className="text-white font-bold">{tech.code}</span>
-                  <span className="text-white/45">{tech.status}</span>
-                </div>
-
-                <div>
-                  <h3 className="font-[family-name:var(--font-anton)] text-2xl uppercase tracking-tight text-white">
+                <div className="space-y-1.5">
+                  <h3 className="text-lg font-bold tracking-tight text-[#f0e9e9]">
                     {tech.name}
                   </h3>
-                  <p className="font-mono text-xs text-white/60 mt-1">
-                    {tech.role}
-                  </p>
+                  <p className="text-sm text-[#a39598]">{tech.role}</p>
                 </div>
 
-                <div className="pt-4 border-t border-white/10 flex items-center justify-between font-mono text-[11px]">
-                  <span className="text-white/40">SPEC</span>
-                  <span className="text-white font-semibold">{tech.metric}</span>
+                <div className="text-sm font-medium text-[#ffd07b] leading-relaxed">
+                  {tech.metric}
                 </div>
               </div>
             ))}

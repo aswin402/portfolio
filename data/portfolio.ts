@@ -1,8 +1,22 @@
-export type S0ThemeName = "Black";
+export type S0ThemeName = "Dark" | "Light";
 
 export interface S0ThemeConfig {
   name: S0ThemeName;
+  label: string;
+  bg: string;
+  bgElevated: string;
+  bgSurface: string;
+  text: string;
+  textMuted: string;
+  comment: string;
   accent: string;
+  accentCrimson: string;
+  accentEmber: string;
+  accentGold: string;
+  accentMint: string;
+  accentCyan: string;
+  accentViolet: string;
+  accentHoverFill: string;
   accentRgb: { r: number; g: number; b: number };
   activeTabBg: string;
   activeTabBorder: string;
@@ -10,6 +24,7 @@ export interface S0ThemeConfig {
   caseDividerLine: string;
   caseFrameLine: string;
   dividerColor: string;
+  selection: string;
   footerActiveTabBg: string;
   footerActiveTabBorder: string;
   footerActiveTabInk: string;
@@ -25,30 +40,89 @@ export interface S0ThemeConfig {
   heroTyping: string;
 }
 
+/**
+ * Official Kurohi Theme System (from github.com/aswin402/kurohi):
+ * - Dark: Kurohi Obsidian (#0c090a) + OLED curtain (#000000) + Crimson Ember (#ff2414 / #ff8c42 / #ffd07b)
+ * - Light: Kurohi Washi (#f6f1ee) / Shiro (#fcfafa) + Deep Sumi Ink (#141011) + Lacquer Crimson (#c4160c / #a64600)
+ */
 export const S0_THEMES: Record<S0ThemeName, S0ThemeConfig> = {
-  Black: {
-    name: "Black",
-    accent: "#000000",
-    accentRgb: { r: 0, g: 0, b: 0 },
-    activeTabBg: "#000000",
+  Dark: {
+    name: "Dark",
+    label: "Kurohi Obsidian",
+    bg: "#0c090a",
+    bgElevated: "#140f11",
+    bgSurface: "#1f171a",
+    text: "#f0e9e9",
+    textMuted: "#a39598",
+    comment: "#7f6e72",
+    accent: "#ff2414",
+    accentCrimson: "#ff4533",
+    accentEmber: "#ff8c42",
+    accentGold: "#ffd07b",
+    accentMint: "#5ee6b0",
+    accentCyan: "#78dcff",
+    accentViolet: "#c482ff",
+    accentHoverFill: "#ff4533",
+    accentRgb: { r: 255, g: 36, b: 20 },
+    activeTabBg: "#ff2414",
     activeTabBorder: "transparent",
-    activeTabInk: "#ffffff",
-    caseDividerLine: "#D3D2D2",
-    caseFrameLine: "#D3D2D2",
-    dividerColor: "#D3D2D2",
-    footerActiveTabBg: "#ffffff",
+    activeTabInk: "#faf5f5",
+    caseDividerLine: "#2e2024",
+    caseFrameLine: "#38272c",
+    dividerColor: "#2e2024",
+    selection: "#47181f",
+    footerActiveTabBg: "#ff2414",
     footerActiveTabBorder: "transparent",
-    footerActiveTabInk: "#000000",
+    footerActiveTabInk: "#faf5f5",
     footerBg: "#000000",
     footerHeaderBg: "#000000",
-    footerHeaderHover: "#A3A3A3",
-    footerHeaderInk: "#ffffff",
-    footerHover: "#A3A3A3",
-    footerInk: "#ffffff",
-    headerHover: "#525252",
-    headerInk: "#000000",
-    heroText: "#000000",
-    heroTyping: "#404040",
+    footerHeaderHover: "#ff8c42",
+    footerHeaderInk: "#f2ecec",
+    footerHover: "#ff8c42",
+    footerInk: "#f2ecec",
+    headerHover: "#ff8c42",
+    headerInk: "#f0e9e9",
+    heroText: "#f0e9e9",
+    heroTyping: "#ff4533",
+  },
+  Light: {
+    name: "Light",
+    label: "Kurohi Washi",
+    bg: "#f5efea",
+    bgElevated: "#fcfafa",
+    bgSurface: "#eae1de",
+    text: "#141011",
+    textMuted: "#574a4d",
+    comment: "#7d6c6f",
+    accent: "#c4160c",
+    accentCrimson: "#b82218",
+    accentEmber: "#a64600",
+    accentGold: "#825500",
+    accentMint: "#0d7550",
+    accentCyan: "#0a698a",
+    accentViolet: "#6e33b3",
+    accentHoverFill: "#a64600",
+    accentRgb: { r: 196, g: 22, b: 12 },
+    activeTabBg: "#141011",
+    activeTabBorder: "transparent",
+    activeTabInk: "#fcfafa",
+    caseDividerLine: "#d6c7c9",
+    caseFrameLine: "#cbbdc0",
+    dividerColor: "#d6c7c9",
+    selection: "#f7d4d8",
+    footerActiveTabBg: "#ff2414",
+    footerActiveTabBorder: "transparent",
+    footerActiveTabInk: "#faf5f5",
+    footerBg: "#0d090a",
+    footerHeaderBg: "#0d090a",
+    footerHeaderHover: "#ff8c42",
+    footerHeaderInk: "#f2ecec",
+    footerHover: "#ff8c42",
+    footerInk: "#f2ecec",
+    headerHover: "#c4160c",
+    headerInk: "#141011",
+    heroText: "#141011",
+    heroTyping: "#c4160c",
   },
 };
 
@@ -56,59 +130,81 @@ export const PROFILE = {
   brand: "ASWIN VISHAL A",
   shortName: "ASWIN",
   fullName: "Aswin Vishal A",
-  roleLine: "Software Developer · Web & Mobile (MERN · PERN · Next.js · Hono · Bun · Flutter)",
-  location: "India · UTC+05:30",
+  logoImage: "/kurohi/aswin-logo.webp",
+  roleLine:
+    "Systems, Full-Stack & AI Software Engineer · Rust · Blood · TypeScript · Flutter · MCP",
+  location: "India",
   email: "aswinvishal402@gmail.com",
   phone: "+91 93845 14564",
   phoneHref: "tel:+919384514564",
   github: "https://github.com/aswin402",
   linkedin: "https://linkedin.com/in/aswin-vishal",
   website: "https://my-protfolio-beryl-psi.vercel.app/",
-  metaLeft: "SOFTWARE DEVELOPER",
-  metaRight: "WEB & MOBILE · FLUTTER",
-  heroStaticWord: "DEVELOPER",
+  metaLeft: "SYSTEMS & AI ENGINEER",
+  metaRight: "RUST · BLOOD · FULLSTACK",
+  heroStaticWord: "ENGINEER",
   heroCycleWords: [
-    "SOFTWARE",
+    "SYSTEMS",
+    "RUST + AI",
+    "BLOOD",
     "FULLSTACK",
     "NEXT.JS",
     "FLUTTER",
-    "MERN STACK",
-    "HONO + BUN",
   ],
   bioLead:
-    "I'm Aswin Vishal A — a motivated ECE student and Software Developer building responsive, performance-focused web and mobile applications.",
+    "Independent Systems, Full-Stack & AI Software Engineer specializing in zero-dependency native Rust & Blood engines, end-to-end typed TypeScript / React / Next.js / Hono / FastAPI services, and cross-platform Flutter apps.",
   bioFull:
-    "Skilled across the MERN and PERN stacks, Next.js, TypeScript, Tailwind CSS, shadcn/ui, Node.js, Express.js, Bun, Hono, Prisma, PostgreSQL, MongoDB, and Flutter. Experienced with HTML, CSS, SCSS, Bootstrap, Java, C, C++, Python, MySQL, Figma, Lunacy, Git, and GitHub. A quick learner with strong problem-solving abilities — comfortable integrating REST APIs, debugging complex issues, and collaborating effectively in team environments. Currently seeking an opportunity to apply my skills and grow in a professional IT role.",
+    "Shipped 150+ public repositories with 4,200+ annual GitHub contributions spanning autonomous AI agent runtimes, deterministic context compilers, polyglot static analyzers, hardware-accelerated GPU studios, MCP servers, and cloud/DevOps automation across Azure, AWS, Kubernetes, Terraform, and Docker.",
+  experience: {
+    role: "Independent Software & Systems Engineer",
+    org: "Open-Source & Product Engineering · Remote, India",
+    period: "2025 – Present",
+    highlights: [
+      "Owned end-to-end architecture, security, benchmarking, and release engineering across 20+ flagship open-source tools covering AI agent orchestration, static analysis, GPU rendering, and cross-platform web/mobile apps.",
+      "Standardized zero-trust security and deterministic verification across repositories: ChaCha20-Poly1305 & AES-256-GCM secret vaults, SARIF 2.1.0 CI gates, reproducible benchmark suites, and stdio MCP servers.",
+      "Built full-stack TypeScript and Flutter products end-to-end (Next.js, React 19, Bun, Hono, FastAPI, PostgreSQL, Prisma, SQLite WAL, Supabase, Riverpod) with automated GitHub Actions pipelines and offline-first sync.",
+    ],
+  },
+  education: {
+    degree: "Bachelor of Engineering — Electronics & Communication Engineering (ECE)",
+    location: "India",
+  },
   metrics: [
-    { value: "MERN", label: "& PERN Full-Stack", accent: true },
-    { value: "3+", label: "Shipped Web & Mobile Apps", accent: false },
-    { value: "WEB", label: "& Flutter Cross-Platform", accent: false },
-    { value: "ECE", label: "Engineering Student", accent: true },
+    { value: "150+", label: "Public GitHub Repos", accent: true },
+    { value: "4,200+", label: "Annual Contributions", accent: false },
+    { value: "20+", label: "Flagship Open Systems", accent: false },
+    { value: "7", label: "Audited Code Stacks", accent: true },
   ],
   skillGroups: [
     {
-      label: "Frontend",
-      items: "HTML · CSS · SCSS · JavaScript · TypeScript · React.js · Next.js · Tailwind CSS · Bootstrap · shadcn/ui",
-    },
-    {
-      label: "Backend",
-      items: "Node.js · Express.js · Bun · Hono · Prisma",
-    },
-    {
-      label: "Mobile",
-      items: "Dart · Flutter (Android & Web)",
-    },
-    {
-      label: "Database",
-      items: "PostgreSQL · MongoDB · MySQL (basic)",
-    },
-    {
       label: "Languages",
-      items: "TypeScript · JavaScript · Dart · Java · C · C++ (basic) · Python (basic)",
+      items:
+        "Rust · TypeScript · JavaScript · Python · Java · Dart · C · C++ · Blood (0.0.24) · PowerShell · SQL · Bash",
     },
     {
-      label: "Tools & Design",
-      items: "Figma · Lunacy · Git & GitHub",
+      label: "Frontend & Mobile",
+      items:
+        "React 19 · Next.js · Tailwind CSS · Flutter (Riverpod, Drift) · Tauri v2 · Vite · Three.js · GSAP · shadcn/ui · HTML5/CSS3/SCSS",
+    },
+    {
+      label: "Backend & Data",
+      items:
+        "Bun · Hono · Node.js · Express.js · FastAPI · PostgreSQL · Prisma · SQLite (WAL/FTS5) · MongoDB · MySQL · SQLAlchemy · Supabase",
+    },
+    {
+      label: "Cloud, IaC & DevOps",
+      items:
+        "Azure (Entra ID, RBAC, VNet, Key Vault, ADLS Gen2, Bicep, Databricks) · AWS (IAM, S3, KMS, EMR) · Kubernetes · Terraform · Docker · GitHub Actions · Linux",
+    },
+    {
+      label: "AI, Tooling & MCP",
+      items:
+        "Model Context Protocol (MCP) · Local SLMs (llama.cpp) · GBNF · GraphRAG · uv · Ruff · Biome · Zod · Pydantic · Playwright · Pytest · Tokio · Serde · Zed · Figma",
+    },
+    {
+      label: "Security & Craft",
+      items:
+        "ChaCha20-Poly1305 · AES-256-GCM · SARIF 2.1.0 · Kurohi Theme System · Zero-Trust Vaults",
     },
   ],
 };
@@ -119,168 +215,169 @@ export interface CarouselCardSpec {
   title: string;
   subtitle: string;
   category: string;
+  image: string;
+  github: string;
   bg: string;
   fg: string;
   accent: string;
-  pattern:
-    | "biometric"
-    | "dietitian"
-    | "hud"
-    | "shader"
-    | "squircle"
-    | "swarm"
-    | "ascii"
-    | "edge"
-    | "stack"
-    | "type"
-    | "tokens"
-    | "spatial"
-    | "metrics";
 }
 
 export const CAROUSEL_CARDS: CarouselCardSpec[] = [
   {
-    id: "card-01",
+    id: "zenko",
     index: "01",
-    title: "SECU APP",
-    subtitle: "Offline Device Locator · Flutter",
-    category: "SECURITY",
-    bg: "#0a0a0a",
-    fg: "#ffffff",
-    accent: "#ffffff",
-    pattern: "biometric",
+    title: "ZENKO",
+    subtitle: "Autonomous Rust AI Orchestrator",
+    category: "AI RUNTIME",
+    image: "/projects/cutout/zenko.webp",
+    github: "https://github.com/aswin402/zenko",
+    bg: "#140f11",
+    fg: "#f0e9e9",
+    accent: "#ff2414",
   },
   {
-    id: "card-02",
+    id: "zdoctor",
     index: "02",
-    title: "ART GALLERY",
-    subtitle: "Next.js + Hono + Prisma CRUD",
-    category: "FULLSTACK",
-    bg: "#f5f5f5",
-    fg: "#0a0a0a",
-    accent: "#000000",
-    pattern: "dietitian",
+    title: "ZDOCTOR",
+    subtitle: "Offline Polyglot Code Doctor",
+    category: "STATIC ANALYSIS",
+    image: "/projects/cutout/zdoctor.webp",
+    github: "https://github.com/aswin402/zdoctor",
+    bg: "#f5efea",
+    fg: "#141011",
+    accent: "#c4160c",
   },
   {
-    id: "card-03",
+    id: "kakera",
     index: "03",
-    title: "FLUTTER ART",
-    subtitle: "Cross-Platform Mobile & Web",
-    category: "MOBILE APP",
-    bg: "#111111",
-    fg: "#ffffff",
-    accent: "#e5e5e5",
-    pattern: "hud",
+    title: "KAKERA",
+    subtitle: "Zero-LLM Context Compiler",
+    category: "CODEGRAPH",
+    image: "/projects/cutout/kakera.webp",
+    github: "https://github.com/aswin402/kakera",
+    bg: "#140f11",
+    fg: "#f0e9e9",
+    accent: "#ff8c42",
   },
   {
-    id: "card-04",
+    id: "zstudio",
     index: "04",
-    title: "HONO × BUN",
-    subtitle: "Fast TypeScript REST API",
-    category: "BACKEND",
-    bg: "#171717",
-    fg: "#ffffff",
-    accent: "#d4d4d4",
-    pattern: "shader",
+    title: "ZSTUDIO",
+    subtitle: "Vulkan 3D CAD & Media Studio",
+    category: "GPU ENGINE",
+    image: "/projects/cutout/zstudio.webp",
+    github: "https://github.com/aswin402/zstudio",
+    bg: "#f5efea",
+    fg: "#141011",
+    accent: "#c4160c",
   },
   {
-    id: "card-05",
+    id: "zpkg",
     index: "05",
-    title: "POSTGRESQL",
-    subtitle: "Prisma ORM & Data Models",
-    category: "DATABASE",
-    bg: "#efefef",
-    fg: "#0a0a0a",
-    accent: "#000000",
-    pattern: "squircle",
+    title: "ZPKG",
+    subtitle: "3-Way Drift Scaffolder · Blood",
+    category: "SCAFFOLDER",
+    image: "/projects/cutout/zpkg.webp",
+    github: "https://github.com/aswin402/zpkg",
+    bg: "#140f11",
+    fg: "#f0e9e9",
+    accent: "#ffd07b",
   },
   {
-    id: "card-06",
+    id: "bloodytools",
     index: "06",
-    title: "MERN & PERN",
-    subtitle: "Full-Stack Web Systems",
-    category: "ARCHITECTURE",
-    bg: "#fafafa",
-    fg: "#0a0a0a",
-    accent: "#171717",
-    pattern: "swarm",
+    title: "BLOODYTOOLS",
+    subtitle: "WASM Tool-Lattice & Kernel",
+    category: "ZERO-TRUST",
+    image: "/projects/cutout/bloodytools.webp",
+    github: "https://github.com/aswin402/bloodytools",
+    bg: "#f5efea",
+    fg: "#141011",
+    accent: "#c4160c",
   },
   {
-    id: "card-07",
+    id: "kurohi",
     index: "07",
-    title: "FLUTTER DART",
-    subtitle: "Android & Web Responsive UI",
-    category: "MOBILE",
-    bg: "#141414",
-    fg: "#ffffff",
-    accent: "#ffffff",
-    pattern: "ascii",
+    title: "KUROHI",
+    subtitle: "Black Fire OLED & Washi Theme",
+    category: "DESIGN SYSTEM",
+    image: "/projects/cutout/kurohi.webp",
+    github: "https://github.com/aswin402/kurohi",
+    bg: "#0d090a",
+    fg: "#f2ecec",
+    accent: "#ff2414",
   },
   {
-    id: "card-08",
+    id: "elara",
     index: "08",
-    title: "NEXT.JS + TS",
-    subtitle: "React.js · TypeScript · SSR",
-    category: "FRONTEND",
-    bg: "#f2f2f2",
-    fg: "#0a0a0a",
-    accent: "#000000",
-    pattern: "edge",
+    title: "ELARA",
+    subtitle: "Offline-First Vocabulary · Flutter",
+    category: "MOBILE APP",
+    image: "/projects/cutout/elara.webp",
+    github: "https://github.com/aswin402/elara",
+    bg: "#f5efea",
+    fg: "#141011",
+    accent: "#a64600",
   },
   {
-    id: "card-09",
+    id: "zuno",
     index: "09",
-    title: "NODE + EXPRESS",
-    subtitle: "REST APIs & Integrations",
-    category: "SERVER",
-    bg: "#0a0a0a",
-    fg: "#ffffff",
-    accent: "#d4d4d4",
-    pattern: "stack",
+    title: "ZUNO",
+    subtitle: "Offline Music Player + MCP",
+    category: "AUDIO",
+    image: "/projects/cutout/zuno.webp",
+    github: "https://github.com/aswin402/zuno",
+    bg: "#140f11",
+    fg: "#f0e9e9",
+    accent: "#ff4533",
   },
   {
-    id: "card-10",
+    id: "zenko-browser",
     index: "10",
-    title: "TAILWIND UI",
-    subtitle: "SCSS · Bootstrap · shadcn/ui",
-    category: "STYLING",
-    bg: "#f5f5f5",
-    fg: "#0a0a0a",
-    accent: "#171717",
-    pattern: "type",
+    title: "ZENKO WEB",
+    subtitle: "AI-Native Rust Linux Browser",
+    category: "RUNTIME",
+    image: "/projects/cutout/zenko-browser.webp",
+    github: "https://github.com/aswin402/zenko-browser",
+    bg: "#f5efea",
+    fg: "#141011",
+    accent: "#c4160c",
   },
   {
-    id: "card-11",
+    id: "bloody-voice",
     index: "11",
-    title: "MONGO + SQL",
-    subtitle: "MongoDB · MySQL · Postgres",
-    category: "STORAGE",
-    bg: "#121212",
-    fg: "#ffffff",
-    accent: "#ffffff",
-    pattern: "tokens",
+    title: "BLOODY VOICE",
+    subtitle: "Local-First Native Speech Engine",
+    category: "VOICE AI",
+    image: "/projects/cutout/bloody-voice.webp",
+    github: "https://github.com/aswin402/bloody_voice",
+    bg: "#140f11",
+    fg: "#f0e9e9",
+    accent: "#ff8c42",
   },
   {
-    id: "card-12",
+    id: "focuz",
     index: "12",
-    title: "FIGMA · LUNACY",
-    subtitle: "Design to Production Code",
-    category: "DESIGN",
-    bg: "#f4f4f4",
-    fg: "#0a0a0a",
-    accent: "#000000",
-    pattern: "spatial",
+    title: "FOCUZ",
+    subtitle: "Rust Screen & Demo Video Studio",
+    category: "VIDEO DSP",
+    image: "/projects/cutout/focuz.webp",
+    github: "https://github.com/aswin402/focuz",
+    bg: "#f5efea",
+    fg: "#141011",
+    accent: "#c4160c",
   },
   {
-    id: "card-13",
+    id: "agent-wiki",
     index: "13",
-    title: "ECE × CODE",
-    subtitle: "Java · C · C++ · Python · Git",
-    category: "CORE CS",
-    bg: "#0d0d0d",
-    fg: "#ffffff",
-    accent: "#e5e5e5",
-    pattern: "metrics",
+    title: "AGENT WIKI",
+    subtitle: "Bi-Temporal Hypergraph Memory",
+    category: "GRAPHRAG",
+    image: "/projects/cutout/agent-wiki.webp",
+    github: "https://github.com/aswin402/agent_wiki_rs",
+    bg: "#140f11",
+    fg: "#f0e9e9",
+    accent: "#ffd07b",
   },
 ];
 
@@ -302,8 +399,7 @@ export interface CaseStoryBlock {
     | "flow-deadend"
     | "design-system-wall"
     | "ar-deck"
-    | "hud-pipeline"
-    | "telemetry-riser";
+    | "hud-pipeline";
   cue?: string;
   cueRed?: boolean;
   flow?: string[];
@@ -328,6 +424,8 @@ export interface CaseStudy {
   eyebrow: string;
   brand: string;
   title: string;
+  summary: string;
+  image: string;
   titleVariant: "editorial" | "sans" | "anton";
   layout: "right" | "left" | "center";
   tags: string[];
@@ -348,198 +446,357 @@ export interface CaseStudy {
 
 export const CASE_STUDIES: CaseStudy[] = [
   {
-    slug: "secu-flutter",
+    slug: "zenko",
     number: "01",
-    eyebrow: "Mobile Security · 07/2025 – Present",
-    brand: "SECU",
-    title: "Secu Device Security App",
+    eyebrow: "Autonomous Rust Runtime",
+    brand: "ZENKO",
+    title: "Zenko Autonomous Agent",
+    summary:
+      "Single-binary Rust agent runtime with embedded React 19 UI, Tauri desktop shell, Ratatui TUI, and encrypted local secret vault.",
+    image: "/projects/cutout/zenko.webp",
     titleVariant: "editorial",
     layout: "right",
-    tags: ["#FLUTTER", "#DART", "#OFFLINE-FIRST", "#SECURITY"],
-    platform: "Mobile (Flutter · Android)",
-    role: "Mobile App Developer",
-    wins: "Offline-Capable Location · Phone-Number Recovery · Active Build",
-    ink: "#000000",
-    statColor: "#000000",
+    tags: ["#RUST", "#REACT-19", "#TAURI-V2", "#SQLITE", "#MCP"],
+    platform: "Single Binary (WebUI · Tauri v2 · Ratatui TUI · /v1/* API)",
+    role: "Systems & AI Architect",
+    wins: "14.6× Schema Cut · 95.0% Top-1 Routing · 100% Local 1.7B SLM Pass",
+    ink: "#ff2414",
+    statColor: "#ff2414",
     intro:
-      "SECU — a mobile security application built with Flutter and Dart designed to help users locate their lost device using their registered phone number. Engineered around an offline-capable system architecture so device location detection stays reliable even when internet connectivity is unavailable.",
+      "ZENKO — a single-binary native Rust 24/7 autonomous AI agent and multi-agent orchestrator embedding a React 19 WebUI via rust-embed, a Tauri v2 desktop shell, Ratatui TUI, OpenAI-compatible /v1/* API, and a zero-trust ChaCha20-Poly1305 encrypted secret vault (0600).",
     chapters: [
       {
-        title: "Offline-First Recovery",
+        title: "Deterministic Local-First Orchestration",
         blocks: [
           {
             side: "right",
-            kicker: "Core Challenge: Standard Trackers Fail When Devices Go Offline",
+            kicker: "Core Bottleneck: Bloated Turn-1 Tool Schemas Break Local SLMs",
             kickerTone: "red",
-            text: "Conventional find-my-device trackers depend entirely on continuous mobile data or Wi-Fi. When a phone is lost in low-signal zones or its data is toggled off, cloud-only tracking goes dark right when recovery matters most.",
+            text: "Standard AI agent harnesses dump 12,000+ tokens of raw JSON tool schemas into every prompt, overwhelming local 1.7B–8B models and causing slow, inaccurate tool selection.",
             visualType: "screens-stack",
-            cue: "OFFLINE-CAPABLE DESIGN",
+            cue: "14.6× SCHEMA REDUCTION",
             cueRed: true,
             screens: [
-              { title: "Phone Lost", subtitle: "Mobile Data Disabled", metric: "No Internet", tone: "#f5f5f5" },
-              { title: "Cloud Ping", subtitle: "Server Unreachable", metric: "Timeout", tone: "#f5f5f5" },
-              { title: "Location Blind", subtitle: "Standard Tracker Fails", metric: "Zero Signal", tone: "#f5f5f5" },
+              {
+                title: "Raw Schemas",
+                subtitle: "12,766 Turn-1 Tokens",
+                metric: "Bloated",
+                tone: "#1f171a",
+              },
+              {
+                title: "BM25+ / TDWA",
+                subtitle: "Hybrid Tool Router",
+                metric: "95% Top-1",
+                tone: "#1f171a",
+              },
+              {
+                title: "GBNF Decode",
+                subtitle: "Constrained Output",
+                metric: "874 Tokens",
+                tone: "#1f171a",
+              },
             ],
           },
           {
             side: "left",
             points: [
               {
-                kicker: "Registered Phone-Number Device Lookup",
-                text: "Built a streamlined recovery workflow allowing verified owners to trigger location lookups directly through their registered phone number without complex dashboard setup.",
+                kicker: "Hybrid BM25+ / TDWA Routing & GBNF Decoding",
+                text: "Cut Turn-1 schema payloads 14.6× (12,766 → 874 tokens), reaching 95.0% Top-1 and 100% Recall@3 across 40 domains with a 100% (6/6) local 1.7B SLM live task pass rate.",
               },
               {
-                kicker: "Offline-Capable Location Detection Architecture",
-                text: "Designed resilient offline-capable location capture and relay logic in Flutter & Dart so coordinates remain retrievable under intermittent or disconnected network states.",
+                kicker: "Zero-Trust ChaCha20-Poly1305 Vault & SQLite WAL",
+                text: "All API credentials live inside an encrypted 0600 vault with persistent SQLite WAL state and zero runtime dependency on external databases.",
               },
               {
-                kicker: "Clean, Lightweight Flutter Interface",
-                text: "Focused on fast cold-start responsiveness, clear security permissions onboarding, and low background battery overhead for everyday reliability.",
+                kicker: "Quad-Surface Native Binary",
+                text: "One compiled Rust executable delivers the embedded React 19 WebUI, Tauri v2 desktop window, Ratatui terminal UI, and OpenAI-compatible HTTP endpoints.",
               },
             ],
             visualType: "reel-3d",
             screens: [
-              { title: "Number Bind", subtitle: "Registered Phone Setup", metric: "Verified", tone: "#f5f5f5" },
-              { title: "Offline Engine", subtitle: "Resilient Location Flow", metric: "Zero Data", tone: "#fafafa" },
-              { title: "Signal Relay", subtitle: "Fast Coordinate Fetch", metric: "Reliable", tone: "#f4f4f4" },
-              { title: "Alert Status", subtitle: "Live Recovery State", metric: "Flutter", tone: "#f5f5f5" },
+              {
+                title: "rust-embed UI",
+                subtitle: "React 19 Web Console",
+                metric: "1 Binary",
+                tone: "#1f171a",
+              },
+              {
+                title: "BM25+ Router",
+                subtitle: "40-Domain Benchmark",
+                metric: "100% R@3",
+                tone: "#1a1315",
+              },
+              {
+                title: "Encrypted Vault",
+                subtitle: "ChaCha20-Poly1305",
+                metric: "0600 Mode",
+                tone: "#1f171a",
+              },
+              {
+                title: "Ratatui TUI",
+                subtitle: "Live Swarm Monitor",
+                metric: "24/7 Local",
+                tone: "#1a1315",
+              },
             ],
           },
         ],
       },
     ],
     stats: [
-      { value: "100%", label: "Offline-Capable Flow", trend: "up" },
-      { value: "24/7", label: "Recovery Readiness" },
-      { value: "07/25", label: "Active Development" },
+      { value: "14.6×", label: "Turn-1 Token Reduction", trend: "up" },
+      { value: "95.0%", label: "Top-1 Tool Routing", trend: "up" },
+      { value: "100%", label: "Local 1.7B Live Pass" },
     ],
     coda:
-      "Security tools only earn trust when they work under worst-case conditions. Designing SECU around offline resilience and phone-number simplicity turns device recovery from a cloud-dependent hope into a dependable everyday utility.",
+      "When tool routing is mathematical instead of brute-forced into a giant context window, even a 1.7B local model becomes fast, predictable, and genuinely autonomous.",
     links: {
-      github: "https://github.com/aswin402",
+      github: "https://github.com/aswin402/zenko",
     },
   },
   {
-    slug: "art-gallery-web",
+    slug: "zdoctor",
     number: "02",
-    eyebrow: "Full-Stack CRUD · 01/2026",
-    brand: "ART GALLERY WEB",
-    title: "Art Gallery Full-Stack Web",
+    eyebrow: "Polyglot Static Analyzer",
+    brand: "ZDOCTOR",
+    title: "zdoctor Code Health Engine",
+    summary:
+      "1.5 MB offline native Blood analyzer auditing 7 stacks across 13 parallel engines and 58 string-aware rules with SARIF and MCP output.",
+    image: "/projects/cutout/zdoctor.webp",
     titleVariant: "sans",
     layout: "left",
-    tags: ["#NEXT.JS", "#HONO", "#BUN", "#POSTGRESQL", "#PRISMA"],
-    platform: "Web (Admin Panel + Frontend)",
-    role: "Full-Stack Web Developer",
-    wins: "Next.js + Hono API · Bun Runtime · PostgreSQL + Prisma ORM",
-    ink: "#000000",
-    statColor: "#000000",
+    tags: ["#BLOOD", "#SARIF-2.1", "#CI/CD", "#MCP", "#OFFLINE"],
+    platform: "1.5 MB Native CLI · GitHub Code Scanning · MCP Stdio Server",
+    role: "Creator & Systems Engineer",
+    wins: "7 Stacks · 13 Parallel Engines · 58 Rules · 6.83× Warm Speedup",
+    ink: "#ff8c42",
+    statColor: "#ff8c42",
     intro:
-      "ART GALLERY WEB (NEXT.JS_CRUD_with_HONO) — a modern full-stack CRUD web application for managing digital artworks across an integrated Art Gallery Admin and public Frontend platform. Built with Next.js, TypeScript, Tailwind CSS, a high-speed Hono REST API powered by Bun, and PostgreSQL with Prisma ORM.",
+      "ZDOCTOR — a 1.5 MB 100% offline native Blood static analyzer auditing 7 stacks (React, Flutter, Python, Rust, Bun, Hono, Blood) by orchestrating 13 parallel ecosystem tools and 58 string/comment-aware rules into deterministic 0–100 health scores.",
     chapters: [
       {
-        title: "Modern Full-Stack CRUD",
+        title: "Polyglot Diagnostics at Native Speed",
         blocks: [
           {
             side: "right",
-            kicker: "Engineering Goal: Clean Separation Between UI, API & Schema",
-            text: "Managing an art collection demands reliable Create, Read, Update, and Delete workflows backed by strict type safety from the PostgreSQL schema all the way to the Next.js admin and gallery views.",
+            kicker: "Unified CI & AI-Agent Verification Across 7 Languages",
+            text: "Polyglot monorepos scatter lint, typecheck, and security checks across incompatible tools. zdoctor unifies 13 native analyzers behind one deterministic 0–100 score, hunk-level git diffs, and MCP tooling.",
             visualType: "flow-deadend",
-            flow: ["Next.js UI", "Hono REST API", "Prisma + Postgres"],
+            flow: ["Git Diff Hunks", "13 Parallel Engines", "SARIF + 0–100 Score"],
           },
           {
             side: "left",
             points: [
               {
-                kicker: "Next.js + TypeScript Gallery & Admin Interface",
-                text: "Built a clean, responsive gallery showcase and management interface for browsing, creating, editing, and deleting artwork entries smoothly with modern React and Tailwind CSS.",
+                kicker: "Fast-Stat Caching & Hunk-Level Git Scoping",
+                text: "Delivers a 6.83× warm speedup via stat fingerprinting and supports --diff HEAD contextual scoping so post-edit checks complete in milliseconds.",
               },
               {
-                kicker: "Hono Backend REST API on Bun Runtime",
-                text: "Engineered clean, modular REST API routes using Hono on Bun — keeping routing lightweight, fast, and end-to-end typed with TypeScript tooling.",
+                kicker: "58 String/Comment-Aware Built-In Rules + Safe --fix",
+                text: "Avoids false positives inside comments and string literals while providing safe automated fixes, NEEDEDFIX checklists, and Kurohi HTML reports.",
               },
               {
-                kicker: "PostgreSQL Persistence with Prisma ORM",
-                text: "Modeled relational artwork records in PostgreSQL through Prisma for predictable migrations, schema validation, and reliable CRUD operations.",
+                kicker: "Native SARIF 2.1.0 & MCP Stdio Server",
+                text: "Plugs directly into GitHub Code Scanning pipelines and AI coding agents via zero-config stdio MCP tools (zdoctor_scan, zdoctor_detect, zdoctor_explain).",
               },
             ],
             visualType: "reel-3d",
             screens: [
-              { title: "Gallery Feed", subtitle: "Curated Artwork Grid", metric: "GET /art", tone: "#f5f5f5" },
-              { title: "Add Artwork", subtitle: "Validated Create Form", metric: "POST /art", tone: "#fafafa" },
-              { title: "Edit Metadata", subtitle: "Instant Record Update", metric: "PUT /art", tone: "#f4f4f4" },
-              { title: "Admin Delete", subtitle: "Safe Record Removal", metric: "DELETE", tone: "#f5f5f5" },
+              {
+                title: "7 Stacks",
+                subtitle: "React · Rust · Blood · Flutter",
+                metric: "1.5 MB Bin",
+                tone: "#1f171a",
+              },
+              {
+                title: "Fast-Stat Cache",
+                subtitle: "Incremental Fingerprints",
+                metric: "6.83× Fast",
+                tone: "#1a1315",
+              },
+              {
+                title: "58 Built-in Rules",
+                subtitle: "String & Comment Aware",
+                metric: "0–100 Gate",
+                tone: "#1f171a",
+              },
+              {
+                title: "SARIF + MCP",
+                subtitle: "CI & Agent Native",
+                metric: "100% Local",
+                tone: "#1a1315",
+              },
             ],
           },
           {
             side: "right",
-            kicker: "End-to-End TypeScript Stack & Reusable UI Primitives",
-            text: "Combined Next.js App Router, Tailwind CSS, shadcn/ui conventions, Hono API handlers, and Prisma models into a clean, maintainable full-stack architecture ready to scale.",
+            kicker: "Kurohi Audit Reports & Deterministic CI Gates",
+            text: "Every scan emits prioritized Highest-Impact Fixes, machine-readable JSON/SARIF, and dark/light Kurohi HTML audit dashboards ready for pull requests.",
             visualType: "design-system-wall",
           },
         ],
       },
     ],
     stats: [
-      { value: "4", label: "Full CRUD Operations" },
-      { value: "100%", label: "TypeScript End-to-End", trend: "up" },
-      { value: "01/26", label: "Shipped Build" },
+      { value: "6.83×", label: "Warm Cache Speedup", trend: "up" },
+      { value: "58", label: "String-Aware Rules" },
+      { value: "7", label: "Supported Tech Stacks" },
     ],
     coda:
-      "Pairing Next.js on the frontend with Bun, Hono, Prisma, and PostgreSQL on the backend proves how fast and clean modern full-stack TypeScript development can be when every layer shares clear contracts.",
+      "Fast, offline, deterministic health scoring turns code quality from a slow CI afterthought into an instant reflex for both humans and coding agents.",
     links: {
-      github: "https://github.com/aswin402/NEXT.JS_CRUD_with_HONO",
+      github: "https://github.com/aswin402/zdoctor",
     },
   },
   {
-    slug: "art-gallery-flutter",
+    slug: "kakera",
     number: "03",
-    eyebrow: "Cross-Platform App · 01/2026",
-    brand: "ART GALLERY APP",
-    title: "Art Gallery Flutter App",
+    eyebrow: "Deterministic Context Compiler",
+    brand: "KAKERA",
+    title: "Kakera Context Compiler",
+    summary:
+      "Zero-LLM CodeGraph and Stack-Graph symbol compiler in Blood with Tarjan SCC coupling analysis and AES-256-GCM hypergraph memory.",
+    image: "/projects/cutout/kakera.webp",
     titleVariant: "anton",
-    layout: "center",
-    tags: ["#FLUTTER", "#DART", "#REST-API", "#MOBILE-WEB"],
-    platform: "Android & Web (Flutter)",
-    role: "Flutter Full-Stack Developer",
-    wins: "Single Codebase Mobile + Web · Live API CRUD · Responsive UI",
-    ink: "#000000",
-    statColor: "#000000",
+    layout: "right",
+    tags: ["#BLOOD", "#GRAPHRAG", "#AES-256-GCM", "#MCP", "#DAG"],
+    platform: "Zero-Dep Native Engine · 84-Tool Progressive MCP Server",
+    role: "Systems & Compiler Engineer",
+    wins: "88.9% Schema Cut · 32.9%–46.1% Wire Compression · 90 Benchmarks",
+    ink: "#d95b16",
+    statColor: "#ff8c42",
     intro:
-      "ART GALLERY APP (artgallery_FlutterApp) — a cross-platform full-stack art gallery application built with Flutter and Dart that lets users browse, upload, edit, and manage collections of digital artworks with a clean, responsive UI tailored for both Android mobile and web platforms.",
+      "KAKERA — a zero-dependency deterministic context compiler and CodeGraph engine built natively in Blood 0.0.24, combining Stack-Graph symbol resolution, Tarjan SCC cycle/coupling analysis, bi-temporal hypergraph memory, and Merkle-verified AES-256-GCM persistence.",
     chapters: [
       {
-        title: "One Codebase, Mobile & Web",
+        title: "Zero-LLM Deterministic Code Intelligence",
         blocks: [
           {
             side: "right",
-            kicker: "Cross-Platform Art Management with Live Backend Sync",
-            text: "Designed a responsive Flutter interface connected directly to a full-stack REST API and database so users can upload new digital pieces, update listings, and explore galleries seamlessly on both phones and desktop browsers.",
+            kicker: "Exact Symbol Graphs & Merkle-Verified Hypergraph Memory",
+            text: "Instead of burning LLM tokens on blind grep loops, Kakera compiles exact cross-file symbol dependency graphs, detects cyclic coupling with Tarjan SCC, and persists tamper-evident AES-256-GCM memory snapshots.",
             visualType: "ar-deck",
             screens: [
-              { title: "Artwork Browser", subtitle: "Adaptive Mobile & Web Grid", metric: "Flutter UI", tone: "#f5f5f5" },
-              { title: "Upload Studio", subtitle: "Direct Digital Art Upload", metric: "Multipart", tone: "#fafafa" },
-              { title: "Collection CRUD", subtitle: "Edit & Organize Entries", metric: "REST Sync", tone: "#f4f4f4" },
-              { title: "Database Layer", subtitle: "Live Backend Persistence", metric: "Full-Stack", tone: "#f8f8f8" },
+              {
+                title: "Stack-Graph",
+                subtitle: "Deterministic Symbol Resolution",
+                metric: "Zero LLM",
+                tone: "#1f171a",
+              },
+              {
+                title: "Tarjan SCC",
+                subtitle: "Cycle & Coupling Analysis",
+                metric: "O(V + E)",
+                tone: "#1a1315",
+              },
+              {
+                title: "84-Tool MCP",
+                subtitle: "Progressive Disclosure",
+                metric: "-88.9% Tok",
+                tone: "#1f171a",
+              },
+              {
+                title: "Wire Framing",
+                subtitle: "Lossless Compact Payloads",
+                metric: "-46.1% Size",
+                tone: "#1a1315",
+              },
             ],
           },
           {
             side: "left",
-            kicker: "Adaptive Layout Engineering Across Android & Web Viewports",
-            text: "Structured reusable Dart widgets and responsive layout breakpoints so touch-first mobile navigation and wide-screen web browsing share the same clean state management and API integration layer.",
+            kicker: "Verified Across a 90-Workload Benchmark Suite",
+            text: "Progressive MCP disclosure slashes Turn-1 schema overhead up to 88.9%, while lossless compact wire framing shrinks structured responses by 32.9%–46.1%.",
             visualType: "hud-pipeline",
           },
         ],
       },
     ],
     stats: [
-      { value: "2", label: "Platforms (Android + Web)" },
-      { value: "1", label: "Unified Dart Codebase" },
-      { value: "100%", label: "API-Backed CRUD", trend: "up" },
+      { value: "88.9%", label: "Turn-1 Schema Overhead Cut", trend: "up" },
+      { value: "46.1%", label: "Max Wire Shrinkage", trend: "up" },
+      { value: "90", label: "Benchmark Workloads" },
     ],
     coda:
-      "Building the Art Gallery across both Next.js + Hono and Flutter demonstrated how a clean REST API contract lets web and mobile experiences evolve together without duplicating core backend logic.",
+      "Deterministic compilers should supply exact structural truth to AI agents so language models spend tokens on reasoning, not rediscovering imports.",
     links: {
-      github: "https://github.com/aswin402/artgallery_FlutterApp",
+      github: "https://github.com/aswin402/kakera",
+    },
+  },
+  {
+    slug: "zstudio",
+    number: "04",
+    eyebrow: "Vulkan 3D CAD & Media Engine",
+    brand: "ZSTUDIO",
+    title: "ZStudio Vulkan Media Engine",
+    summary:
+      "Pure-native Vulkan PBR viewport, GPU path tracer, and 22-pass compositor exporting 25 media formats without external FFmpeg or Electron.",
+    image: "/projects/cutout/zstudio.webp",
+    titleVariant: "editorial",
+    layout: "left",
+    tags: ["#BLOOD", "#VULKAN", "#WGPU", "#3D-CAD", "#25-FORMATS"],
+    platform: "Native Vulkan PBR Viewport · DSL · Transactional 5-Tool MCP",
+    role: "Graphics & Systems Engineer",
+    wins: "6.41× GPU Path Tracing · 4.82× Faster 1080p MP4 · SSIM ≥ 0.99986",
+    ink: "#ff2414",
+    statColor: "#ff2414",
+    intro:
+      "ZSTUDIO — a pure-Blood creative studio engine uniting a real-time Vulkan wgpu 3D PBR viewport, GPU path tracing, 7-brush sculpting, 22 GPU compositing passes, and pure-native encoding across 25 media formats controlled via a deterministic DSL and transactional 5-tool MCP server.",
+    chapters: [
+      {
+        title: "Pure-Native GPU Rendering & 25-Format Export",
+        blocks: [
+          {
+            side: "right",
+            kicker: "Hardware-Accelerated Viewport, Path Tracing & Compositing",
+            text: "Achieves 6.41× faster path tracing over CPU at 32–64 spp and 3.63×–4.82× faster 1080p MP4 compositing across 22 GPU passes at SSIM ≥ 0.99986 — all without external FFmpeg or Electron wrappers.",
+            visualType: "ar-deck",
+            screens: [
+              {
+                title: "Vulkan PBR",
+                subtitle: "Real-Time 3D CAD & Sculpt",
+                metric: "7 Brushes",
+                tone: "#1f171a",
+              },
+              {
+                title: "GPU Path Trace",
+                subtitle: "32–64 spp Physically Based",
+                metric: "6.41× CPU",
+                tone: "#1a1315",
+              },
+              {
+                title: "22 GPU Passes",
+                subtitle: "1080p MP4 Compositor",
+                metric: "4.82× Fast",
+                tone: "#1f171a",
+              },
+              {
+                title: "25 Native Codecs",
+                subtitle: "MP4 · GLB · STEP · PSD · SVG",
+                metric: "Zero Deps",
+                tone: "#1a1315",
+              },
+            ],
+          },
+          {
+            side: "left",
+            kicker: "Deterministic DSL + Transactional 5-Tool MCP Control",
+            text: "Unifies 2D vectors, SVG/Lottie, typography, watertight STEP AP214/GLB 3D CAD, FLAC audio, and H.264/FFV1 video into one reproducible pipeline for both humans and AI agents.",
+            visualType: "hud-pipeline",
+          },
+        ],
+      },
+    ],
+    stats: [
+      { value: "6.41×", label: "GPU Path Trace Speedup", trend: "up" },
+      { value: "4.82×", label: "Faster 1080p MP4", trend: "up" },
+      { value: "25", label: "Pure-Native Formats" },
+    ],
+    coda:
+      "Unifying 3D CAD, vector graphics, audio, and video under one native Vulkan engine and deterministic DSL makes programmatic media creation genuinely instant.",
+    links: {
+      github: "https://github.com/aswin402/zstudio",
     },
   },
 ];
@@ -549,9 +806,9 @@ export interface LabExperiment {
   title: string;
   category: string;
   tag: string;
+  image: string;
+  github: string;
   accent: string;
-  toneBg: string;
-  toneText: string;
   description: string;
   metric: string;
 }
@@ -559,75 +816,75 @@ export interface LabExperiment {
 export const VISUAL_LAB_ITEMS: LabExperiment[] = [
   {
     number: "01",
-    title: "Offline Device Location Architecture",
-    category: "MOBILE SECURITY",
-    tag: "#Flutter #Dart",
-    accent: "#ffffff",
-    toneBg: "#0a0a0a",
-    toneText: "#ffffff",
+    title: "zpkg — 3-Way Drift Scaffolder",
+    category: "SCAFFOLDING",
+    tag: "#Blood #3WayMerge #zdocs",
+    image: "/projects/cutout/zpkg.webp",
+    github: "https://github.com/aswin402/zpkg",
+    accent: "#ff2414",
     description:
-      "Designing offline-capable lost-device detection flows triggered via registered phone numbers for the Secu Flutter security app.",
-    metric: "OFFLINE FIRST",
+      "Zero-hardcoded composable project scaffolder and Copier-style 3-way upstream template drift engine built natively in Blood.",
+    metric: "3-WAY DRIFT",
   },
   {
     number: "02",
-    title: "Hono + Bun Type-Safe REST APIs",
-    category: "BACKEND",
-    tag: "#Hono #Bun #Prisma",
-    accent: "#ffffff",
-    toneBg: "#0a0a0a",
-    toneText: "#ffffff",
+    title: "bloodytools — WASM Tool-Lattice",
+    category: "ZERO-TRUST AI",
+    tag: "#Blood #WASM #C11 #MCP",
+    image: "/projects/cutout/bloodytools.webp",
+    github: "https://github.com/aswin402/bloodytools",
+    accent: "#ff8c42",
     description:
-      "Ultra-fast CRUD endpoints built with Hono on the Bun runtime, wired cleanly to PostgreSQL via Prisma ORM.",
-    metric: "BUN + HONO",
+      "207 KB freestanding WASM/C11 mathematical tool-routing lattice, zero-trust security kernel, and progressive MCP/UTCP gateway.",
+    metric: "207 KB WASM",
   },
   {
     number: "03",
-    title: "Responsive Next.js + shadcn/ui Systems",
-    category: "FRONTEND",
-    tag: "#NextJS #Tailwind #TS",
-    accent: "#ffffff",
-    toneBg: "#0a0a0a",
-    toneText: "#ffffff",
+    title: "Kurohi — Black Fire Theme Family",
+    category: "DESIGN SYSTEM",
+    tag: "#TypeScript #Bun #WCAG-AAA",
+    image: "/projects/cutout/kurohi.webp",
+    github: "https://github.com/aswin402/kurohi",
+    accent: "#ff2414",
     description:
-      "Accessible, responsive web interfaces crafted with React.js, Next.js, TypeScript, Tailwind CSS, SCSS, and shadcn/ui.",
-    metric: "RESPONSIVE",
+      "Single-source OLED-black, Obsidian, Shiro, and Washi daylight theme engine powering Zed, Terax, and this portfolio with verified contrast.",
+    metric: "6 VARIANTS",
   },
   {
     number: "04",
-    title: "Cross-Platform Flutter Mobile & Web UI",
-    category: "CROSS-PLATFORM",
-    tag: "#Flutter #Android #Web",
-    accent: "#ffffff",
-    toneBg: "#0a0a0a",
-    toneText: "#ffffff",
+    title: "ELARA — Offline Vocabulary App",
+    category: "FLUTTER MOBILE",
+    tag: "#Flutter #Drift #Riverpod #Supabase",
+    image: "/projects/cutout/elara.webp",
+    github: "https://github.com/aswin402/elara",
+    accent: "#ffd07b",
     description:
-      "Unified Dart widget architectures powering clean artwork browsing, uploading, and CRUD management on Android and Web.",
-    metric: "2 PLATFORMS",
+      "Minimal editorial offline-first English vocabulary learning app built with Flutter, Drift SQLite, Riverpod, and seamless cloud sync.",
+    metric: "OFFLINE SYNC",
   },
   {
     number: "05",
-    title: "Relational & Document Data Modeling",
-    category: "DATABASE",
-    tag: "#PostgreSQL #MongoDB",
-    accent: "#ffffff",
-    toneBg: "#0a0a0a",
-    toneText: "#ffffff",
+    title: "Zuno — Local Music Player + MCP",
+    category: "AUDIO & MCP",
+    tag: "#TypeScript #Offline #MCP",
+    image: "/projects/cutout/zuno.webp",
+    github: "https://github.com/aswin402/zuno",
+    accent: "#ff4533",
     description:
-      "Practical database design across PostgreSQL, MongoDB, and MySQL for MERN and PERN stack applications.",
-    metric: "SQL + NOSQL",
+      "Ultra-lightweight offline-first desktop music player engineered for instant playback control by both humans and AI agents via MCP.",
+    metric: "MCP CONTROL",
   },
   {
     number: "06",
-    title: "Figma & Lunacy to Production Code",
-    category: "UI DESIGN",
-    tag: "#Figma #Lunacy #Git",
-    accent: "#ffffff",
-    toneBg: "#0a0a0a",
-    toneText: "#ffffff",
+    title: "agent_wiki_rs — Hypergraph Memory",
+    category: "RUST GRAPHRAG",
+    tag: "#Rust #Hypergraph #ZeroDep",
+    image: "/projects/cutout/agent-wiki.webp",
+    github: "https://github.com/aswin402/agent_wiki_rs",
+    accent: "#5ee6b0",
     description:
-      "Translating clean UI wireframes from Figma and Lunacy into crisp, maintainable frontend code with Git & GitHub workflows.",
-    metric: "PIXEL CRAFT",
+      "Zero-dependency Rust bi-temporal hypergraph knowledge, skill, workflow, and self-improvement engine for autonomous AI agents.",
+    metric: "BI-TEMPORAL",
   },
 ];
 
@@ -641,45 +898,45 @@ export interface TechStackItem {
 
 export const TECH_STACK_ITEMS: TechStackItem[] = [
   {
-    code: "SKL_01",
-    name: "Frontend Development",
-    role: "HTML · CSS · SCSS · JavaScript · TypeScript",
-    status: "CORE_WEB",
-    metric: "React.js · Next.js · Tailwind · Bootstrap · shadcn/ui",
+    code: "SYS_01",
+    name: "Systems & Native Engines",
+    role: "Zero-Dep Binaries · WASM · Compilers · GPU",
+    status: "NATIVE_CORE",
+    metric: "Rust · Blood (0.0.24) · C · C++ · Vulkan/wgpu",
   },
   {
-    code: "SKL_02",
-    name: "Backend Development",
-    role: "REST APIs · Server Tooling · ORM",
+    code: "WEB_02",
+    name: "Frontend & Cross-Platform",
+    role: "Type-Safe Web · Desktop · Mobile Interfaces",
+    status: "UI_CRAFT",
+    metric: "React 19 · Next.js · Flutter · Tauri v2 · Three.js",
+  },
+  {
+    code: "API_03",
+    name: "Backend & Data Persistence",
+    role: "High-Speed APIs · WAL/FTS5 · Relational ORMs",
     status: "FULLSTACK",
-    metric: "Node.js · Express.js · Bun · Hono · Prisma",
+    metric: "Bun · Hono · FastAPI · PostgreSQL · SQLite · Prisma",
   },
   {
-    code: "SKL_03",
-    name: "Mobile App Development",
-    role: "Cross-Platform Android & Web Apps",
-    status: "FLUTTER",
-    metric: "Dart · Flutter · Offline Architecture",
+    code: "CLD_04",
+    name: "Cloud, IaC & DevOps",
+    role: "Enterprise Cloud Security & Automated Pipelines",
+    status: "INFRA_OPS",
+    metric: "Azure · AWS · Kubernetes · Terraform · Docker",
   },
   {
-    code: "SKL_04",
-    name: "Databases",
-    role: "Relational & Document Persistence",
-    status: "DATA_LAYER",
-    metric: "PostgreSQL · MongoDB · MySQL (basic)",
+    code: "AI_05",
+    name: "AI Runtimes & MCP",
+    role: "Local SLMs · Constrained Decoding · CodeGraphs",
+    status: "AGENT_OS",
+    metric: "MCP · llama.cpp · GBNF · GraphRAG · Tokio · Zod",
   },
   {
-    code: "SKL_05",
-    name: "Programming Languages",
-    role: "Web, Mobile & Systems Foundations",
-    status: "MULTI_LANG",
-    metric: "TS · JS · Dart · Java · C · C++ · Python",
-  },
-  {
-    code: "SKL_06",
-    name: "Tools & UI Design",
-    role: "Design Prototyping & Version Control",
-    status: "WORKFLOW",
-    metric: "Figma · Lunacy · Git & GitHub",
+    code: "SEC_06",
+    name: "Zero-Trust & Verification",
+    role: "Encrypted Secret Vaults · Deterministic CI Gates",
+    status: "VERIFIED",
+    metric: "ChaCha20-Poly1305 · AES-256-GCM · SARIF 2.1.0",
   },
 ];

@@ -8,6 +8,7 @@ import { createCarouselCardTexture } from "@/lib/carousel-textures";
 interface HeroCarousel3DProps {
   heroTextColor: string;
   heroTypingColor: string;
+  themeDark: boolean;
   cursorEngaged: boolean;
   introReplayKey: number;
   paused: boolean;
@@ -209,6 +210,7 @@ function disposeMesh(mesh: THREE.Mesh) {
 export function HeroCarousel3D({
   heroTextColor,
   heroTypingColor,
+  themeDark,
   cursorEngaged,
   introReplayKey,
   paused,
@@ -218,6 +220,8 @@ export function HeroCarousel3D({
   onSceneReady,
 }: HeroCarousel3DProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const ringAngleRef = useRef(0);
+  const completedIntroSpinRef = useRef(false);
 
   const pausedRef = useRef(paused);
   const cursorEngagedRef = useRef(cursorEngaged);
@@ -383,17 +387,17 @@ export function HeroCarousel3D({
     uvAttr.needsUpdate = true;
 
     const borderPad = 0.012;
-    const baseOpacity = 0.64;
+    const baseOpacity = themeDark ? 0.86 : 0.78;
     const hoverOpacity = 1;
     const hoverScale = 1.045;
     const cardScale = isMobile ? 1.45 * MOBILE_SCALE : 1;
     const outlineW = cardW + borderPad * 2;
     const outlineH = cardH + borderPad * 2;
     const outlineR = 0.14 + borderPad;
-    const thinStroke = 0.006;
+    const thinStroke = 0.008;
     const thickStroke = 0.068;
-    const outlineIdleColor = new THREE.Color(0xb8b8b8);
-    const outlineHoverColor = new THREE.Color(0xf5f5f5);
+    const outlineIdleColor = new THREE.Color(themeDark ? 0x3a2a2f : 0xc9b8bb);
+    const outlineHoverColor = new THREE.Color(themeDark ? 0xff4533 : 0xc4160c);
 
     const createOutlineGeo = (thickness: number) => {
       const outer = createRoundedRectShape(
@@ -479,13 +483,13 @@ export function HeroCarousel3D({
       : [...CAROUSEL_CARDS, ...CAROUSEL_CARDS];
     const angleStep = (Math.PI * 2) / ringSpecs.length;
     const cardTextures = CAROUSEL_CARDS.map((spec) =>
-      createCarouselCardTexture(spec, maxAnisotropy)
+      createCarouselCardTexture(spec, maxAnisotropy, themeDark)
     );
     const cardMeshes: THREE.Mesh[] = [];
 
     ringSpecs.forEach((spec, idx) => {
       const texture = cardTextures[idx % cardTextures.length];
-      const satUniform = { value: 0 };
+      const satUniform = { value: 0.58 };
       const mat = new THREE.MeshBasicMaterial({
         color: 0xffffff,
         map: texture,
@@ -730,8 +734,8 @@ export function HeroCarousel3D({
     timer.connect(document);
     let elapsedTime = 0;
     const getElapsedSeconds = () => elapsedTime;
-    let spinStartTime: number | null = null;
-    let ringAngle = 0;
+    let spinStartTime: number | null = completedIntroSpinRef.current ? -10 : null;
+    let ringAngle = ringAngleRef.current;
     let cardFade = textStartedRef.current ? 1 : 0;
     let cursorWeight = 0;
 
@@ -1202,10 +1206,14 @@ export function HeroCarousel3D({
       const introBurstSpeed = isMobile ? 2.5 : 4.1;
       const decelProgress =
         spinStartTime === null ? 0 : Math.min(1, (now - spinStartTime) / 3.6);
+      if (decelProgress >= 1) {
+        completedIntroSpinRef.current = true;
+      }
       const decelEased = 1 - Math.pow(1 - decelProgress, 2);
-      const angularSpeed = spinStartedRef.current
-        ? THREE.MathUtils.lerp(introBurstSpeed, cruiseSpeed, decelEased)
-        : cruiseSpeed;
+      const angularSpeed =
+        spinStartedRef.current && !completedIntroSpinRef.current
+          ? THREE.MathUtils.lerp(introBurstSpeed, cruiseSpeed, decelEased)
+          : cruiseSpeed;
 
       const heroStyle = heroEl ? getComputedStyle(heroEl) : null;
       const rawCx = parseFloat(heroStyle?.getPropertyValue("--hero-cursor-x") || "0") || 0;
@@ -1243,6 +1251,7 @@ export function HeroCarousel3D({
       syncIntroRevealRect();
 
       ringGroup.rotation.y = ringAngle;
+      ringAngleRef.current = ringAngle;
 
       // Sync mobile marquee with 3D rotation
       if (!marqueeTrack || !marqueeTrack.isConnected) {
@@ -1380,7 +1389,8 @@ export function HeroCarousel3D({
       for (const mesh of cardMeshes) {
         const isHover = mesh === hoveredCard ? 1 : 0;
         const sat = mesh.userData.saturation as { value: number };
-        sat.value += (isHover - sat.value) * 0.16;
+        const targetSat = isHover ? 1.12 : 0.58;
+        sat.value += (targetSat - sat.value) * 0.16;
 
         const mat = mesh.material as THREE.MeshBasicMaterial;
         mat.opacity +=
@@ -1476,7 +1486,7 @@ export function HeroCarousel3D({
       cardGeo.dispose();
       renderer.dispose();
     };
-  }, [heroTextColor, heroTypingColor]);
+  }, [heroTextColor, heroTypingColor, themeDark]);
 
   return (
     <canvas

@@ -14,6 +14,15 @@ const ContactSchema = z.object({
     .max(4000),
 });
 
+function escapeHtml(raw: string): string {
+  return raw
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
 async function contactHandler(request: NextRequest) {
   try {
     const body = await request.json();
@@ -39,11 +48,14 @@ async function contactHandler(request: NextRequest) {
         process.env.CONTACT_TO_EMAIL ||
         process.env.MAIL_FROM ||
         "aswinvishal402@gmail.com";
+      const safeName = escapeHtml(name);
+      const safeEmail = escapeHtml(email);
+      const safeMessage = escapeHtml(message).replace(/\n/g, "<br/>");
       await sendEmail({
         to: recipient,
         subject: `[ASWIN VISHAL PORTFOLIO] Inquiry from ${name}`,
         text: `Name: ${name}\nEmail: ${email}\n\n${message}`,
-        html: `<p><strong>Name:</strong> ${name}</p><p><strong>Email:</strong> ${email}</p><p>${message.replace(/\n/g, "<br/>")}</p>`,
+        html: `<p><strong>Name:</strong> ${safeName}</p><p><strong>Email:</strong> ${safeEmail}</p><p>${safeMessage}</p>`,
       });
     }
 

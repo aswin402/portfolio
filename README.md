@@ -1,322 +1,283 @@
 <a id="readme-top"></a>
 
-<!-- PROJECT SHIELDS -->
-[![Contributors][contributors-shield]][contributors-url]
-[![Forks][forks-shield]][forks-url]
-[![Stargazers][stars-shield]][stars-url]
-[![Issues][issues-shield]][issues-url]
-[![MIT License][license-shield]][license-url]
-[![LinkedIn][linkedin-shield]][linkedin-url]
-
-<!-- PROJECT LOGO -->
-<br />
 <div align="center">
-  <a href="https://github.com/aswin402/portfolio">
-    <img src="public/logo.svg" alt="AV Monogram Logo" width="84" height="84">
-  </a>
 
-  <h3 align="center">Aswin Vishal A — Developer Portfolio</h3>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/hero-dark.jpg">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/hero-light.jpg">
+  <img alt="Aswin Vishal — Systems, Full-Stack & AI Software Engineer Portfolio" src="./assets/hero-dark.jpg" width="100%">
+</picture>
 
-  <p align="center">
-    A minimal monochrome software developer portfolio featuring a Three.js 3D rotating showcase ring, interactive 4-view SVG character turnaround, sticky framed case studies, and smooth Lenis scrolling.
-    <br />
-    <a href="#getting-started"><strong>Explore the docs »</strong></a>
-    <br />
-    <br />
-    <a href="https://my-protfolio-beryl-psi.vercel.app/">View Live Demo</a>
-    &middot;
-    <a href="https://github.com/aswin402/portfolio/issues/new?labels=bug">Report Bug</a>
-    &middot;
-    <a href="https://github.com/aswin402/portfolio/issues/new?labels=enhancement">Request Feature</a>
-  </p>
+<br /><br />
+
+[![Live Demo][demo-shield]][demo-url]
+[![Stack][stack-shield]][quickstart-url]
+[![Kurohi Theme][theme-shield]][theme-url]
+[![Stars][stars-shield]][stars-url]
+[![License][license-shield]][license-url]
+
 </div>
 
-<!-- TABLE OF CONTENTS -->
-<details>
-  <summary>Table of Contents</summary>
-  <ol>
-    <li>
-      <a href="#about-the-project">About The Project</a>
-      <ul>
-        <li><a href="#key-features">Key Features</a></li>
-        <li><a href="#built-with">Built With</a></li>
-      </ul>
-    </li>
-    <li>
-      <a href="#architecture">Architecture</a>
-      <ul>
-        <li><a href="#directory-structure">Directory Structure</a></li>
-        <li><a href="#routes">Routes</a></li>
-      </ul>
-    </li>
-    <li>
-      <a href="#getting-started">Getting Started</a>
-      <ul>
-        <li><a href="#prerequisites">Prerequisites</a></li>
-        <li><a href="#installation">Installation</a></li>
-        <li><a href="#environment-variables">Environment Variables</a></li>
-      </ul>
-    </li>
-    <li><a href="#usage">Usage &amp; Scripts</a></li>
-    <li><a href="#deployment">Deployment</a></li>
-    <li><a href="#roadmap">Roadmap</a></li>
-    <li><a href="#contributing">Contributing</a></li>
-    <li><a href="#license">License</a></li>
-    <li><a href="#contact">Contact</a></li>
-    <li><a href="#acknowledgments">Acknowledgments</a></li>
-  </ol>
-</details>
+---
 
-<!-- ABOUT THE PROJECT -->
-## About The Project
+### Japanese Neo-Traditional Craft Meets 3D WebGL & Systems Engineering
 
-[![Aswin Vishal Portfolio Screenshot][product-screenshot]](https://my-protfolio-beryl-psi.vercel.app/)
+> *Most developer portfolios drown real engineering work in generic card templates, badge clutter, and stock vectors. This portfolio stages 13 shipped repositories as hand-inked Japanese Neo-Traditional emblems inside a zero-flash Kurohi Obsidian and Washi editorial showcase.*
 
-Built for **Aswin Vishal A — Software Developer (Web & Mobile)**, this portfolio combines Swiss monochrome editorial typography with interactive WebGL motion and crisp vector illustration. Every section, case study, and skill entry is structured around real shipped projects across **MERN**, **PERN**, **Next.js**, **Hono + Bun**, **PostgreSQL / Prisma**, and **Flutter**.
+**Aswin Vishal A — Portfolio** is an interactive software engineering portfolio built with **Next.js 16**, **React 19**, **Three.js**, **Lenis**, and **Tailwind CSS v4**. Every emblem, case study, and technical entry maps directly to shipped open-source systems across **Rust**, **Blood**, **TypeScript**, **Flutter**, **Vulkan**, and **MCP**.
 
-### Key Features
+---
 
-- **3D WebGL Carousel & Curved Typography (`HeroCarousel3D`)**: Full 360° rotating cylinder of 13 custom-rendered canvas project/skill cards, animated curved 3D headline typing, drag-to-spin physics, and optical edge blur lenses.
-- **4-View Vector Character Turnaround (`HeroCharacterSVG`)**: Crisp multi-layer vector SVGs (`front`, `left`, `right`, `back`) synchronized pixel-for-pixel with the 3D scene anchor, featuring natural eyelid blinking, idle breathing, mouse parallax, horizontal drag turnaround, and double-click 360° sweep.
-- **Sticky Double-Hairline Case Stack (`CaseStack`)**: Full-viewport framed case studies for **Secu Device Security App (Flutter)**, **Art Gallery Full-Stack Web (Next.js + Hono + Bun + Prisma + PostgreSQL)**, and **Art Gallery Flutter App (Android & Web)** with deep-dive chapters, animated stats, and direct GitHub links.
-- **Custom Minimal `AV` Monogram**: Original 27×22 geometric `AV` mark with a 3-piece animated intro loader, contour-inverting header mask, About emblem, and interactive 2-part hover-split footer curtain.
-- **Skills & Build Lab (`LabPanel`)**: Interactive monochrome ASCII HUD canvas paired with 6 selectable engineering focus nodes and a 6-category technical skills matrix.
-- **Direct Contact Dispatch (`/api/contact`)**: Zod-validated contact endpoint with optional Nodemailer SMTP delivery and structured request logging.
-- **Silky Smooth Scrolling**: Lenis smooth scroll with live document height tracking (`naiveDimensions` + `ResizeObserver`), horizontal/vertical trackpad intent separation, and mobile touch axis-locking.
+## Highlights
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>3D WebGL Showcase &amp; 13 GitHub-Faithful Emblems</h3>
+      <p>Interactive 360-degree Three.js card cylinder with procedural 2D canvas textures, optical edge-blur lenses, curved 3D typography, drag-to-spin physics, and 13 transparent Japanese Neo-Traditional ink-and-watercolor emblems matching each project's real GitHub brand identity.</p>
+    </td>
+    <td width="50%" valign="top">
+      <h3>8-Angle Flat-Anime 360-Degree Avatar Turnaround</h3>
+      <p>Crisp flat-anime character anchored pixel-for-pixel inside the 3D ring using an 8-angle sequence (<code>000</code>–<code>315</code> degrees) with horizontal drag rotation, double-click 360-degree spin, idle breathing, and zero WebGL shading distortion.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>Kurohi Obsidian &amp; Washi Zero-Flash Theme Engine</h3>
+      <p>Official dark (<code>#0c090a</code> Obsidian) and light (<code>#f5efea</code> Washi) tokens synced from <code>aswin402/kurohi</code>, pre-hydrated via <code>public/kurohi/theme-init.js</code> before first paint alongside theme-adaptive borderless <code>AV</code> Enso marks.</p>
+    </td>
+    <td width="50%" valign="top">
+      <h3>Editorial Case Stack, Lab &amp; Direct Contact API</h3>
+      <p>Full-viewport sticky case studies for <strong>Zenko</strong>, <strong>zdoctor</strong>, <strong>Kakera</strong>, and <strong>ZStudio</strong>, an interactive 6-project Build Lab, a resume-aligned About &amp; Skills workspace, and a Zod-validated <code>POST /api/contact</code> route with optional Nodemailer SMTP dispatch.</p>
+    </td>
+  </tr>
+</table>
 
-### Built With
+<div align="center">
+  <img src="./public/preview.png" alt="Aswin Vishal Portfolio Preview — Kurohi Obsidian Dark Theme" width="96%">
+  <br />
+  <sub>Kurohi Obsidian hero stage featuring the 3D WebGL emblem ring, 8-angle flat-anime avatar turnaround, and borderless AV monogram header.</sub>
+</div>
 
-* [![Next.js][Next.js]][Next-url]
-* [![React][React.js]][React-url]
-* [![TypeScript][TypeScript]][TypeScript-url]
-* [![Tailwind CSS][TailwindCSS]][Tailwind-url]
-* [![Three.js][Three.js]][Three-url]
-* [![Bun][Bun]][Bun-url]
-* [![Zod][Zod]][Zod-url]
+---
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+## Quick Start
 
-<!-- ARCHITECTURE -->
-## Architecture
+### Human Quick Start (30 Seconds)
 
-### Directory Structure
-
-```text
-├── app/
-│   ├── about/page.tsx                # About, skills matrix & contact view
-│   ├── api/contact/route.ts          # Zod-validated contact dispatch API
-│   ├── design/
-│   │   ├── page.tsx                  # Work / 3D hero & sticky case stack
-│   │   └── [slug]/page.tsx           # Direct deep-dive case study route
-│   ├── lab/page.tsx                  # Skills & Build Lab view
-│   ├── globals.css                   # Monochrome design tokens & animations
-│   ├── layout.tsx                    # Root layout, Google Fonts & metadata
-│   └── page.tsx                      # Entry route rendering PortfolioShell
-├── components/s0/
-│   ├── AboutPanel.tsx                # Bio, AV emblem, skills & contact form
-│   ├── CaseStack.tsx                 # Sticky framed case studies & deep dives
-│   ├── CaseVisuals.tsx               # Live monochrome UI mockups & ASCII HUD
-│   ├── HeroCarousel3D.tsx            # Three.js WebGL ring & curved 3D text
-│   ├── HeroCharacterSVG.tsx          # Interactive 4-view SVG character rig
-│   ├── IntroLoader.tsx               # Radial iris intro & 3-part AV assembly
-│   ├── LabPanel.tsx                  # Interactive Lab workspace & tech stack
-│   ├── PortfolioShell.tsx            # SPA-synced shell, tabs & History API
-│   ├── SiteFooter.tsx                # Sticky black curtain footer + AV mark
-│   └── SiteHeader.tsx                # Fixed contour-inverting navigation bar
-├── data/
-│   └── portfolio.ts                  # Single source of truth for profile & work
-├── hooks/
-│   └── useS0Engine.ts                # Lenis, scroll metrics, cursor & bursts
-├── lib/
-│   ├── api-logger.ts                 # API request timing wrapper
-│   ├── carousel-textures.ts          # Procedural 2D canvas card generator
-│   ├── logger.ts                     # Client/server formatted logger
-│   ├── mailer.ts                     # Optional Nodemailer SMTP transport
-│   ├── pino-logger.ts                # Structured server logger
-│   └── utils.ts                      # Tailwind class merge helper
-└── public/
-    ├── characters/                   # 4 pure vector SVG turnaround views
-    ├── fonts/                        # Local display font asset
-    ├── logo.svg                      # Standalone minimal AV monogram
-    └── preview.png                   # Portfolio preview screenshot
+```sh
+git clone https://github.com/aswin402/portfolio.git
+cd portfolio
+bun install
+bun run dev
 ```
 
-### Routes
+Open [http://localhost:3000](http://localhost:3000). The portfolio runs out of the box with zero required environment variables; copy `.env.example` to `.env.local` only if you want `/api/contact` to forward submissions over SMTP.
+
+> [!TIP]
+> All profile data, hero cycle words, 13 carousel projects, 4 flagship case studies, 6 Lab entries, and 6 skill categories live in a single typed file: [`data/portfolio.ts`](./data/portfolio.ts).
+
+### For AI Coding Agents & LLMs
+
+> [!NOTE]
+> **Agent Entrypoint:** Before editing this repository, inspect [`onpkg.json`](./onpkg.json), [`data/portfolio.ts`](./data/portfolio.ts) (content single source of truth), [`components/s0/PortfolioShell.tsx`](./components/s0/PortfolioShell.tsx) (shell, History API routing & theme store), and [`app/globals.css`](./app/globals.css) (Kurohi Obsidian & Washi design tokens).
+
+**One-Line Setup Prompt** *(paste into Claude Code, Antigravity, or Cursor)*:
+
+```text
+Inspect onpkg.json, data/portfolio.ts, and components/s0/PortfolioShell.tsx; install dependencies with bun install; verify with next build, eslint, and zdoctor . --diff HEAD --scope contextual --no-md before reporting changes.
+```
+
+---
+
+## Architecture & Execution Pipeline
+
+```mermaid
+flowchart LR
+    A["Pre-Paint Theme Script<br/>public/kurohi/theme-init.js"] --> B["PortfolioShell + Lenis<br/>SPA Tabs & History Sync"]
+    B --> C["Hero Stage<br/>Three.js Ring + 8-Angle Avatar"]
+    B --> D["Editorial Views<br/>CaseStack · Lab · About"]
+    D --> E[("Contact API<br/>Zod + Nodemailer SMTP")]
+```
+
+| Stage | Module | Strategy |
+| :--- | :--- | :--- |
+| Pre-Paint Theme | `public/kurohi/theme-init.js` | Applies saved `Dark` (`Kurohi Obsidian`) or `Light` (`Kurohi Washi`) theme class and variables before React hydration to prevent white-flash flicker. |
+| Shell & Scroll Engine | `PortfolioShell.tsx` + `useS0Engine.ts` | Synchronizes `/`, `/design`, `/design/[slug]`, `/lab`, and `/about` via History API, Lenis smooth scrolling, and `useSyncExternalStore` theme state. |
+| 3D Ring & Avatar | `HeroCarousel3D.tsx` + `HeroCharacterSVG.tsx` | Renders 13 transparent project cutouts onto procedural 2D canvases wrapped around a Three.js cylinder around an 8-angle (`000`–`315`) flat-anime turnaround. |
+| Case Stack & Lab | `CaseStack.tsx` + `LabPanel.tsx` + `AboutPanel.tsx` | Typographically driven editorial layouts using transparent cutouts without card-in-card nesting, pill badges, or decorative HUD chrome. |
+| Contact Dispatch | `app/api/contact/route.ts` + `lib/mailer.ts` | Validates payloads with Zod, HTML-escapes user content, logs via Pino, and conditionally dispatches email when `SMTP_USER` and `SMTP_PASS` are present. |
+
+---
+
+## Configuration & Secrets Contract
+
+> [!CAUTION]
+> Never commit real SMTP passwords, app passwords, or personal credentials to version control. Configure secrets via `.env.local` locally or encrypted environment variables in your deployment provider.
+
+| Environment Variable | Type | Default | Sensitive | Validation / Notes |
+| :--- | :---: | :--- | :---: | :--- |
+| `SMTP_HOST` | `string` | `smtp.mailtrap.io` | No | Optional SMTP relay hostname (e.g. `smtp.gmail.com`). |
+| `SMTP_PORT` | `number` | `2525` | No | SMTP port (`465` automatically enables `secure: true` TLS). |
+| `SMTP_USER` | `string` | *(empty)* | Yes | Required alongside `SMTP_PASS` to activate live email sending. |
+| `SMTP_PASS` | `string` | *(empty)* | Yes | SMTP password or provider app password. |
+| `MAIL_FROM` | `string` | `aswinvishal402@gmail.com` | No | Envelope sender address passed to Nodemailer. |
+| `CONTACT_TO_EMAIL` | `string` | `aswinvishal402@gmail.com` | No | Destination inbox for `/api/contact` messages (falls back to `MAIL_FROM`). |
+
+---
+
+## Deep-Dive Accordion
+
+<details>
+<summary><strong>Routes &amp; Directory Structure</strong></summary>
+<br />
 
 | Route | Purpose |
 | :--- | :--- |
-| `/` | Main portfolio experience (3D Hero, Sticky Case Stack, Curtain Footer) |
-| `/design` | Work showcase view (synced via History API) |
-| `/design/[slug]` | Direct case study deep dive (`secu-flutter`, `art-gallery-web`, `art-gallery-flutter`) |
-| `/lab` | Interactive Skills & Build Lab + Core Stack & Tooling |
-| `/about` | Biography, contact links, Technical Skills matrix, and direct message form |
-| `POST /api/contact` | Validated contact submission with optional SMTP email forwarding |
+| `/` | Primary portfolio experience (Intro Loader, 3D Hero, Sticky Case Stack, Curtain Footer) |
+| `/design` | Work showcase view synced via History API |
+| `/design/[slug]` | Direct case study deep dive (`zenko`, `zdoctor`, `kakera`, `zstudio`) |
+| `/lab` | Interactive 6-project Build Lab and 6-domain Technical Capabilities matrix |
+| `/about` | Biography, AV Enso mark, experience, skills, contact links, and direct message form |
+| `POST /api/contact` | Zod-validated inquiry handler with optional Nodemailer SMTP delivery |
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
-<!-- GETTING STARTED -->
-## Getting Started
-
-Follow these steps to run the portfolio locally.
-
-### Prerequisites
-
-- [Bun](https://bun.sh/) `1.2+` (recommended) or [Node.js](https://nodejs.org/) `20+`
-
-```sh
-curl -fsSL https://bun.sh/install | bash
+```text
+├── app/
+│   ├── about/page.tsx                # About, experience, skills & contact route
+│   ├── api/contact/route.ts          # Zod-validated contact dispatch API
+│   ├── design/
+│   │   ├── page.tsx                  # Work view & 3D showcase route
+│   │   └── [slug]/page.tsx           # Direct deep-dive case study route
+│   ├── lab/page.tsx                  # Interactive Lab & systems matrix route
+│   ├── globals.css                   # Kurohi Obsidian & Washi tokens + motion
+│   ├── layout.tsx                    # Root layout, fonts & pre-paint theme init
+│   └── page.tsx                      # Entry route rendering PortfolioShell
+├── assets/
+│   ├── hero-dark.jpg                 # Kurohi Obsidian panoramic README banner
+│   ├── hero-light.jpg                # Kurohi Washi panoramic README banner
+│   ├── logo.png                      # Japanese Neo-Traditional AV Enso crest
+│   └── footer-kurohi-sumie-waves-*.png
+├── components/s0/
+│   ├── AboutPanel.tsx                # Bio, AV crest, skills & contact form
+│   ├── CaseStack.tsx                 # Sticky framed case studies & deep dives
+│   ├── CaseVisuals.tsx               # Editorial case artwork & architecture views
+│   ├── HeroCarousel3D.tsx            # Three.js WebGL ring & curved 3D typography
+│   ├── HeroCharacterSVG.tsx          # 8-angle flat-anime 360-degree avatar rig
+│   ├── IntroLoader.tsx               # Radial iris intro featuring AV Enso crest
+│   ├── LabPanel.tsx                  # 6-project Build Lab & capability rows
+│   ├── PortfolioShell.tsx            # SPA shell, theme toggle & History sync
+│   ├── SiteFooter.tsx                # Minimal obsidian curtain footer + AV crest
+│   └── SiteHeader.tsx                # Fixed navigation bar & Dark/Light switch
+├── data/
+│   └── portfolio.ts                  # Typed source of truth for all content
+├── hooks/
+│   └── useS0Engine.ts                # Lenis scroll, velocity & viewport metrics
+├── lib/
+│   ├── carousel-textures.ts          # Procedural WebGL card canvas renderer
+│   ├── mailer.ts                     # Optional Nodemailer SMTP transport
+│   └── svg-avatar-sequence.ts        # 8-angle avatar sequence math & preloader
+└── public/
+    ├── characters/seq/               # 8 flat-anime turnaround frames (000–315)
+    ├── kurohi/                       # Pre-paint theme script & dark/light AV marks
+    ├── projects/cutout/              # 13 transparent Japanese Neo-Traditional emblems
+    └── preview.png                   # Portfolio preview screenshot
 ```
 
-### Installation
+</details>
 
-1. Clone the repository
-   ```sh
-   git clone https://github.com/aswin402/portfolio.git
-   cd portfolio
-   ```
-2. Install dependencies
-   ```sh
-   bun install
-   ```
-3. *(Optional)* Configure SMTP credentials for contact form email delivery
-   ```sh
-   cp .env.example .env.local
-   ```
-4. Start the development server
-   ```sh
-   bun run dev
-   ```
-5. Open [http://localhost:3000](http://localhost:3000) in your browser.
+<details>
+<summary><strong>Commands &amp; Verification Workflows</strong></summary>
+<br />
 
-### Environment Variables
-
-The portfolio runs out of the box with **zero required environment variables**. To forward `/api/contact` messages to your inbox via Nodemailer, set the optional SMTP keys in `.env.local`:
-
-| Variable | Required | Description | Default |
-| :--- | :---: | :--- | :--- |
-| `SMTP_HOST` | No | SMTP server hostname | `smtp.mailtrap.io` |
-| `SMTP_PORT` | No | SMTP server port (`465` enables TLS) | `2525` |
-| `SMTP_USER` | No | SMTP account username (enables sending when paired with `SMTP_PASS`) | — |
-| `SMTP_PASS` | No | SMTP account password or app password | — |
-| `MAIL_FROM` | No | Sender address used by Nodemailer | `aswinvishal402@gmail.com` |
-| `CONTACT_TO_EMAIL` | No | Destination inbox for portfolio inquiries | `aswinvishal402@gmail.com` |
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
-<!-- USAGE -->
-## Usage & Scripts
-
-| Command | Action |
+| Command | Purpose |
 | :--- | :--- |
-| `bun run dev` | Start Next.js development server with Turbopack |
-| `bun run build` | Compile TypeScript and build the production bundle |
-| `bun run start` | Serve the optimized production build |
-| `bun run lint` | Run ESLint across the codebase |
+| `bun run dev` | Start Next.js 16 development server with Turbopack |
+| `bun run build` | Type-check and compile the production bundle |
+| `bun run start` | Serve the optimized production build locally |
+| `bun run lint` | Run ESLint across `app`, `components`, `data`, `hooks`, and `lib` |
+| `zdoctor . --diff HEAD --scope contextual --no-md` | Run offline static code-health verification on modified files |
 
-### Updating Content
+</details>
 
-All profile details, hero headline words, 3D carousel cards, case studies, skills, and Lab entries live in a single typed file: [`data/portfolio.ts`](data/portfolio.ts). Edit that file to update content across every route automatically.
+<details>
+<summary><strong>Deployment on Vercel</strong></summary>
+<br />
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
-<!-- DEPLOYMENT -->
-## Deployment
-
-This project is zero-config ready for **Vercel**:
-
-1. Push the repository to GitHub (`main` branch).
+1. Push changes to the `main` branch on GitHub.
 2. Import `aswin402/portfolio` in the [Vercel Dashboard](https://vercel.com/new).
-3. *(Optional)* Add the `SMTP_*` environment variables under **Project Settings → Environment Variables**.
-4. Click **Deploy** — Vercel automatically runs `bun install` and `next build`.
+3. *(Optional)* Configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`, and `CONTACT_TO_EMAIL` under **Project Settings -> Environment Variables**.
+4. Deploy — Vercel detects `bun.lock` and builds automatically with `next build`.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+</details>
 
-<!-- ROADMAP -->
-## Roadmap
+<details>
+<summary><strong>Roadmap, Contributing &amp; Contact</strong></summary>
+<br />
 
-- [x] Interactive Three.js 3D card cylinder & curved typography engine
-- [x] 4-view interactive vector SVG hero character turnaround
-- [x] Sticky double-hairline case study stack & deep-dive views
-- [x] Resume-aligned project catalog, technical skills matrix & Lab workspace
-- [x] Custom minimal `AV` geometric monogram & pure monochrome black palette
-- [x] Lenis smooth scroll with dynamic height sync & touch/trackpad intent locking
-- [ ] Add live preview links as new deployments ship
-- [ ] Add downloadable resume action in About panel
+- [x] Interactive Three.js 3D emblem cylinder with 13 GitHub-faithful Japanese Neo-Traditional logos
+- [x] Smooth 8-angle flat-anime 360-degree hero character turnaround
+- [x] Kurohi Obsidian (Dark) & Kurohi Washi (Light) dual theme engine with zero-flash pre-paint init
+- [x] Sticky case studies (`Zenko`, `zdoctor`, `Kakera`, `ZStudio`), Lab workspace, and About/Contact panel
+- [x] Anti-slop editorial visual polish and Kurohi Master README identity
+- [ ] Add live interactive architecture walkthroughs as new flagship tools ship
+- [ ] Add direct downloadable PDF resume action inside the About panel
 
-See the [open issues][issues-url] for a full list of proposed features and known issues.
+**Contributing:** Fork `aswin402/portfolio`, branch from `main` (`feat/your-change`), run `bun run lint` and `bun run build`, and open a pull request.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+**Contact:** Aswin Vishal A &middot; `aswinvishal402@gmail.com` &middot; [GitHub](https://github.com/aswin402) &middot; [LinkedIn](https://linkedin.com/in/aswin-vishal)
 
-<!-- CONTRIBUTING -->
-## Contributing
+</details>
 
-Suggestions and improvements are always welcome:
+---
 
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feat/your-improvement`)
-3. Commit your changes (`git commit -m 'feat: add your improvement'`)
-4. Push to the branch (`git push origin feat/your-improvement`)
-5. Open a Pull Request
+<div align="center">
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+[![Next.js][nextjs-badge]][nextjs-url]
+[![React 19][react-badge]][react-url]
+[![TypeScript][typescript-badge]][typescript-url]
+[![Tailwind CSS v4][tailwind-badge]][tailwind-url]
+[![Three.js][threejs-badge]][threejs-url]
+[![Lenis][lenis-badge]][lenis-url]
+[![Zod][zod-badge]][zod-url]
+[![Bun][bun-badge]][bun-url]
 
-<!-- LICENSE -->
-## License
+<br />
 
-Distributed under the **MIT License**. See [CHANGELOG.md](CHANGELOG.md) for the full release history.
+<sub>Built with Kurohi craftsmanship by <a href="https://github.com/aswin402">Aswin Vishal A</a> &middot; Distributed under the <strong>MIT License</strong> &middot; <a href="#readme-top">Back to top ↑</a></sub>
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+<br /><br />
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/footer-kurohi-sumie-waves-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/footer-kurohi-sumie-waves-light.png">
+  <img alt="Kurohi Sumi-e Ink & Watercolor Waves Footer" src="./assets/footer-kurohi-sumie-waves-dark.png" width="100%">
+</picture>
 
-<!-- CONTACT -->
-## Contact
-
-**Aswin Vishal A** — Software Developer (Web & Mobile)
-
-- Email: `aswinvishal402@gmail.com`
-- LinkedIn: [linkedin.com/in/aswin-vishal][linkedin-url]
-- GitHub: [github.com/aswin402](https://github.com/aswin402)
-- Project Link: [https://github.com/aswin402/portfolio](https://github.com/aswin402/portfolio)
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
-<!-- ACKNOWLEDGMENTS -->
-## Acknowledgments
-
-* [Next.js](https://nextjs.org/)
-* [Three.js](https://threejs.org/)
-* [Lenis Smooth Scroll](https://lenis.darkroom.engineering/)
-* [Tailwind CSS](https://tailwindcss.com/)
-* [Best-README-Template](https://github.com/othneildrew/Best-README-Template)
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+</div>
 
 <!-- MARKDOWN LINKS & IMAGES -->
-[contributors-shield]: https://img.shields.io/github/contributors/aswin402/portfolio.svg?style=for-the-badge
-[contributors-url]: https://github.com/aswin402/portfolio/graphs/contributors
-[forks-shield]: https://img.shields.io/github/forks/aswin402/portfolio.svg?style=for-the-badge
-[forks-url]: https://github.com/aswin402/portfolio/network/members
-[stars-shield]: https://img.shields.io/github/stars/aswin402/portfolio.svg?style=for-the-badge
+[demo-shield]: https://img.shields.io/badge/LIVE_DEMO-PORTFOLIO-ff2414?style=for-the-badge&labelColor=0d090a
+[demo-url]: https://my-protfolio-beryl-psi.vercel.app/
+[stack-shield]: https://img.shields.io/badge/STACK-NEXT.JS_16_%C2%B7_THREE.JS-ff8c42?style=for-the-badge&labelColor=0d090a
+[quickstart-url]: #quick-start
+[theme-shield]: https://img.shields.io/badge/THEME-KUROHI_OBSIDIAN_%26_WASHI-ffd07b?style=for-the-badge&labelColor=0d090a
+[theme-url]: https://github.com/aswin402/kurohi
+[stars-shield]: https://img.shields.io/github/stars/aswin402/portfolio?style=for-the-badge&labelColor=0d090a&color=5ee6b0
 [stars-url]: https://github.com/aswin402/portfolio/stargazers
-[issues-shield]: https://img.shields.io/github/issues/aswin402/portfolio.svg?style=for-the-badge
-[issues-url]: https://github.com/aswin402/portfolio/issues
-[license-shield]: https://img.shields.io/badge/License-MIT-000000.svg?style=for-the-badge
+[license-shield]: https://img.shields.io/badge/LICENSE-MIT-78dcff?style=for-the-badge&labelColor=0d090a
 [license-url]: https://github.com/aswin402/portfolio
-[linkedin-shield]: https://img.shields.io/badge/-LinkedIn-000000.svg?style=for-the-badge&logo=linkedin&colorB=111111
-[linkedin-url]: https://linkedin.com/in/aswin-vishal
-[product-screenshot]: public/preview.png
-[Next.js]: https://img.shields.io/badge/Next.js_16-000000?style=for-the-badge&logo=nextdotjs&logoColor=white
-[Next-url]: https://nextjs.org/
-[React.js]: https://img.shields.io/badge/React_19-111111?style=for-the-badge&logo=react&logoColor=white
-[React-url]: https://react.dev/
-[TypeScript]: https://img.shields.io/badge/TypeScript_5-000000?style=for-the-badge&logo=typescript&logoColor=white
-[TypeScript-url]: https://www.typescriptlang.org/
-[TailwindCSS]: https://img.shields.io/badge/Tailwind_CSS_v4-111111?style=for-the-badge&logo=tailwindcss&logoColor=white
-[Tailwind-url]: https://tailwindcss.com/
-[Three.js]: https://img.shields.io/badge/Three.js-000000?style=for-the-badge&logo=threedotjs&logoColor=white
-[Three-url]: https://threejs.org/
-[Bun]: https://img.shields.io/badge/Bun-111111?style=for-the-badge&logo=bun&logoColor=white
-[Bun-url]: https://bun.sh/
-[Zod]: https://img.shields.io/badge/Zod-000000?style=for-the-badge&logo=zod&logoColor=white
-[Zod-url]: https://zod.dev/
+[nextjs-badge]: https://img.shields.io/badge/Next.js_16-0d090a?style=for-the-badge&logo=nextdotjs&logoColor=ff2414
+[nextjs-url]: https://nextjs.org/
+[react-badge]: https://img.shields.io/badge/React_19-0d090a?style=for-the-badge&logo=react&logoColor=78dcff
+[react-url]: https://react.dev/
+[typescript-badge]: https://img.shields.io/badge/TypeScript_5-0d090a?style=for-the-badge&logo=typescript&logoColor=78dcff
+[typescript-url]: https://www.typescriptlang.org/
+[tailwind-badge]: https://img.shields.io/badge/Tailwind_CSS_v4-0d090a?style=for-the-badge&logo=tailwindcss&logoColor=5ee6b0
+[tailwind-url]: https://tailwindcss.com/
+[threejs-badge]: https://img.shields.io/badge/Three.js-0d090a?style=for-the-badge&logo=threedotjs&logoColor=ff8c42
+[threejs-url]: https://threejs.org/
+[lenis-badge]: https://img.shields.io/badge/Lenis-0d090a?style=for-the-badge&logoColor=ffd07b
+[lenis-url]: https://lenis.darkroom.engineering/
+[zod-badge]: https://img.shields.io/badge/Zod-0d090a?style=for-the-badge&logo=zod&logoColor=c482ff
+[zod-url]: https://zod.dev/
+[bun-badge]: https://img.shields.io/badge/Bun-0d090a?style=for-the-badge&logo=bun&logoColor=ffd07b
+[bun-url]: https://bun.sh/

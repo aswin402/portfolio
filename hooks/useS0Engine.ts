@@ -9,7 +9,35 @@ export function applyS0Theme(themeName: S0ThemeName) {
   const theme = S0_THEMES[themeName];
   const root = document.documentElement;
   root.dataset.theme = themeName.toLowerCase();
+  root.classList.toggle("dark", themeName === "Dark");
+  root.style.colorScheme = themeName === "Dark" ? "dark" : "light";
+
+  root.style.setProperty("--kurohi-bg", theme.bg);
+  root.style.setProperty("--kurohi-bg-elevated", theme.bgElevated);
+  root.style.setProperty("--kurohi-bg-surface", theme.bgSurface);
+  root.style.setProperty("--kurohi-text", theme.text);
+  root.style.setProperty("--kurohi-text-muted", theme.textMuted);
+  root.style.setProperty("--kurohi-comment", theme.comment);
+  root.style.setProperty("--kurohi-border", theme.dividerColor);
+  root.style.setProperty("--kurohi-selection", theme.selection);
+  root.style.setProperty("--kurohi-blood", theme.accent);
+  root.style.setProperty("--kurohi-crimson", theme.accentCrimson);
+  root.style.setProperty("--kurohi-ember", theme.accentEmber);
+  root.style.setProperty("--kurohi-gold", theme.accentGold);
+  root.style.setProperty("--kurohi-mint", theme.accentMint);
+  root.style.setProperty("--kurohi-cyan", theme.accentCyan);
+  root.style.setProperty("--kurohi-violet", theme.accentViolet);
+
+  root.style.setProperty("--background", theme.bg);
+  root.style.setProperty("--foreground", theme.text);
+  root.style.setProperty("--card", theme.bgElevated);
+  root.style.setProperty("--card-foreground", theme.text);
+  root.style.setProperty("--border", theme.dividerColor);
+  root.style.setProperty("--input", theme.dividerColor);
+
   root.style.setProperty("--theme-accent", theme.accent);
+  root.style.setProperty("--theme-reveal-accent", theme.accent);
+  root.style.setProperty("--accent-hover-fill", theme.accentHoverFill);
   root.style.setProperty("--active-tab-bg", theme.activeTabBg);
   root.style.setProperty("--active-tab-border", theme.activeTabBorder);
   root.style.setProperty("--active-tab-ink", theme.activeTabInk);
@@ -259,7 +287,7 @@ export function useHeroCursor(active: boolean) {
 }
 
 const CONTOUR_SELECTOR =
-  ".logo, .header-location, .tabs-indicator, .tabs button, .email-copy, .social-link";
+  ".logo, .header-location, .tabs-indicator, .tabs button, .email-copy, .social-link, .theme-toggle";
 
 /**
  * Drives live scroll progress variables:
@@ -304,12 +332,9 @@ export function useS0ScrollMetrics(enabled: boolean) {
       scheduled = false;
       const footerReveal = document.querySelector<HTMLElement>(".footer-reveal");
       const caseStack = document.querySelector<HTMLElement>(".case-stack");
-      const firstCase = document.querySelector<HTMLElement>(
-        '.case-section[data-case-index="0"]'
-      );
-      const lastCase = document.querySelector<HTMLElement>(
-        '.case-section[data-case-index="2"]'
-      );
+      const allCases = document.querySelectorAll<HTMLElement>(".case-section");
+      const firstCase = allCases[0] ?? null;
+      const lastCase = allCases[allCases.length - 1] ?? null;
 
       const footerTop =
         footerReveal?.getBoundingClientRect().top ?? window.innerHeight;

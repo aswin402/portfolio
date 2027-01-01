@@ -8,7 +8,9 @@ export function AboutPanel() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
-  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">(
+    "idle"
+  );
   const [errorMsg, setErrorMsg] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -24,7 +26,7 @@ export function AboutPanel() {
       });
       const json = await res.json();
       if (!res.ok || !json.success) {
-        throw new Error(json.error || "Unable to dispatch transmission.");
+        throw new Error(json.error || "Could not send message. Please try again.");
       }
       setStatus("sent");
       setName("");
@@ -33,91 +35,91 @@ export function AboutPanel() {
     } catch (err) {
       setStatus("error");
       setErrorMsg(
-        err instanceof Error ? err.message : "Transmission failed. Please retry."
+        err instanceof Error
+          ? err.message
+          : "Could not send message. Please try again."
       );
     }
   };
 
   return (
-    <div className="w-full bg-white text-black">
-      {/* Primary s0animation About Panel: Giant Brand Emblem + Editorial Bio */}
+    <div className="w-full bg-[var(--kurohi-bg)] text-[var(--kurohi-text)]">
+      {/* Primary About Section: Borderless Japanese Neo-Traditional AV Logo + Bio */}
       <section className="about-panel" aria-label="About Aswin Vishal A">
         <div
-          className="about-panel__logo-wrap cursor-pointer group"
-          data-click-burst=""
-          title="ASWIN VISHAL A"
+          className="about-panel__logo-wrap about-panel__crest"
+          title="Aswin Vishal A"
         >
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 27 22"
-            fill="none"
-            className="w-full h-full text-black transition-colors duration-300 group-hover:text-neutral-600"
-          >
-            <path d="M5 0H9.4L12.4 13.2H8.8L7.2 6.2L5.6 13.2H2L5 0Z" fill="currentColor" />
-            <path
-              d="M1.5 15.4H12.9L14.4 22H10.4L9.7 18.6H4.7L4 22H0L1.5 15.4Z"
-              fill="currentColor"
-            />
-            <path d="M12.6 0H16.6L19.8 14.1L23 0H27L22 22H17.6L12.6 0Z" fill="currentColor" />
-          </svg>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/kurohi/aswin-logo-dark.webp"
+            alt="Aswin Vishal A Japanese Neo-Traditional AV Logo"
+            className="about-crest__img about-crest__img--dark"
+          />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/kurohi/aswin-logo-light.webp"
+            alt="Aswin Vishal A Japanese Neo-Traditional AV Logo"
+            className="about-crest__img about-crest__img--light"
+          />
         </div>
 
         <div className="about-panel__text-col space-y-6">
-          <div className="font-mono text-[11px] uppercase tracking-[0.18em] text-neutral-500 font-semibold">
-            BIOGRAPHY // SOFTWARE DEVELOPER · WEB &amp; MOBILE
-          </div>
-          <p className="about-panel__text font-semibold">{PROFILE.bioLead}</p>
-          <p className="about-panel__text text-neutral-700">{PROFILE.bioFull}</p>
+          <h1 className="font-[family-name:var(--font-anton)] text-4xl md:text-6xl uppercase leading-[0.94] text-[var(--kurohi-text)]">
+            Aswin Vishal A
+          </h1>
+          <p className="about-panel__text font-medium text-[var(--kurohi-text)]">
+            {PROFILE.bioLead}
+          </p>
+          <p className="about-panel__text text-[var(--kurohi-text-muted)]">
+            {PROFILE.bioFull}
+          </p>
 
-          <div className="flex flex-wrap items-center gap-3 pt-3">
-            <EmailCopyButton className="px-4 py-2 border border-[#d3d2d2] rounded-full hover:border-black transition-colors" />
+          <div className="flex flex-wrap items-center gap-x-7 gap-y-3 pt-2 text-sm font-semibold">
+            <EmailCopyButton className="about-link" />
             <a
               href={PROFILE.phoneHref}
-              data-click-bounce=""
-              className="px-4 py-2 border border-[#d3d2d2] rounded-full text-xs font-mono font-semibold tracking-wider hover:bg-black hover:text-white hover:border-black transition-colors"
+              className="about-link"
             >
               {PROFILE.phone}
             </a>
             <a
               href={PROFILE.github}
-              target="_blank"
-              rel="noreferrer"
-              data-click-bounce=""
-              className="px-4 py-2 border border-[#d3d2d2] rounded-full text-xs font-semibold uppercase tracking-wider hover:bg-black hover:text-white hover:border-black transition-colors"
+              target="_blank" rel="noopener noreferrer"
+              className="about-link"
             >
-              GitHub ↗
+              GitHub
             </a>
             <a
               href={PROFILE.linkedin}
-              target="_blank"
-              rel="noreferrer"
-              data-click-bounce=""
-              className="px-4 py-2 border border-[#d3d2d2] rounded-full text-xs font-semibold uppercase tracking-wider hover:bg-black hover:text-white hover:border-black transition-colors"
+              target="_blank" rel="noopener noreferrer"
+              className="about-link"
             >
-              LinkedIn ↗
+              LinkedIn
             </a>
           </div>
         </div>
       </section>
 
-      {/* Hairline Key Metrics Bar */}
-      <section className="w-full border-t border-b border-[#d3d2d2]">
-        <div className="grid grid-cols-2 lg:grid-cols-4">
-          {PROFILE.metrics.map((m, idx) => (
+      {/* Clean Tonal Metrics Band */}
+      <section className="w-full bg-[var(--kurohi-bg-elevated)]">
+        <div className="max-w-6xl mx-auto px-6 md:px-10 py-14 grid grid-cols-2 lg:grid-cols-4 gap-8">
+          {PROFILE.metrics.map((m) => (
             <div
               key={m.label}
-              data-click-burst=""
-              className={`p-10 md:p-14 flex flex-col items-center justify-center text-center gap-2 cursor-default ${
-                idx > 0 ? "border-l border-[#d3d2d2]" : ""
-              } ${idx >= 2 ? "border-t lg:border-t-0 border-[#d3d2d2]" : ""}`}
+              className="flex flex-col items-start gap-1.5"
             >
               <span
-                className="font-[family-name:var(--font-anton)] text-5xl md:text-7xl leading-none uppercase"
-                style={{ color: m.accent ? "var(--theme-reveal-accent)" : "#000000" }}
+                className="font-[family-name:var(--font-anton)] text-5xl md:text-6xl leading-none tabular-nums"
+                style={{
+                  color: m.accent
+                    ? "var(--kurohi-blood)"
+                    : "var(--kurohi-text)",
+                }}
               >
                 {m.value}
               </span>
-              <span className="font-mono text-[11px] uppercase tracking-widest text-neutral-500 font-semibold">
+              <span className="text-sm text-[var(--kurohi-text-muted)] font-medium">
                 {m.label}
               </span>
             </div>
@@ -125,26 +127,65 @@ export function AboutPanel() {
         </div>
       </section>
 
-      {/* Technical Skills Matrix (Resume Aligned) */}
-      <section className="max-w-5xl mx-auto px-5 md:px-8 pt-16" aria-label="Technical skills">
-        <div className="mb-6">
-          <div className="font-mono text-[11px] uppercase tracking-[0.18em] text-neutral-500 font-semibold">
-            SKILL_MATRIX // WEB · MOBILE · BACKEND · TOOLS
+      {/* Experience & Education */}
+      <section
+        className="max-w-5xl mx-auto px-6 md:px-10 pt-20"
+        aria-label="Experience and education"
+      >
+        <h2 className="font-[family-name:var(--font-anton)] text-3xl md:text-5xl uppercase leading-none text-[var(--kurohi-text)] mb-8">
+          Experience
+        </h2>
+
+        <div className="bg-[var(--kurohi-bg-elevated)] p-7 md:p-10 space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 pb-2">
+            <div>
+              <h3 className="text-xl font-bold text-[var(--kurohi-text)]">
+                {PROFILE.experience.role}
+              </h3>
+              <p className="text-sm text-[var(--kurohi-text-muted)] mt-1">
+                {PROFILE.experience.org}
+              </p>
+            </div>
+            <span className="text-sm font-semibold tabular-nums text-[var(--kurohi-ember)]">
+              {PROFILE.experience.period}
+            </span>
           </div>
-          <h2 className="font-[family-name:var(--font-anton)] text-3xl md:text-4xl uppercase leading-none text-black mt-1.5">
-            TECHNICAL SKILLS
-          </h2>
+
+          <ul className="space-y-4 text-base text-[var(--kurohi-text-muted)] leading-relaxed list-none p-0 m-0 max-w-[68ch]">
+            {PROFILE.experience.highlights.map((item) => (
+              <li key={item.slice(0, 32)}>{item}</li>
+            ))}
+          </ul>
+
+          <div className="pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm">
+            <span className="font-semibold text-[var(--kurohi-text)]">
+              {PROFILE.education.degree}
+            </span>
+            <span className="text-[var(--kurohi-text-muted)]">
+              {PROFILE.location}
+            </span>
+          </div>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 border-l border-t border-[#d3d2d2]">
+      </section>
+
+      {/* Technical Skills */}
+      <section
+        className="max-w-5xl mx-auto px-6 md:px-10 pt-20"
+        aria-label="Technical skills"
+      >
+        <h2 className="font-[family-name:var(--font-anton)] text-3xl md:text-5xl uppercase leading-none text-[var(--kurohi-text)] mb-8">
+          Technical Skills
+        </h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {PROFILE.skillGroups.map((group) => (
             <div
               key={group.label}
-              className="p-6 border-r border-b border-[#d3d2d2] space-y-2 bg-white"
+              className="p-6 bg-[var(--kurohi-bg-elevated)] space-y-2.5"
             >
-              <div className="font-mono text-[11px] uppercase tracking-widest font-bold text-black">
+              <h3 className="text-sm font-bold text-[var(--kurohi-blood)]">
                 {group.label}
-              </div>
-              <p className="text-xs text-neutral-700 leading-relaxed font-medium">
+              </h3>
+              <p className="text-sm text-[var(--kurohi-text-muted)] leading-relaxed">
                 {group.items}
               </p>
             </div>
@@ -152,94 +193,98 @@ export function AboutPanel() {
         </div>
       </section>
 
-      {/* Direct Dispatch Contact Form */}
-      <section id="contact" className="max-w-4xl mx-auto px-5 md:px-8 py-20">
-        <div className="border border-[#d3d2d2] p-7 md:p-12 relative">
-          <span className="absolute top-0 left-1/2 -translate-x-1/2 w-[1px] h-3 bg-[#d3d2d2]" />
-          <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[1px] h-3 bg-[#d3d2d2]" />
-
-          <div className="space-y-2 mb-8">
-            <div className="font-mono text-[11px] uppercase tracking-[0.18em] text-neutral-500 font-semibold">
-              COMM_CHANNEL // DIRECT DISPATCH
-            </div>
-            <h2 className="font-[family-name:var(--font-anton)] text-4xl md:text-5xl uppercase leading-none text-black">
-              START A CONVERSATION
+      {/* Direct Contact Form */}
+      <section id="contact" className="max-w-4xl mx-auto px-6 md:px-10 py-24">
+        <div className="bg-[var(--kurohi-bg-elevated)] p-8 md:p-12">
+          <div className="space-y-3 mb-8">
+            <h2 className="font-[family-name:var(--font-anton)] text-4xl md:text-5xl uppercase leading-none text-[var(--kurohi-text)]">
+              Get in touch
             </h2>
-            <p className="text-sm text-neutral-600 max-w-lg">
-              Looking for a Software Developer for web, mobile, or full-stack IT roles?
-              Send a message below.
+            <p className="text-base text-[var(--kurohi-text-muted)] max-w-lg leading-relaxed">
+              Hiring for Systems, Full-Stack, AI Agent, or Mobile Engineering
+              roles — or collaborating on open-source tooling? Write directly
+              below.
             </p>
           </div>
 
           {status === "sent" ? (
-            <div className="p-8 border border-black bg-black text-white text-center space-y-4">
-              <div className="font-mono text-xs uppercase tracking-widest text-neutral-400 font-bold">
-                STATUS // 200 OK
-              </div>
+            <div className="p-8 bg-[#0d090a] text-[#f0e9e9] space-y-4">
               <h3 className="font-[family-name:var(--font-anton)] text-3xl uppercase">
-                TRANSMISSION RECEIVED
+                Message sent
               </h3>
-              <p className="text-sm text-white/75">
-                Thank you for reaching out. I typically respond within 24 hours.
+              <p className="text-base text-[#a39598]">
+                Thank you for reaching out. I usually reply within 24 hours.
               </p>
               <button
                 type="button"
                 onClick={() => setStatus("idle")}
                 data-click-bounce=""
-                className="px-5 py-2.5 rounded-full border border-white text-white text-xs font-semibold uppercase tracking-widest hover:bg-white hover:text-black transition-colors"
+                className="px-6 py-2.5 bg-[var(--kurohi-blood)] text-[#faf5f5] text-sm font-semibold hover:bg-[var(--accent-hover-fill)] transition-colors"
               >
-                Send Another Message
+                Send another message
               </button>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-5">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                <div className="space-y-1.5">
-                  <label className="block font-mono text-[11px] uppercase tracking-wider text-neutral-500 font-semibold">
-                    Your Name
+                <div className="space-y-2">
+                  <label
+                    htmlFor="contact-name"
+                    className="block text-sm font-medium text-[var(--kurohi-text)]"
+                  >
+                    Name
                   </label>
                   <input
+                    id="contact-name"
                     type="text"
                     required
                     minLength={2}
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="Jane Doe"
-                    className="w-full px-4 py-3 border border-[#d3d2d2] bg-white text-sm text-black focus:border-black focus:outline-none transition-colors"
+                    placeholder="Your name"
+                    className="w-full px-4 py-3 border border-[var(--kurohi-border)] bg-[var(--kurohi-bg)] text-base text-[var(--kurohi-text)] placeholder:text-[var(--kurohi-comment)] focus:border-[var(--kurohi-blood)] focus:outline-none transition-colors"
                   />
                 </div>
-                <div className="space-y-1.5">
-                  <label className="block font-mono text-[11px] uppercase tracking-wider text-neutral-500 font-semibold">
-                    Email Address
+                <div className="space-y-2">
+                  <label
+                    htmlFor="contact-email"
+                    className="block text-sm font-medium text-[var(--kurohi-text)]"
+                  >
+                    Email
                   </label>
                   <input
+                    id="contact-email"
                     type="email"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="jane@company.com"
-                    className="w-full px-4 py-3 border border-[#d3d2d2] bg-white text-sm text-black focus:border-black focus:outline-none transition-colors"
+                    placeholder="you@company.com"
+                    className="w-full px-4 py-3 border border-[var(--kurohi-border)] bg-[var(--kurohi-bg)] text-base text-[var(--kurohi-text)] placeholder:text-[var(--kurohi-comment)] focus:border-[var(--kurohi-blood)] focus:outline-none transition-colors"
                   />
                 </div>
               </div>
 
-              <div className="space-y-1.5">
-                <label className="block font-mono text-[11px] uppercase tracking-wider text-neutral-500 font-semibold">
-                  Project Details // Scope
+              <div className="space-y-2">
+                <label
+                  htmlFor="contact-message"
+                  className="block text-sm font-medium text-[var(--kurohi-text)]"
+                >
+                  Message
                 </label>
                 <textarea
+                  id="contact-message"
                   required
                   minLength={5}
                   rows={4}
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Tell me about the role, project, or opportunity..."
-                  className="w-full px-4 py-3 border border-[#d3d2d2] bg-white text-sm text-black focus:border-black focus:outline-none transition-colors resize-none"
+                  placeholder="Tell me about the role, project, or collaboration..."
+                  className="w-full px-4 py-3 border border-[var(--kurohi-border)] bg-[var(--kurohi-bg)] text-base text-[var(--kurohi-text)] placeholder:text-[var(--kurohi-comment)] focus:border-[var(--kurohi-blood)] focus:outline-none transition-colors resize-none"
                 />
               </div>
 
               {status === "error" && (
-                <p className="font-mono text-xs text-black font-semibold uppercase">
+                <p className="text-sm text-[var(--kurohi-blood)] font-semibold">
                   {errorMsg}
                 </p>
               )}
@@ -247,10 +292,10 @@ export function AboutPanel() {
               <button
                 type="submit"
                 disabled={status === "sending"}
-                data-click-burst=""
-                className="w-full py-4 rounded-full bg-black text-white font-semibold uppercase tracking-[0.14em] text-xs hover:bg-neutral-800 transition-colors disabled:opacity-50"
+                data-click-bounce=""
+                className="px-8 py-3.5 bg-[var(--kurohi-blood)] text-[#faf5f5] font-semibold text-sm tracking-wide hover:bg-[var(--accent-hover-fill)] transition-colors disabled:opacity-50"
               >
-                {status === "sending" ? "Transmitting..." : "Transmit Message →"}
+                {status === "sending" ? "Sending..." : "Send message"}
               </button>
             </form>
           )}
