@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import { toast } from "@/components/ui/toast";
 import { PROFILE } from "@/data/portfolio";
 import Lanyard from "@/components/ui/Lanyard";
 import StatsCounter from "@/components/ui/stats-counter";
@@ -183,10 +184,21 @@ export function AboutPanel() {
     if (!web3FormsKey && !customEndpoint) {
       window.open(draftUrl, "_blank", "noopener,noreferrer");
       setStatus("gmail");
+      toast.info("Gmail draft ready", {
+        description: `Pre-filled email to ${PROFILE.email} opened in a new tab.`,
+        duration: 5500,
+        action: {
+          label: "Open Gmail",
+          onClick: () => window.open(draftUrl, "_blank", "noopener,noreferrer"),
+        },
+      });
       return;
     }
 
     setStatus("sending");
+    const toastId = toast.loading("Sending message...", {
+      description: `Delivering your note to ${PROFILE.email}`,
+    });
 
     try {
       if (web3FormsKey) {
@@ -246,13 +258,27 @@ export function AboutPanel() {
       setName("");
       setEmail("");
       setMessage("");
+      toast.success("Message sent", {
+        id: toastId,
+        description: `Delivered to ${PROFILE.email} — usually replies within 24 hours.`,
+        duration: 5500,
+      });
     } catch (err) {
-      setStatus("error");
-      setErrorMsg(
+      const msg =
         err instanceof Error
           ? err.message
-          : "Direct delivery failed. Send via Gmail compose instead."
-      );
+          : "Direct delivery failed. Send via Gmail compose instead.";
+      setStatus("error");
+      setErrorMsg(msg);
+      toast.error("Delivery interrupted", {
+        id: toastId,
+        description: msg,
+        duration: 7500,
+        action: {
+          label: "Send via Gmail",
+          onClick: () => window.open(draftUrl, "_blank", "noopener,noreferrer"),
+        },
+      });
     }
   };
 
@@ -517,6 +543,9 @@ export function AboutPanel() {
                           `To: ${PROFILE.email}\nFrom: ${name} <${email}>\n\n${message}`
                         );
                         setCopiedDraft(true);
+                        toast.success("Message copied", {
+                          description: `Email and message copied to clipboard.`,
+                        });
                       } catch {
                         // ignore clipboard errors
                       }

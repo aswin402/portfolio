@@ -145,6 +145,7 @@
   --location-pin-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 15'%3E%3Cpath d='M6 0C2.69 0 0 2.69 0 6c0 4.5 6 9 6 9s6-4.5 6-9c0-3.31-2.69-6-6-6Zm0 8.2a2.2 2.2 0 1 1 0-4.4 2.2 2.2 0 0 1 0 4.4Z'/%3E%3C/svg%3E");
   --github-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.16 1.18a10.98 10.98 0 0 1 5.76 0c2.19-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.07.78 2.15 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z'/%3E%3C/svg%3E");
   --linkedin-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM2.5 9.5h5V21h-5V9.5Zm7.5 0h4.78v1.57h.07c.67-1.26 2.3-2.59 4.73-2.59 5.06 0 6 3.33 6 7.66V21h-5v-4.29c0-1.02-.02-2.34-1.42-2.34-1.43 0-1.65 1.11-1.65 2.26V21h-5V9.5Z'/%3E%3C/svg%3E");
+  --gmail-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z'/%3E%3C/svg%3E");
 }
 
 :root[data-theme="dark"] {
@@ -983,6 +984,9 @@ html[data-header-black] .site-header .theme-toggle:hover {
 }
 
 .social-link {
+  appearance: none;
+  border: 0;
+  padding: 0;
   display: inline-grid;
   place-items: center;
   width: var(--social-icon-size);
@@ -990,6 +994,7 @@ html[data-header-black] .site-header .theme-toggle:hover {
   color: var(--header-ink);
   background: transparent;
   text-decoration: none;
+  cursor: pointer;
 }
 .social-link::before {
   content: "";
@@ -1011,6 +1016,10 @@ html[data-header-black] .site-header .theme-toggle:hover {
 .social-link--linkedin::before {
   mask: var(--linkedin-mask) center / contain no-repeat;
   -webkit-mask: var(--linkedin-mask) center / contain no-repeat;
+}
+.social-link--gmail::before {
+  mask: var(--gmail-mask) center / contain no-repeat;
+  -webkit-mask: var(--gmail-mask) center / contain no-repeat;
 }
 
 /* ==========================================================================
@@ -2570,7 +2579,7 @@ html[data-last-case-docked] .case-divider-pin {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: 16px;
   transform: translateY(-18px);
 }
 .footer-email,
@@ -2693,14 +2702,11 @@ html[data-last-case-docked] .case-divider-pin {
   display: none;
 }
 
-/* Prevent desktop navbar email & tab collisions on compact laptops & tablets (761px..1080px) */
+/* Keep compact laptops & tablets balanced (761px..1080px) */
 @media (max-width: 1080px) {
   .site-header {
     gap: 16px;
     padding: 14px 20px;
-  }
-  .site-header .header-contact .email-copy {
-    display: none;
   }
   .tabs {
     gap: 18px;
@@ -3361,4 +3367,13 @@ html[data-theme="light"] .cur.cur-snake {
   html.has-snake-cursor [contenteditable="true"] {
     cursor: text !important;
   }
+}
+
+
+/* ==========================================================================
+   KUROHI RARE UI TOAST — PORTALED STACK LAYER ABOVE LANYARD & FOOTER
+   ========================================================================== */
+[data-sonner-toaster].kurohi-rare-toaster {
+  z-index: 9990 !important;
+  font-family: var(--font-sans), Montserrat, sans-serif;
 }

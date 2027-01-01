@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useLayoutEffect, useRef, useState } from "react";
+import { toast } from "@/components/ui/toast";
 import { PROFILE, S0ThemeName } from "@/data/portfolio";
 import { Classic } from "@/components/ui/classic";
 import { useCircularTheme } from "@/components/ui/CircularThemeProvider";
@@ -11,23 +12,43 @@ interface EmailCopyButtonProps {
   className?: string;
 }
 
+async function copyEmailAndNotify() {
+  try {
+    await navigator.clipboard.writeText(PROFILE.email);
+  } catch {
+    const textarea = document.createElement("textarea");
+    textarea.value = PROFILE.email;
+    textarea.setAttribute("readonly", "");
+    textarea.style.position = "fixed";
+    textarea.style.opacity = "0";
+    document.body.appendChild(textarea);
+    textarea.select();
+    document.execCommand("copy");
+    document.body.removeChild(textarea);
+  }
+
+  toast.success("Email copied", {
+    description: PROFILE.email,
+    duration: 4200,
+    action: {
+      label: "Open Gmail",
+      onClick: () =>
+        window.open(
+          `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
+            PROFILE.email
+          )}`,
+          "_blank",
+          "noopener,noreferrer"
+        ),
+    },
+  });
+}
+
 export function EmailCopyButton({ className = "" }: EmailCopyButtonProps) {
   const [copyCount, setCopyCount] = useState(0);
 
   const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(PROFILE.email);
-    } catch {
-      const textarea = document.createElement("textarea");
-      textarea.value = PROFILE.email;
-      textarea.setAttribute("readonly", "");
-      textarea.style.position = "fixed";
-      textarea.style.opacity = "0";
-      document.body.appendChild(textarea);
-      textarea.select();
-      document.execCommand("copy");
-      document.body.removeChild(textarea);
-    }
+    await copyEmailAndNotify();
     setCopyCount((c) => c + 1);
   };
 
@@ -45,6 +66,19 @@ export function EmailCopyButton({ className = "" }: EmailCopyButtonProps) {
         </span>
       )}
     </button>
+  );
+}
+
+export function GmailCopyIconButton({ className = "" }: EmailCopyButtonProps) {
+  return (
+    <button
+      type="button"
+      onClick={() => void copyEmailAndNotify()}
+      className={`social-link social-link--gmail ${className}`.trim()}
+      aria-label={`Copy Gmail address (${PROFILE.email})`}
+      title={PROFILE.email}
+      data-click-bounce=""
+    />
   );
 }
 
@@ -170,9 +204,9 @@ export function SiteHeader({
           })}
         </nav>
 
-        {/* Right (Desktop): Email + Socials + Classic Circular Blur Theme Toggle */}
+        {/* Right (Desktop): Gmail + GitHub + LinkedIn Icons + Classic Circular Blur Theme Toggle */}
         <div className="header-contact">
-          <EmailCopyButton />
+          <GmailCopyIconButton />
           <a
             className="social-link social-link--github"
             href={PROFILE.github}
@@ -202,8 +236,9 @@ export function SiteHeader({
           />
         </div>
 
-        {/* Right (Mobile <= 760px): GitHub + LinkedIn + Theme Toggle outside + 3-Bar Menu Button */}
+        {/* Right (Mobile <= 760px): Gmail + GitHub + LinkedIn + Theme Toggle outside + 3-Bar Menu Button */}
         <div className="header-mobile-actions">
+          <GmailCopyIconButton />
           <a
             className="social-link social-link--github"
             href={PROFILE.github}

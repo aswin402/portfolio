@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { PROFILE } from "@/data/portfolio";
 import ParticleRays from "@/components/ui/ParticleRays";
 import { Signature } from "@/components/ui/signature";
-import { EmailCopyButton } from "./SiteHeader";
+import { GmailCopyIconButton } from "./SiteHeader";
 
 interface SiteFooterProps {
   onConnect?: () => void;
@@ -77,7 +77,7 @@ export function SiteFooter({ onConnect }: SiteFooterProps) {
 
         <div className="footer-main">
           <div className="footer-contact" aria-label="Footer contact links">
-            <EmailCopyButton className="footer-email" />
+            <GmailCopyIconButton className="footer-social" />
             <a
               className="social-link social-link--github footer-social"
               href={PROFILE.github}
