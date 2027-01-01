@@ -30,6 +30,9 @@ jobs:
         run: bun install --frozen-lockfile
 
       - name: Build static Next.js export
+        env:
+          NEXT_PUBLIC_WEB3FORMS_KEY: ${{ vars.NEXT_PUBLIC_WEB3FORMS_KEY }}
+          NEXT_PUBLIC_CONTACT_ENDPOINT: ${{ vars.NEXT_PUBLIC_CONTACT_ENDPOINT }}
         run: bun run build
 
       - name: Ensure .nojekyll in static output

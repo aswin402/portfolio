@@ -25,10 +25,12 @@ export function AboutPanel() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
-  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">(
-    "idle"
-  );
+  const [status, setStatus] = useState<
+    "idle" | "sending" | "sent" | "gmail" | "error"
+  >("idle");
   const [errorMsg, setErrorMsg] = useState("");
+  const [gmailDraftUrl, setGmailDraftUrl] = useState("");
+  const [copiedDraft, setCopiedDraft] = useState(false);
   const [lanyardDropped, setLanyardDropped] = useState(false);
   const [lanyardNear, setLanyardNear] = useState(false);
   const [lanyardMounted, setLanyardMounted] = useState(false);
@@ -137,47 +139,102 @@ export function AboutPanel() {
     };
   }, []);
 
+  const buildGmailComposeUrl = (
+    senderName: string,
+    senderEmail: string,
+    senderMsg: string
+  ) => {
+    const subject = `[Portfolio Inquiry] ${senderName || "New message"}`;
+    const body = [
+      senderName ? `From: ${senderName}` : "",
+      senderEmail ? `Reply-To: ${senderEmail}` : "",
+      "",
+      senderMsg,
+    ]
+      .filter((line, idx) => idx === 2 || Boolean(line))
+      .join("\n");
+    return `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
+      PROFILE.email
+    )}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setStatus("sending");
     setErrorMsg("");
+    setCopiedDraft(false);
 
-    const endpoint =
-      process.env.NEXT_PUBLIC_CONTACT_ENDPOINT ||
-      `https://formsubmit.co/ajax/${PROFILE.email}`;
+    const trimmedName = name.trim();
+    const trimmedEmail = email.trim();
+    const trimmedMessage = message.trim();
+    const draftUrl = buildGmailComposeUrl(
+      trimmedName,
+      trimmedEmail,
+      trimmedMessage
+    );
+    setGmailDraftUrl(draftUrl);
+
+    const web3FormsKey = (process.env.NEXT_PUBLIC_WEB3FORMS_KEY || "").trim();
+    const customEndpoint = (
+      process.env.NEXT_PUBLIC_CONTACT_ENDPOINT || ""
+    ).trim();
+
+    // If no static form backend key is configured yet, dispatch cleanly via Gmail Web Compose
+    // (avoids DNS-blocked FormSubmit/Formspree hosts and broken desktop mailto clients).
+    if (!web3FormsKey && !customEndpoint) {
+      window.open(draftUrl, "_blank", "noopener,noreferrer");
+      setStatus("gmail");
+      return;
+    }
+
+    setStatus("sending");
 
     try {
-      const res = await fetch(endpoint, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        body: JSON.stringify({
-          name: name.trim(),
-          email: email.trim(),
-          message: message.trim(),
-          _subject: `[ASWIN VISHAL PORTFOLIO] Inquiry from ${name.trim()}`,
-          _template: "table",
-          _captcha: "false",
-        }),
-      });
-      const json = (await res.json().catch(() => ({}))) as {
-        success?: boolean | string;
-        message?: string;
-        error?: string;
-      };
-      const ok =
-        res.ok &&
-        json.success !== false &&
-        json.success !== "false";
-      if (!ok) {
-        throw new Error(
-          json.error ||
-            json.message ||
-            "Could not send message. Please email directly below."
+      if (web3FormsKey) {
+        const formData = new FormData();
+        formData.append("access_key", web3FormsKey);
+        formData.append("name", trimmedName);
+        formData.append("email", trimmedEmail);
+        formData.append("message", trimmedMessage);
+        formData.append(
+          "subject",
+          `[ASWIN VISHAL PORTFOLIO] Inquiry from ${trimmedName}`
         );
+        formData.append("from_name", "Aswin Vishal Portfolio");
+
+        const res = await fetch("https://api.web3forms.com/submit", {
+          method: "POST",
+          body: formData,
+        });
+        const json = (await res.json().catch(() => ({}))) as {
+          success?: boolean;
+          message?: string;
+        };
+        if (!res.ok || !json.success) {
+          throw new Error(
+            json.message ||
+              "Direct delivery failed. Send via Gmail compose instead."
+          );
+        }
+      } else {
+        const res = await fetch(customEndpoint, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify({
+            name: trimmedName,
+            email: trimmedEmail,
+            message: trimmedMessage,
+          }),
+        });
+        if (!res.ok) {
+          throw new Error(
+            "Direct delivery failed. Send via Gmail compose instead."
+          );
+        }
       }
+
       setStatus("sent");
       setName("");
       setEmail("");
@@ -187,7 +244,7 @@ export function AboutPanel() {
       setErrorMsg(
         err instanceof Error
           ? err.message
-          : "Could not send message. Please email directly below."
+          : "Direct delivery failed. Send via Gmail compose instead."
       );
     }
   };
@@ -423,6 +480,59 @@ export function AboutPanel() {
                   Send another message
                 </button>
               </div>
+            ) : status === "gmail" ? (
+              <div className="p-8 bg-[#0c090a] border border-[#2e2024] text-[#f0e9e9] space-y-4">
+                <h3 className="font-[family-name:var(--font-anton)] text-3xl uppercase">
+                  Gmail draft ready
+                </h3>
+                <p className="text-base text-[#a39598]">
+                  Your pre-filled message to{" "}
+                  <span className="text-[#f0e9e9] font-semibold">
+                    {PROFILE.email}
+                  </span>{" "}
+                  was opened in Gmail. If a popup blocker caught it, use the
+                  button below.
+                </p>
+                <div className="flex flex-wrap items-center gap-3 pt-1">
+                  <a
+                    href={gmailDraftUrl}
+                    target="_blank" rel="noopener noreferrer"
+                    data-click-bounce=""
+                    className="px-6 py-2.5 bg-[#ff2414] text-[#faf5f5] text-sm font-semibold hover:bg-[#ff4533] transition-colors"
+                  >
+                    Open Gmail compose
+                  </a>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      try {
+                        await navigator.clipboard.writeText(
+                          `To: ${PROFILE.email}\nFrom: ${name} <${email}>\n\n${message}`
+                        );
+                        setCopiedDraft(true);
+                      } catch {
+                        // ignore clipboard errors
+                      }
+                    }}
+                    data-click-bounce=""
+                    className="px-5 py-2.5 border border-[#2e2024] text-[#f0e9e9] text-sm font-semibold hover:border-[#ff4533] transition-colors"
+                  >
+                    {copiedDraft ? "Copied!" : "Copy message"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setStatus("idle");
+                      setName("");
+                      setEmail("");
+                      setMessage("");
+                    }}
+                    className="px-4 py-2.5 text-sm font-medium text-[#a39598] hover:text-[#f0e9e9] transition-colors"
+                  >
+                    Write another
+                  </button>
+                </div>
+              </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-5">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -486,12 +596,14 @@ export function AboutPanel() {
                   <p className="text-sm text-[#ff4533] font-semibold">
                     {errorMsg}{" "}
                     <a
-                      href={`mailto:${PROFILE.email}?subject=${encodeURIComponent(
-                        `Portfolio inquiry from ${name || "visitor"}`
-                      )}&body=${encodeURIComponent(message)}`}
+                      href={
+                        gmailDraftUrl ||
+                        buildGmailComposeUrl(name, email, message)
+                      }
+                      target="_blank" rel="noopener noreferrer"
                       className="underline text-[#f0e9e9] hover:text-[#ff8c42]"
                     >
-                      Open in email client
+                      Send via Gmail
                     </a>
                   </p>
                 )}
