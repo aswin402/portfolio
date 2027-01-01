@@ -1,13 +1,35 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { PROFILE } from "@/data/portfolio";
 import ParticleRays from "@/components/ui/ParticleRays";
+import { Signature } from "@/components/ui/signature";
 import { EmailCopyButton } from "./SiteHeader";
 
 export function SiteFooter() {
+  const revealRef = useRef<HTMLDivElement>(null);
+  const [sigPlayKey, setSigPlayKey] = useState(0);
+  const [footerInView, setFooterInView] = useState(false);
+
+  // Trigger calligraphic signature animation when the homepage curtain footer scrolls into view
+  useEffect(() => {
+    const el = revealRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && entry.intersectionRatio >= 0.2) {
+          setFooterInView(true);
+          setSigPlayKey((k) => (k === 0 ? 1 : k));
+        }
+      },
+      { threshold: [0, 0.2, 0.5] }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   return (
-    <div className="footer-reveal">
+    <div ref={revealRef} className="footer-reveal">
       <footer className="site-footer" aria-label="Footer">
         <div className="footer-rays-bg" aria-hidden="true">
           <ParticleRays
@@ -60,7 +82,19 @@ export function SiteFooter() {
             />
           </div>
 
-          <p className="footer-year">Aswin Vishal A</p>
+          <div className="footer-signature flex items-center justify-center min-h-[78px]">
+            {footerInView && (
+              <Signature
+                key={sigPlayKey}
+                text="Let's Connect"
+                color="#f2ecec"
+                fontSize={40}
+                duration={1.15}
+                stagger={0.08}
+                inView={false}
+              />
+            )}
+          </div>
         </div>
       </footer>
     </div>

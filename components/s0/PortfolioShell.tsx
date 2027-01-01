@@ -34,6 +34,7 @@ import { LabPanel } from "./LabPanel";
 import { AboutPanel } from "./AboutPanel";
 import { SiteFooter } from "./SiteFooter";
 import CircularThemeProvider from "@/components/ui/CircularThemeProvider";
+import { SerpentCursor } from "@/components/ui/SerpentCursor";
 
 interface PortfolioShellProps {
   initialTab?: NavTabId;
@@ -139,6 +140,25 @@ export function PortfolioShell({
         introPhase === "header" ||
         introPhase === "explore")
   );
+
+  // Always start from the top Hero section when reloading the Homepage alone
+  useEffect(() => {
+    if (initialTab !== "work" || initialCaseSlug) return;
+    const prevRestoration = window.history.scrollRestoration;
+    window.history.scrollRestoration = "manual";
+    const resetTop = () => {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+      lenisRef.current?.scrollTo(0, { immediate: true, force: true });
+    };
+    resetTop();
+    const rafId = window.requestAnimationFrame(resetTop);
+    window.addEventListener("pageshow", resetTop);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener("pageshow", resetTop);
+      window.history.scrollRestoration = prevRestoration;
+    };
+  }, [initialTab, initialCaseSlug, lenisRef]);
 
   // Apply Kurohi theme CSS variables whenever theme changes
   useEffect(() => {
@@ -489,6 +509,7 @@ export function PortfolioShell({
          ==================================================================== */}
       {activeTab === "about" && <AboutPanel />}
       </main>
+      <SerpentCursor />
     </CircularThemeProvider>
   );
 }

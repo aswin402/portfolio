@@ -2,6 +2,8 @@
 
 import React, { useEffect, useRef } from "react";
 import { CASE_STUDIES } from "@/data/portfolio";
+import FadeContent from "@/components/ui/FadeContent";
+import StatsCounter from "@/components/ui/stats-counter";
 import {
   CaseCoverVisual,
   DesignSystemWall,
@@ -88,15 +90,16 @@ function RevealParagraph({
 }
 
 function parseStatNumber(value: string) {
-  const m = value.match(/^(\D*?)(\d+(?:\.\d+)?)(\D*)$/);
+  const m = value.match(/^(\D*?)(\d[\d,]*(?:\.\d+)?)(\D*)$/);
   if (!m) return null;
-  const [, pre, numStr, post] = m;
-  const dot = numStr.indexOf(".");
+  const [, pre, rawNum, post] = m;
+  const cleanNum = rawNum.replace(/,/g, "");
+  const dot = cleanNum.indexOf(".");
   return {
     pre,
     post,
-    num: parseFloat(numStr),
-    decimals: dot < 0 ? 0 : numStr.length - dot - 1,
+    num: parseFloat(cleanNum),
+    decimals: dot < 0 ? 0 : cleanNum.length - dot - 1,
   };
 }
 
@@ -123,45 +126,12 @@ export function CaseStack({
     const targets = root.querySelectorAll<HTMLElement>(
       ".case-story__row, .case-story__coda, .case-stats__cell"
     );
-    const reducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-    const countedSet = new WeakSet<HTMLElement>();
-    const rafIds = new Set<number>();
-
-    const animateCounter = (el: HTMLElement) => {
-      const parsed = parseStatNumber(el.dataset.statValue ?? "");
-      if (!parsed) return;
-      const start = performance.now();
-      const duration = 1050;
-      const tick = (now: number) => {
-        const t = Math.min(1, (now - start) / duration);
-        if (t < 1) {
-          const eased = 1 - Math.pow(1 - t, 3);
-          el.textContent = `${parsed.pre}${(parsed.num * eased).toFixed(
-            parsed.decimals
-          )}${parsed.post}`;
-          const id = requestAnimationFrame(tick);
-          rafIds.add(id);
-        } else {
-          el.textContent = el.dataset.statValue ?? el.textContent;
-        }
-      };
-      const id = requestAnimationFrame(tick);
-      rafIds.add(id);
-    };
 
     const io = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          const el = entry.target as HTMLElement;
           if (entry.isIntersecting) {
-            el.classList.add("is-in");
-            const statEl = el.querySelector<HTMLElement>(".case-stats__value");
-            if (statEl && !reducedMotion && !countedSet.has(statEl)) {
-              countedSet.add(statEl);
-              animateCounter(statEl);
-            }
+            (entry.target as HTMLElement).classList.add("is-in");
           }
         }
       },
@@ -172,7 +142,6 @@ export function CaseStack({
 
     return () => {
       io.disconnect();
-      rafIds.forEach((id) => cancelAnimationFrame(id));
     };
   }, [openCaseIndex]);
 
@@ -223,16 +192,33 @@ export function CaseStack({
 
               {/* Architectural Framing Container */}
               <div className="case-frame">
-                {/* Borderless Japanese Neo-Traditional Illustration Stage */}
+                {/* Borderless Japanese Neo-Traditional Illustration Stage with FadeContent */}
                 <div className="case-phone-mask" aria-hidden="true">
                   <div className="case-phone-stage">
-                    <CaseCoverVisual study={study} />
+                    <FadeContent
+                      effect="focus"
+                      blur={8}
+                      duration={0.85}
+                      threshold={0.14}
+                      once={true}
+                      className="w-full h-full flex items-center justify-center"
+                    >
+                      <CaseCoverVisual study={study} />
+                    </FadeContent>
                   </div>
                 </div>
 
-                {/* Editorial Monograph Copy Column (Zero Badges, Zero Hashtag Soup, Zero Dots) */}
+                {/* Editorial Monograph Copy Column with FadeContent & StatsCounter */}
                 <div className="case-cover">
-                  <div className="case-cover__content">
+                  <FadeContent
+                    effect="fade"
+                    blur={6}
+                    duration={0.8}
+                    delay={0.08}
+                    threshold={0.14}
+                    once={true}
+                    className="case-cover__content"
+                  >
                     <h2
                       className={
                         study.titleVariant === "editorial"
@@ -248,12 +234,27 @@ export function CaseStack({
                     <p className="case-summary">{study.summary}</p>
 
                     <div className="case-figures">
-                      {keyStats.map((st) => (
-                        <div key={st.label} className="case-figure">
-                          <span className="case-figure__value">{st.value}</span>
-                          <span className="case-figure__label">{st.label}</span>
-                        </div>
-                      ))}
+                      {keyStats.map((st) => {
+                        const parsed = parseStatNumber(st.value);
+                        return (
+                          <div key={st.label} className="case-figure">
+                            <span className="case-figure__value">
+                              {parsed ? (
+                                <StatsCounter
+                                  value={parsed.num}
+                                  prefix={parsed.pre}
+                                  suffix={parsed.post}
+                                  decimals={parsed.decimals}
+                                  duration={1.4}
+                                />
+                              ) : (
+                                st.value
+                              )}
+                            </span>
+                            <span className="case-figure__label">{st.label}</span>
+                          </div>
+                        );
+                      })}
                     </div>
 
                     <button
@@ -265,7 +266,7 @@ export function CaseStack({
                     >
                       Read case study
                     </button>
-                  </div>
+                  </FadeContent>
                 </div>
               </div>
 
@@ -429,7 +430,20 @@ export function CaseStack({
                                     className="case-stats__value"
                                     data-stat-value={st.value}
                                   >
-                                    {st.value}
+                                    {(() => {
+                                      const parsed = parseStatNumber(st.value);
+                                      return parsed ? (
+                                        <StatsCounter
+                                          value={parsed.num}
+                                          prefix={parsed.pre}
+                                          suffix={parsed.post}
+                                          decimals={parsed.decimals}
+                                          duration={1.4}
+                                        />
+                                      ) : (
+                                        st.value
+                                      );
+                                    })()}
                                   </span>
                                 </div>
                                 <RevealParagraph

@@ -3,7 +3,23 @@
 import React, { useEffect, useRef, useState } from "react";
 import { PROFILE } from "@/data/portfolio";
 import Lanyard from "@/components/ui/Lanyard";
+import StatsCounter from "@/components/ui/stats-counter";
+import { GithubCalendar } from "@/components/ui/github-calendar";
 import { EmailCopyButton } from "./SiteHeader";
+
+function parseMetric(raw: string) {
+  const m = raw.match(/^(\D*?)(\d[\d,]*(?:\.\d+)?)(\D*)$/);
+  if (!m) return null;
+  const [, prefix, numStr, suffix] = m;
+  const clean = numStr.replace(/,/g, "");
+  const dot = clean.indexOf(".");
+  return {
+    prefix,
+    suffix,
+    value: parseFloat(clean),
+    decimals: dot < 0 ? 0 : clean.length - dot - 1,
+  };
+}
 
 export function AboutPanel() {
   const [name, setName] = useState("");
@@ -66,18 +82,28 @@ export function AboutPanel() {
       });
     };
 
-    const io = new IntersectionObserver(evaluate, {
-      threshold: [0, 0.12, 0.2, 0.28, 0.4, 0.6, 0.8],
+    let rafId = 0;
+    const scheduleEvaluate = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        evaluate();
+      });
+    };
+
+    const io = new IntersectionObserver(scheduleEvaluate, {
+      threshold: [0, 0.14, 0.28, 0.5],
     });
     io.observe(section);
-    window.addEventListener("scroll", evaluate, { passive: true });
-    window.addEventListener("resize", evaluate, { passive: true });
+    window.addEventListener("scroll", scheduleEvaluate, { passive: true });
+    window.addEventListener("resize", scheduleEvaluate, { passive: true });
     evaluate();
 
     return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
       io.disconnect();
-      window.removeEventListener("scroll", evaluate);
-      window.removeEventListener("resize", evaluate);
+      window.removeEventListener("scroll", scheduleEvaluate);
+      window.removeEventListener("resize", scheduleEvaluate);
     };
   }, []);
 
@@ -169,29 +195,43 @@ export function AboutPanel() {
         </div>
       </section>
 
-      {/* Clean Tonal Metrics Band */}
+      {/* Clean Tonal Metrics Band with StatsCounter Animation */}
       <section className="w-full bg-[var(--kurohi-bg-elevated)]">
         <div className="max-w-6xl mx-auto px-6 md:px-10 py-14 grid grid-cols-2 lg:grid-cols-4 gap-8">
-          {PROFILE.metrics.map((m) => (
-            <div
-              key={m.label}
-              className="flex flex-col items-start gap-1.5"
-            >
-              <span
-                className="font-[family-name:var(--font-anton)] text-5xl md:text-6xl leading-none tabular-nums"
-                style={{
-                  color: m.accent
-                    ? "var(--kurohi-blood)"
-                    : "var(--kurohi-text)",
-                }}
+          {PROFILE.metrics.map((m) => {
+            const parsed = parseMetric(m.value);
+            return (
+              <div
+                key={m.label}
+                className="flex flex-col items-start gap-1.5"
               >
-                {m.value}
-              </span>
-              <span className="text-sm text-[var(--kurohi-text-muted)] font-medium">
-                {m.label}
-              </span>
-            </div>
-          ))}
+                <span
+                  className="font-[family-name:var(--font-anton)] text-5xl md:text-6xl leading-none tabular-nums"
+                  style={{
+                    color: m.accent
+                      ? "var(--kurohi-blood)"
+                      : "var(--kurohi-text)",
+                  }}
+                >
+                  {parsed ? (
+                    <StatsCounter
+                      value={parsed.value}
+                      prefix={parsed.prefix}
+                      suffix={parsed.suffix}
+                      decimals={parsed.decimals}
+                      duration={1.6}
+                      formatCommas={true}
+                    />
+                  ) : (
+                    m.value
+                  )}
+                </span>
+                <span className="text-sm text-[var(--kurohi-text-muted)] font-medium">
+                  {m.label}
+                </span>
+              </div>
+            );
+          })}
         </div>
       </section>
 
@@ -233,6 +273,24 @@ export function AboutPanel() {
               {PROFILE.location}
             </span>
           </div>
+        </div>
+      </section>
+
+      {/* Live GitHub Contributions Calendar (@aswin402) */}
+      <section
+        className="max-w-5xl mx-auto px-6 md:px-10 pt-20"
+        aria-label="Live GitHub contribution activity"
+      >
+        <h2 className="font-[family-name:var(--font-anton)] text-3xl md:text-5xl uppercase leading-none text-[var(--kurohi-text)] mb-8">
+          GitHub Activity
+        </h2>
+        <div className="bg-[var(--kurohi-bg-elevated)] p-7 md:p-10">
+          <GithubCalendar
+            username="aswin402"
+            colorSchema="kurohi"
+            shape="rounded"
+            showTotal={true}
+          />
         </div>
       </section>
 
@@ -419,8 +477,8 @@ export function AboutPanel() {
             zIndex: 15,
             opacity: lanyardDropped ? 1 : 0,
             transition: lanyardDropped
-              ? "opacity 220ms ease-out"
-              : "opacity 260ms ease-in 280ms",
+              ? "opacity 280ms ease-out"
+              : "opacity 340ms ease-in 500ms",
           }}
         >
           <Lanyard
@@ -437,10 +495,10 @@ export function AboutPanel() {
             size={0.56}
             strapLength={0.26}
             strapWidth={0.68}
-            gravity={1}
-            damping={0.5}
-            elasticity={0.5}
-            breeze={0.45}
+            gravity={0.95}
+            damping={0.54}
+            elasticity={0.48}
+            breeze={0.42}
             interactive={true}
             intro={true}
             dropped={lanyardDropped}

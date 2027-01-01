@@ -1066,37 +1066,25 @@ const Lanyard = ({
     let lastDropped = settingsRef.current.dropped;
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
+    const LIFT_MULT = 0.76;
+    const smoothstep = (t: number) => t * t * (3 - 2 * t);
+    const descentCurve = (lift: number) => Math.pow(clamp(lift, 0, 1), 2.2);
+
     const placeAboveNavbar = (simObj: Simulation, cardLay: CardLayout, lift: number) => {
-      const topY = baseAnchorY + lift * viewWorldHeight * 1.3;
+      const topY = baseAnchorY + descentCurve(lift) * viewWorldHeight * LIFT_MULT;
       simObj.anchor.y = topY;
       placeHanging(simObj, cardLay, false);
     };
 
     const launchDropFromNavbar = (simObj: Simulation, cardLay: CardLayout) => {
       simObj.grab = null;
-      simObj.anchor.y = baseAnchorY;
-      simObj.nodes[0].copy(simObj.anchor);
-      simObj.previous[0].copy(simObj.anchor);
-      // Start tucked right behind the navbar top edge so XPBD gravity drops the card smoothly into view
-      const startY = baseAnchorY + cardLay.height * 0.48;
-      for (let i = 1; i <= JOINTS; i++) {
-        const frac = i / JOINTS;
-        simObj.nodes[i].set(
-          simObj.anchor.x + Math.sin(frac * Math.PI) * 0.08,
-          mix(baseAnchorY + 0.06, startY + cardLay.hangY, frac),
-          0.02 * frac
-        );
-        simObj.previous[i].copy(simObj.nodes[i]);
-        simObj.velocities[i].set(-0.35 * frac, -2.4, 0);
-      }
-      simObj.body.quaternion.setFromAxisAngle(new THREE.Vector3(0, 0, 1), 0.16);
+      // Place cleanly tucked just behind the navbar and let tick() glide the strap + card down smoothly over ~1.35s
+      liftOffset = 1;
+      placeAboveNavbar(simObj, cardLay, 1);
+      simObj.body.quaternion.setFromAxisAngle(new THREE.Vector3(0, 0, 1), 0.075);
       simObj.body.previousQuaternion.copy(simObj.body.quaternion);
-      simObj.body.hang.set(0, cardLay.hangY, 0);
-      simObj.body.position.set(simObj.anchor.x + 0.14, startY, 0.02);
-      simObj.body.previous.copy(simObj.body.position);
-      simObj.body.velocity.set(-0.7, -2.8, 0.15);
-      simObj.body.angular.set(0.25, 0.4, -0.7);
-      simObj.lengths.fill(simObj.rest);
+      simObj.body.velocity.set(-0.22, 0, 0.05);
+      simObj.body.angular.set(0.04, 0.16, -0.2);
       simObj.turn = 0;
       simObj.twist = 0;
       simObj.twistRaw = 0;
@@ -1155,7 +1143,7 @@ const Lanyard = ({
       viewWorldHeight = viewHeight;
       const cardTop = viewHeight / 2 - viewHeight * mix(0.12, 0.42, clamp(s.strapLength, 0, 1));
       const hangTop = cardTop + (layout.hangY - layout.height / 2);
-      sim.anchor.set(anchorX, anchorY + liftOffset * viewHeight * 1.3, 0);
+      sim.anchor.set(anchorX, anchorY + descentCurve(liftOffset) * viewHeight * LIFT_MULT, 0);
       configureSimulation(sim, layout, anchorY - hangTop);
       sim.nodes[0].copy(sim.anchor);
       sim.previous[0].copy(sim.anchor);
@@ -1206,15 +1194,15 @@ const Lanyard = ({
         }
       }
 
-      // Respond smoothly to dropped prop toggles (fall from navbar / retract back up)
+      // Respond smoothly to dropped prop toggles (slow graceful fall from navbar / smooth retract back up)
       if (placed && s.dropped !== lastDropped) {
         lastDropped = s.dropped;
         if (s.dropped) {
-          liftOffset = 0;
           if (reducedMotion) {
+            liftOffset = 0;
             sim.anchor.y = baseAnchorY;
             placeHanging(sim, layout, false);
-          } else {
+          } else if (liftOffset >= 0.85) {
             launchDropFromNavbar(sim, layout);
           }
         } else {
@@ -1396,28 +1384,52 @@ const Lanyard = ({
     const tick = (now: number) => {
       raf = 0;
       if (!alive) return;
-      const dt = Math.min(1 / 30, Math.max(1 / 240, (now - last) / 1000));
+      const realDt = Math.min(0.1, Math.max(1 / 240, (now - last) / 1000));
+      const dt = Math.min(1 / 30, realDt);
       last = now;
       time += dt;
       const s = settingsRef.current!;
 
-      // Smoothly winch lanyard straight back up behind navbar when dropped === false
-      let retracting = false;
+      // Smoothly glide lanyard down out of navbar (~1.35s wall-clock ease-out) or winch back up (~0.80s)
+      let transitioning = false;
       if (!s.dropped && liftOffset < 1) {
-        liftOffset = Math.min(1, liftOffset + dt * 2.15);
-        const eased = liftOffset * liftOffset * (3 - 2 * liftOffset);
-        sim.anchor.y = baseAnchorY + eased * viewWorldHeight * 1.3;
+        const prevEased = smoothstep(liftOffset);
+        liftOffset = Math.min(1, liftOffset + realDt / 0.8);
+        const nextEased = smoothstep(liftOffset);
+        const dy = (nextEased - prevEased) * viewWorldHeight * LIFT_MULT;
+        sim.anchor.y = baseAnchorY + nextEased * viewWorldHeight * LIFT_MULT;
         sim.nodes[0].copy(sim.anchor);
-        retracting = true;
+        sim.previous[0].copy(sim.anchor);
+        const follow = dy * 0.86;
+        for (let i = 1; i <= JOINTS; i++) {
+          sim.nodes[i].y += follow;
+          sim.previous[i].y += follow;
+        }
+        sim.body.position.y += follow;
+        sim.body.previous.y += follow;
+        transitioning = true;
       } else if (!s.dropped && liftOffset >= 1) {
-        sim.anchor.y = baseAnchorY + viewWorldHeight * 1.3;
+        sim.anchor.y = baseAnchorY + viewWorldHeight * LIFT_MULT;
         sim.nodes[0].copy(sim.anchor);
+        sim.previous[0].copy(sim.anchor);
         render();
         return;
       } else if (s.dropped && liftOffset > 0) {
-        liftOffset = 0;
-        sim.anchor.y = baseAnchorY;
+        const prevEased = descentCurve(liftOffset);
+        liftOffset = Math.max(0, liftOffset - realDt / 1.35);
+        const nextEased = descentCurve(liftOffset);
+        const dy = (nextEased - prevEased) * viewWorldHeight * LIFT_MULT;
+        sim.anchor.y = baseAnchorY + nextEased * viewWorldHeight * LIFT_MULT;
         sim.nodes[0].copy(sim.anchor);
+        sim.previous[0].copy(sim.anchor);
+        const follow = dy * 0.98;
+        for (let i = 1; i <= JOINTS; i++) {
+          sim.nodes[i].y += follow;
+          sim.previous[i].y += follow;
+        }
+        sim.body.position.y += follow;
+        sim.body.previous.y += follow;
+        transitioning = true;
       }
 
       const current = physics();
@@ -1428,7 +1440,7 @@ const Lanyard = ({
         placeHanging(sim, layout, false);
       }
       render();
-      const resting = !retracting && sim.calm > 1.2 && !sim.grab && current.breeze === 0;
+      const resting = !transitioning && sim.calm > 1.2 && !sim.grab && current.breeze === 0;
       if (visible && !resting) raf = requestAnimationFrame(tick);
     };
 

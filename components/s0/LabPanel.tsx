@@ -1,12 +1,14 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { VISUAL_LAB_ITEMS } from "@/data/portfolio";
 import {
   CORE_STACK_DOMAINS,
   STACK_SPECIALTIES,
   StackIconShape,
 } from "@/data/stack-icons";
+import AsciiGlitchRipple from "@/components/ui/ascii-glitch-ripple";
+import StatsCounter from "@/components/ui/stats-counter";
 import { LiveAsciiHudCanvas } from "./CaseVisuals";
 
 function StackBrandIcon({ shapes }: { shapes: StackIconShape[] }) {
@@ -80,6 +82,42 @@ function StackBrandIcon({ shapes }: { shapes: StackIconShape[] }) {
 export function LabPanel() {
   const [selectedExp, setSelectedExp] = useState(0);
   const current = VISUAL_LAB_ITEMS[selectedExp];
+  const coreStackRef = useRef<HTMLElement>(null);
+
+  // Switch navbar to dark Kurohi Obsidian theme when scrolling into the dark Core Stack & Tooling section
+  useEffect(() => {
+    const section = coreStackRef.current;
+    if (!section) return;
+    const root = document.documentElement;
+    let rafId = 0;
+
+    const syncHeaderTheme = () => {
+      const header = document.querySelector<HTMLElement>(".site-header");
+      const headerH = header ? header.getBoundingClientRect().height : 56;
+      const rect = section.getBoundingClientRect();
+      const enteredDarkZone = rect.top <= headerH + 2 && rect.bottom > headerH * 0.5;
+      root.toggleAttribute("data-header-black", enteredDarkZone);
+    };
+
+    const scheduleSync = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        syncHeaderTheme();
+      });
+    };
+
+    syncHeaderTheme();
+    window.addEventListener("scroll", scheduleSync, { passive: true });
+    window.addEventListener("resize", scheduleSync, { passive: true });
+
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", scheduleSync);
+      window.removeEventListener("resize", scheduleSync);
+      root.removeAttribute("data-header-black");
+    };
+  }, []);
 
   return (
     <div className="w-full bg-[var(--kurohi-bg)] text-[var(--kurohi-text)]">
@@ -87,7 +125,9 @@ export function LabPanel() {
       <section className="max-w-6xl mx-auto px-6 md:px-10 pt-14 pb-20">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-10">
           <h1 className="font-[family-name:var(--font-anton)] text-5xl md:text-7xl uppercase leading-[0.92] tracking-tight text-[var(--kurohi-text)]">
-            Open Systems &amp; Lab
+            <AsciiGlitchRipple as="span" dur={950} spread={1.15}>
+              Open Systems & Lab
+            </AsciiGlitchRipple>
           </h1>
           <p className="max-w-md text-base text-[var(--kurohi-text-muted)] leading-relaxed">
             Zero-dependency Blood and Rust engines, WASM tool-routing lattices,
@@ -111,13 +151,17 @@ export function LabPanel() {
               </div>
               <div className="space-y-2">
                 <h2 className="font-[family-name:var(--font-anton)] text-3xl md:text-4xl uppercase leading-[0.95] text-[var(--kurohi-text)]">
-                  {current.title}
+                  <AsciiGlitchRipple as="span" dur={850} spread={1.15}>
+                    {current.title}
+                  </AsciiGlitchRipple>
                 </h2>
                 <span
                   className="block text-sm font-semibold tabular-nums"
                   style={{ color: current.accent }}
                 >
-                  {current.metric}
+                  <AsciiGlitchRipple as="span" dur={700} spread={1.0}>
+                    {current.metric}
+                  </AsciiGlitchRipple>
                 </span>
               </div>
             </div>
@@ -173,7 +217,9 @@ export function LabPanel() {
                 <div className="min-w-0 flex-1 space-y-1.5">
                   <div className="flex items-baseline justify-between gap-3">
                     <h3 className="text-lg font-bold tracking-tight text-[var(--kurohi-text)]">
-                      {item.title}
+                      <AsciiGlitchRipple as="span" dur={780} spread={1.1}>
+                        {item.title}
+                      </AsciiGlitchRipple>
                     </h3>
                     <span
                       className="text-xs font-semibold tabular-nums shrink-0"
@@ -197,11 +243,18 @@ export function LabPanel() {
       </section>
 
       {/* Core Stack & Tooling — Expanded from Resume & GitHub Profile with Brand Icons */}
-      <section className="w-full bg-[#0d090a] text-[#f0e9e9] py-20 px-6 md:px-10">
+      <section
+        ref={coreStackRef}
+        id="core-stack"
+        aria-label="Core stack and tooling"
+        className="w-full bg-[#0d090a] text-[#f0e9e9] py-20 px-6 md:px-10"
+      >
         <div className="max-w-6xl mx-auto">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-12">
             <h2 className="font-[family-name:var(--font-anton)] text-4xl md:text-6xl uppercase leading-[0.92] text-[#f0e9e9]">
-              Core Stack &amp; Tooling
+              <AsciiGlitchRipple as="span" dur={950} spread={1.15}>
+                Core Stack & Tooling
+              </AsciiGlitchRipple>
             </h2>
             <p className="max-w-md text-sm text-[#a39598] leading-relaxed">
               67 production languages, cloud platforms, frameworks, native GPU
@@ -227,7 +280,7 @@ export function LabPanel() {
                     </p>
                   </div>
                   <span className="font-[family-name:var(--font-mono)] text-xs font-semibold tabular-nums text-[#7f6e72] shrink-0">
-                    {String(domain.items.length).padStart(2, "0")}
+                    <StatsCounter value={domain.items.length} duration={1.1} />
                   </span>
                 </div>
 

@@ -380,7 +380,7 @@ export function useS0ScrollMetrics(enabled: boolean) {
       );
       root.style.setProperty("--hero-case-progress", heroProgress.toFixed(3));
       root.toggleAttribute("data-footer-reveal", footerRevealProgress === 1);
-      root.toggleAttribute("data-header-black", footerTop <= headerH);
+      root.toggleAttribute("data-header-black", footerTop <= headerH * 0.55);
       root.toggleAttribute("data-scrolled", window.scrollY > 4);
       root.toggleAttribute("data-last-case-docked", lastTop <= headerH);
 

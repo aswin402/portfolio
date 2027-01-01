@@ -559,6 +559,26 @@ html.lenis.lenis-smooth {
 .page--lab .site-header {
   background-color: var(--kurohi-bg);
   border-bottom: 1px solid var(--divider-color);
+  transition:
+    background-color 0.28s ease,
+    border-color 0.28s ease,
+    transform var(--case-open-duration, 0.64s) var(--case-open-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    opacity var(--case-open-duration, 0.4s) var(--case-open-ease, ease);
+}
+:root[data-header-black] .page--lab::before {
+  background-color: var(--footer-header-bg);
+}
+:root[data-header-black] .page--lab .site-header {
+  background-color: var(--footer-header-bg);
+  border-bottom-color: #24191c;
+}
+:root[data-header-black] .page--lab .site-header .logo,
+:root[data-header-black] .page--lab .site-header .header-location,
+:root[data-header-black] .page--lab .site-header .tabs-indicator,
+:root[data-header-black] .page--lab .site-header .tabs button,
+:root[data-header-black] .page--lab .site-header .email-copy,
+:root[data-header-black] .page--lab .site-header .social-link {
+  --fill-local-y: -999px;
 }
 .site-header::before {
   content: "";
@@ -735,10 +755,12 @@ html.lenis.lenis-smooth {
 :root[data-theme="light"] .logo-mark__img--light {
   display: block;
 }
-html[data-header-black] .logo-mark__img--dark {
+:root[data-header-black] .logo-mark__img--dark,
+:root[data-theme="light"][data-header-black] .logo-mark__img--dark {
   display: block;
 }
-html[data-header-black] .logo-mark__img--light {
+:root[data-header-black] .logo-mark__img--light,
+:root[data-theme="light"][data-header-black] .logo-mark__img--light {
   display: none;
 }
 
@@ -2871,7 +2893,90 @@ html[data-last-case-docked] .case-divider-pin {
   .ds-wall__track {
     animation: none !important;
   }
-  .click-burst {
+  .click-burst,
+  .cur-snake {
     display: none !important;
+  }
+}
+
+/* ==========================================================================
+   GLOBAL KUROHI RED-ORANGE SERPENT CURSOR (.cur.cur-snake)
+   ========================================================================== */
+
+@property --x {
+  syntax: "<length-percentage>";
+  inherits: true;
+  initial-value: -100px;
+}
+@property --y {
+  syntax: "<length-percentage>";
+  inherits: true;
+  initial-value: -100px;
+}
+@property --angle {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+@property --speed {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+.cur.cur-snake {
+  --ink: currentColor;
+  --ink-2: #ff2414;
+  --ink-3: #ff8c42;
+  --c: var(--ink-2);
+  --c2: var(--ink-3);
+  --bibata-outline: #faf5f5;
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+html[data-theme="light"] .cur.cur-snake {
+  --ink-2: #c4160c;
+  --ink-3: #ff6a1a;
+  --bibata-outline: #141011;
+}
+.cur.cur-snake.is-active {
+  opacity: 1;
+}
+.cur-snake .cursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: calc(19px - var(--i) * 1.4px);
+  height: calc(19px - var(--i) * 1.4px);
+  color: color-mix(in srgb, var(--c) calc(100% - var(--i) * 12%), var(--c2));
+  opacity: calc(1 - var(--i) * 0.11);
+  transform: translate3d(calc(var(--x) - 2px), calc(var(--y) - 2px), 0);
+  transition: transform calc(0.06s + var(--i) * 0.045s) cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  will-change: transform;
+  z-index: calc(10 - var(--i));
+}
+.cur-snake .bibata-cursor-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html.has-snake-cursor,
+  html.has-snake-cursor * {
+    cursor: none !important;
+  }
+  html.has-snake-cursor input,
+  html.has-snake-cursor textarea,
+  html.has-snake-cursor [contenteditable="true"] {
+    cursor: text !important;
   }
 }
