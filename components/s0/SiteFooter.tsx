@@ -1,10 +1,17 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { PROFILE } from "@/data/portfolio";
-import ParticleRays from "@/components/ui/ParticleRays";
-import { Signature } from "@/components/ui/signature";
 import { GmailCopyIconButton } from "./SiteHeader";
+
+const ParticleRays = dynamic(() => import("@/components/ui/ParticleRays"), {
+  ssr: false,
+});
+const Signature = dynamic(
+  () => import("@/components/ui/signature").then((m) => m.Signature),
+  { ssr: false }
+);
 
 interface SiteFooterProps {
   onConnect?: () => void;

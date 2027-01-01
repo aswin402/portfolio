@@ -7,16 +7,22 @@ import React, {
   useSyncExternalStore,
 } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { S0ThemeName } from "@/data/portfolio";
 import { applyS0Theme } from "@/hooks/useS0Engine";
 import { Classic } from "@/components/ui/classic";
 import CircularThemeProvider, {
   useCircularTheme,
 } from "@/components/ui/CircularThemeProvider";
-import { FlappyCraneGame } from "@/components/ui/FlappyCraneGame";
 import { SerpentCursor } from "@/components/ui/SerpentCursor";
 import { SkeletonImage } from "@/components/ui/skeleton";
 import { getOfflineAssetUrl } from "@/lib/offlineAssets";
+
+const FlappyCraneGame = dynamic(
+  () =>
+    import("@/components/ui/FlappyCraneGame").then((m) => m.FlappyCraneGame),
+  { ssr: false }
+);
 
 const THEME_STORAGE_KEY = "kurohi-portfolio-theme";
 const THEME_CHANGE_EVENT = "kurohi-theme-change";

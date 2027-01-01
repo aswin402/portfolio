@@ -1,8 +1,13 @@
 "use client";
 
 import React, { useEffect, useState, useSyncExternalStore } from "react";
+import dynamic from "next/dynamic";
 import { warmOfflineAssets } from "@/lib/offlineAssets";
-import { StatusPageShell } from "./StatusPageShell";
+
+const StatusPageShell = dynamic(
+  () => import("./StatusPageShell").then((m) => m.StatusPageShell),
+  { ssr: false }
+);
 
 function subscribeOnlineStatus(onStoreChange: () => void) {
   window.addEventListener("offline", onStoreChange);
@@ -42,6 +47,9 @@ export function OfflineGuardian() {
     let idleId = 0;
     const runWarm = () => {
       void warmOfflineAssets();
+      // Pre-warm StatusPageShell & FlappyCraneGame chunks during idle so going offline stays 100% instant
+      void import("./StatusPageShell");
+      void import("@/components/ui/FlappyCraneGame");
     };
     const w = window as Window & {
       requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;

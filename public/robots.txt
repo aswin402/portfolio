@@ -1,0 +1,33 @@
+# Robots & AI Search / ChatGPT Discovery Policy — https://aswin402.github.io/
+
+User-agent: *
+Allow: /
+Disallow: /offline/
+
+# OpenAI ChatGPT Search, Citations & Ads Crawlers
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /offline/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /offline/
+
+User-agent: GPTBot
+Allow: /
+Disallow: /offline/
+
+# Other AI Answer Engines & Search Crawlers
+User-agent: PerplexityBot
+Allow: /
+Disallow: /offline/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /offline/
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /offline/
+
+Sitemap: https://aswin402.github.io/sitemap.xml

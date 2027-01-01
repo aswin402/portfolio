@@ -139,7 +139,7 @@ export const PROFILE = {
   phoneHref: "tel:+919384514564",
   github: "https://github.com/aswin402",
   linkedin: "https://linkedin.com/in/aswin-vishal",
-  website: "https://my-protfolio-beryl-psi.vercel.app/",
+  website: "https://aswin402.github.io/",
   metaLeft: "SYSTEMS & AI ENGINEER",
   metaRight: "FLUTTER · CLOUD · FULLSTACK",
   heroStaticWord: "ENGINEER",

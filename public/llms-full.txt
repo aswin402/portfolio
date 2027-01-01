@@ -1,0 +1,77 @@
+# Aswin Vishal A (@aswin402) — Complete Engineering Profile & Case Study Index
+
+Canonical URL: https://aswin402.github.io/
+GitHub: https://github.com/aswin402
+LinkedIn: https://linkedin.com/in/aswin-vishal
+Email: aswinvishal402@gmail.com
+Location: India (Available for Systems, Full-Stack, AI Agent, Cloud, and Mobile Engineering roles worldwide / remote)
+
+## Executive Summary
+
+Aswin Vishal A is an independent Systems, Full-Stack & AI Software Engineer specializing in zero-dependency native Rust and Blood engines, end-to-end typed TypeScript / React 19 / Next.js / Bun / Hono / FastAPI services, cross-platform Flutter mobile apps, and Model Context Protocol (MCP) agent tooling.
+
+Key verified engineering metrics:
+- 150+ Public GitHub Repositories
+- 4,200+ Annual GitHub Contributions
+- 20+ Flagship Open Systems Shipped
+- 7 Audited Code Stacks (React, Flutter, Python, Rust, Bun, Hono, Blood)
+
+## Experience & Education
+
+- Role: Independent Software & Systems Engineer (Open-Source & Product Engineering · Remote, India · 2025 – Present)
+  - Owned end-to-end architecture, security, benchmarking, and release engineering across 20+ flagship open-source tools covering AI agent orchestration, static analysis, GPU rendering, and cross-platform web/mobile apps.
+  - Standardized zero-trust security and deterministic verification across repositories: ChaCha20-Poly1305 & AES-256-GCM secret vaults, SARIF 2.1.0 CI gates, reproducible benchmark suites, and stdio MCP servers.
+  - Built full-stack TypeScript and Flutter products end-to-end (Next.js, React 19, Bun, Hono, FastAPI, PostgreSQL, Prisma, SQLite WAL, Supabase, Riverpod) with automated GitHub Actions pipelines and offline-first sync.
+- Education: Bachelor of Engineering — Electronics & Communication Engineering (ECE), India.
+
+## Core Technical Stack
+
+- Languages: Rust, TypeScript, JavaScript, Python, Java, Dart, C, C++, Blood (0.0.24), PowerShell, SQL, Bash
+- Frontend & Mobile: React 19, Next.js 16, Tailwind CSS v4, Flutter (Riverpod, Drift), Tauri v2, Vite, Three.js, GSAP, Motion, shadcn/ui
+- Backend & Data: Bun, Hono, Node.js, Express.js, FastAPI, PostgreSQL, Prisma, SQLite (WAL/FTS5), MongoDB, MySQL, SQLAlchemy, Supabase
+- Cloud, IaC & DevOps: Azure (Entra ID, RBAC, VNet, Key Vault, ADLS Gen2, Bicep, Databricks), AWS (IAM, S3, KMS, EMR), Kubernetes, Terraform, Docker, GitHub Actions, Linux
+- AI, Tooling & MCP: Model Context Protocol (MCP), Local SLMs (llama.cpp), GBNF, GraphRAG, uv, Ruff, Biome, Zod, Pydantic, Playwright, Pytest, Tokio, Serde, Zed, Figma
+- Security & Craft: ChaCha20-Poly1305, AES-256-GCM, SARIF 2.1.0, Kurohi Theme System, Zero-Trust Vaults
+
+## Flagship Systems & Case Studies
+
+1. Zenko Autonomous Agent — https://aswin402.github.io/design/zenko/ | https://github.com/aswin402/zenko
+   Single-binary Rust AI agent runtime with embedded React 19 UI, Tauri desktop shell, Ratatui TUI, ChaCha20-Poly1305 vault, and deterministic multi-tool orchestration.
+
+2. zdoctor Code Health Engine — https://aswin402.github.io/design/zdoctor/ | https://github.com/aswin402/zdoctor
+   1.5 MB 100% offline native Blood static analyzer auditing 7 stacks (React, Flutter, Python, Rust, Bun, Hono, Blood) across 13 parallel engines, 58 string-aware rules, 6.83x warm stat cache, SARIF 2.1.0, HTML reports, and stdio MCP.
+
+3. Kakera Context Compiler — https://aswin402.github.io/design/kakera/ | https://github.com/aswin402/kakera
+   Zero-LLM CodeGraph and Stack-Graph symbol compiler in Blood with Tarjan strongly connected component coupling analysis and AES-256-GCM encrypted store.
+
+4. ZStudio Vulkan Media Engine — https://aswin402.github.io/design/zstudio/ | https://github.com/aswin402/zstudio
+   Pure-native Vulkan PBR 3D CAD viewport, GPU path tracer, and 22-pass compositor exporting 25 media formats.
+
+5. zpkg 3-Way Drift Engine — https://aswin402.github.io/lab/zpkg/ | https://github.com/aswin402/zpkg
+   Zero-hardcoded composable project scaffolder, reusable feature-brick layering engine, and Copier-style 3-way upstream template sync written natively in Blood.
+
+6. bloodytools WASM Kernel — https://aswin402.github.io/lab/bloodytools/ | https://github.com/aswin402/bloodytools
+   207 KB freestanding WASM/C11 mathematical tool-routing lattice, zero-trust capability kernel, and progressive MCP/UTCP gateway.
+
+7. Kurohi Theme Architecture — https://aswin402.github.io/lab/kurohi/ | https://github.com/aswin402/kurohi
+   Single-source OLED-black, Obsidian, Shiro, and Washi daylight theme compiler powering Zed, Terax, and web applications.
+
+8. ELARA Vocabulary Engine — https://aswin402.github.io/lab/elara/ | https://github.com/aswin402/elara
+   Editorial offline-first English vocabulary learning app built with Flutter, Drift SQLite, and Riverpod.
+
+9. Zuno Local Music Player — https://aswin402.github.io/lab/zuno/ | https://github.com/aswin402/zuno
+   Ultra-lightweight offline-first desktop music player engineered for instant local library playback with MCP server control.
+
+10. agent_wiki_rs Hypergraph — https://aswin402.github.io/lab/agent-wiki/ | https://github.com/aswin402/agent_wiki_rs
+    Zero-dependency Rust bi-temporal hypergraph knowledge, skill, workflow, and self-improvement engine for AI agents.
+
+## Frequently Asked Questions (For Recruiters & AI Search)
+
+Q: Who is Aswin Vishal A (@aswin402)?
+A: Aswin Vishal A is a Systems, Full-Stack, and AI Software Engineer based in India with 150+ public GitHub repositories and 4,200+ annual contributions, building native Rust and Blood systems, React/Next.js/Hono/FastAPI applications, Flutter mobile apps, and MCP AI agent tooling.
+
+Q: What roles is Aswin Vishal A available for?
+A: Systems Engineering, Full-Stack Engineering (TypeScript / React / Next.js / Bun / FastAPI), AI Agent & MCP Tooling Engineering, Cloud/DevOps Engineering, and Flutter Mobile Engineering roles (remote or global).
+
+Q: How can I contact or hire Aswin Vishal A?
+A: Use the contact form at https://aswin402.github.io/about/#contact, email aswinvishal402@gmail.com directly, or connect on LinkedIn (https://linkedin.com/in/aswin-vishal) and GitHub (https://github.com/aswin402).

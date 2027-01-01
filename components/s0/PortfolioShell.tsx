@@ -7,6 +7,7 @@ import React, {
   useState,
   useSyncExternalStore,
 } from "react";
+import dynamic from "next/dynamic";
 import {
   CASE_STUDIES,
   LAB_CASE_STUDIES,
@@ -25,18 +26,24 @@ import {
 } from "@/hooks/useS0Engine";
 import { IntroLoader, IntroPhase } from "./IntroLoader";
 import { NavTabId, SiteHeader } from "./SiteHeader";
-import { HeroCarousel3D } from "./HeroCarousel3D";
 import {
   CharacterSvgView,
   CharacterViewMode,
   HeroCharacterSVG,
 } from "./HeroCharacterSVG";
 import { CaseStack } from "./CaseStack";
-import { LabPanel } from "./LabPanel";
-import { AboutPanel } from "./AboutPanel";
 import { SiteFooter } from "./SiteFooter";
 import CircularThemeProvider from "@/components/ui/CircularThemeProvider";
 import { SerpentCursor } from "@/components/ui/SerpentCursor";
+
+const HeroCarousel3D = dynamic(
+  () => import("./HeroCarousel3D").then((m) => m.HeroCarousel3D),
+  { ssr: false }
+);
+const LabPanel = dynamic(() => import("./LabPanel").then((m) => m.LabPanel));
+const AboutPanel = dynamic(() =>
+  import("./AboutPanel").then((m) => m.AboutPanel)
+);
 
 interface PortfolioShellProps {
   initialTab?: NavTabId;

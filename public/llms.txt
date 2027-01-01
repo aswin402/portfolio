@@ -1,0 +1,37 @@
+# Aswin Vishal A (@aswin402)
+
+> Systems, Full-Stack & AI Software Engineer in India building zero-dependency native Rust & Blood engines, React 19 / Next.js / Hono / FastAPI web services, offline-first Flutter apps, and Model Context Protocol (MCP) agent tooling. 150+ public GitHub repositories and 4,200+ annual contributions.
+
+- Canonical Website: https://aswin402.github.io/
+- Full Engineering Dossier: https://aswin402.github.io/llms-full.txt
+- GitHub: https://github.com/aswin402
+- LinkedIn: https://linkedin.com/in/aswin-vishal
+- Contact Email: aswinvishal402@gmail.com
+- Location: India (Open to remote & global Systems, Full-Stack, AI Agent, and Mobile Engineering roles)
+
+## Primary Pages
+
+- [Home & Selected Work](https://aswin402.github.io/): Interactive 3D Japanese Neo-Traditional showcase and flagship engineering case studies.
+- [Open Systems & Lab](https://aswin402.github.io/lab/): 6 open-source systems and 67 production stack tools across Rust, Blood, TypeScript, Flutter, Cloud, and AI/MCP.
+- [About, Experience & Contact](https://aswin402.github.io/about/): Biography, 150+ repo / 4,200+ contribution metrics, live GitHub activity, technical skills, and direct contact form.
+
+## Flagship Engineering Case Studies
+
+- [Zenko Autonomous Agent](https://aswin402.github.io/design/zenko/): Single-binary Rust AI agent runtime with embedded React 19 UI, Tauri desktop shell, Ratatui TUI, and encrypted secret vault.
+- [zdoctor Code Health Engine](https://aswin402.github.io/design/zdoctor/): 1.5 MB offline native Blood static analyzer auditing 7 stacks across 13 parallel engines, 58 string-aware rules, SARIF 2.1.0, and stdio MCP.
+- [Kakera Context Compiler](https://aswin402.github.io/design/kakera/): Zero-LLM CodeGraph and Stack-Graph symbol compiler in Blood with Tarjan SCC coupling analysis and AES-256-GCM vault.
+- [ZStudio Vulkan Media Engine](https://aswin402.github.io/design/zstudio/): Pure-native Vulkan PBR viewport, GPU path tracer, and 22-pass compositor exporting 25 media formats.
+
+## Open Systems Lab Case Studies
+
+- [zpkg 3-Way Drift Engine](https://aswin402.github.io/lab/zpkg/): Zero-hardcoded composable project scaffolder and Copier-style 3-way upstream template sync engine in Blood.
+- [bloodytools WASM Kernel](https://aswin402.github.io/lab/bloodytools/): 207 KB freestanding WASM/C11 mathematical tool-routing lattice, zero-trust capability kernel, and MCP/UTCP gateway.
+- [Kurohi Theme Architecture](https://aswin402.github.io/lab/kurohi/): Single-source OLED-black, Obsidian, Shiro, and Washi daylight theme compiler for Zed, Terax, and web apps.
+- [ELARA Vocabulary Engine](https://aswin402.github.io/lab/elara/): Offline-first English vocabulary mobile app built with Flutter, Drift SQLite, and Riverpod.
+- [Zuno Local Music Player](https://aswin402.github.io/lab/zuno/): Ultra-lightweight offline-first desktop music player with instant local library indexing and MCP control.
+- [agent_wiki_rs Hypergraph](https://aswin402.github.io/lab/agent-wiki/): Zero-dependency Rust bi-temporal hypergraph knowledge, skill, workflow, and self-improvement engine.
+
+## Optional
+
+- [Signature 402 Page](https://aswin402.github.io/402/): Bespoke Kurohi Japanese Neo-Traditional HTTP 402 tribute for @aswin402.
+- [XML Sitemap](https://aswin402.github.io/sitemap.xml): Complete machine-readable index of all canonical routes.

@@ -1,13 +1,17 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { toast } from "@/components/ui/toast";
 import { PROFILE } from "@/data/portfolio";
-import Lanyard from "@/components/ui/Lanyard";
 import { Skeleton } from "@/components/ui/skeleton";
 import StatsCounter from "@/components/ui/stats-counter";
 import { GithubCalendar } from "@/components/ui/github-calendar";
 import { EmailCopyButton } from "./SiteHeader";
+
+const Lanyard = dynamic(() => import("@/components/ui/Lanyard"), {
+  ssr: false,
+});
 
 function parseMetric(raw: string) {
   const m = raw.match(/^(\D*?)(\d[\d,]*(?:\.\d+)?)(\D*)$/);
