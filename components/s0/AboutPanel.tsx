@@ -190,29 +190,36 @@ export function AboutPanel() {
 
     try {
       if (web3FormsKey) {
-        const formData = new FormData();
-        formData.append("access_key", web3FormsKey);
-        formData.append("name", trimmedName);
-        formData.append("email", trimmedEmail);
-        formData.append("message", trimmedMessage);
-        formData.append(
-          "subject",
-          `[ASWIN VISHAL PORTFOLIO] Inquiry from ${trimmedName}`
-        );
-        formData.append("from_name", "Aswin Vishal Portfolio");
-
         const res = await fetch("https://api.web3forms.com/submit", {
           method: "POST",
-          body: formData,
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify({
+            access_key: web3FormsKey,
+            name: trimmedName,
+            email: trimmedEmail,
+            message: trimmedMessage,
+            subject: `[ASWIN VISHAL PORTFOLIO] Inquiry from ${trimmedName}`,
+            from_name: "Aswin Vishal Portfolio",
+          }),
         });
-        const json = (await res.json().catch(() => ({}))) as {
-          success?: boolean;
-          message?: string;
-        };
-        if (!res.ok || !json.success) {
+        const contentType = res.headers.get("content-type") || "";
+        if (contentType.includes("application/json")) {
+          const json = (await res.json().catch(() => ({}))) as {
+            success?: boolean;
+            message?: string;
+          };
+          if (!res.ok || !json.success) {
+            throw new Error(
+              json.message ||
+                "Direct delivery failed. Send via Gmail compose instead."
+            );
+          }
+        } else if (!res.ok) {
           throw new Error(
-            json.message ||
-              "Direct delivery failed. Send via Gmail compose instead."
+            "Direct delivery failed. Send via Gmail compose instead."
           );
         }
       } else {
