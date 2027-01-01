@@ -984,6 +984,7 @@ html[data-header-black] .site-header .theme-toggle:hover {
 }
 
 .social-link {
+  position: relative;
   appearance: none;
   border: 0;
   padding: 0;

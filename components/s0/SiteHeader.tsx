@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useLayoutEffect, useRef, useState } from "react";
-import { toast } from "@/components/ui/toast";
 import { PROFILE, S0ThemeName } from "@/data/portfolio";
 import { Classic } from "@/components/ui/classic";
 import { useCircularTheme } from "@/components/ui/CircularThemeProvider";
@@ -12,7 +11,7 @@ interface EmailCopyButtonProps {
   className?: string;
 }
 
-async function copyEmailAndNotify() {
+async function copyEmailToClipboard() {
   try {
     await navigator.clipboard.writeText(PROFILE.email);
   } catch {
@@ -26,29 +25,13 @@ async function copyEmailAndNotify() {
     document.execCommand("copy");
     document.body.removeChild(textarea);
   }
-
-  toast.success("Email copied", {
-    description: PROFILE.email,
-    duration: 4200,
-    action: {
-      label: "Open Gmail",
-      onClick: () =>
-        window.open(
-          `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
-            PROFILE.email
-          )}`,
-          "_blank",
-          "noopener,noreferrer"
-        ),
-    },
-  });
 }
 
 export function EmailCopyButton({ className = "" }: EmailCopyButtonProps) {
   const [copyCount, setCopyCount] = useState(0);
 
   const handleCopy = async () => {
-    await copyEmailAndNotify();
+    await copyEmailToClipboard();
     setCopyCount((c) => c + 1);
   };
 
@@ -70,15 +53,28 @@ export function EmailCopyButton({ className = "" }: EmailCopyButtonProps) {
 }
 
 export function GmailCopyIconButton({ className = "" }: EmailCopyButtonProps) {
+  const [copyCount, setCopyCount] = useState(0);
+
+  const handleCopy = async () => {
+    await copyEmailToClipboard();
+    setCopyCount((c) => c + 1);
+  };
+
   return (
     <button
       type="button"
-      onClick={() => void copyEmailAndNotify()}
+      onClick={handleCopy}
       className={`social-link social-link--gmail ${className}`.trim()}
       aria-label={`Copy Gmail address (${PROFILE.email})`}
       title={PROFILE.email}
-      data-click-bounce=""
-    />
+      data-click-burst=""
+    >
+      {copyCount > 0 && (
+        <span key={copyCount} className="copy-toast">
+          Copied!
+        </span>
+      )}
+    </button>
   );
 }
 

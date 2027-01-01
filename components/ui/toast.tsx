@@ -277,7 +277,7 @@ export function ToastCard({
               d={outline}
               fill="none"
               strokeWidth={2}
-              className="stroke-[#141011]/[0.14] dark:stroke-[#ff4533]/28"
+              className="stroke-[#faf5f0] dark:stroke-[#140f11]"
             />
           </svg>
         )}
@@ -328,7 +328,7 @@ export function ToastCard({
           data-slot="toast-close"
           onClick={() => sonner.dismiss(toastId)}
           // sits on the corner, outside the clipped card, so it never pushes the content around
-          className="absolute -left-1.5 -top-1.5 grid size-5 cursor-pointer place-items-center rounded-full bg-[#faf5f0] text-[#5a4c4f] opacity-0 shadow-[0_0_0_1px_rgba(20,16,17,0.14)] outline-none transition-[opacity,color] hover:text-[#141011] focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-[#ff2414]/60 group-hover/toast:opacity-100 motion-reduce:transition-none dark:bg-[#23191d] dark:text-[#a39598] dark:shadow-[0_0_0_1px_rgba(255,69,51,0.28)] dark:hover:text-[#f0e9e9] [@media(hover:none)]:hidden"
+          className="absolute -left-1.5 -top-1.5 grid size-5 cursor-pointer place-items-center rounded-full bg-[#faf5f0] text-[#5a4c4f] opacity-0 outline-none transition-[opacity,color] hover:text-[#141011] focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-[#ff2414]/60 group-hover/toast:opacity-100 motion-reduce:transition-none dark:bg-[#140f11] dark:text-[#a39598] dark:hover:text-[#f0e9e9] [@media(hover:none)]:hidden"
         >
           <svg
             viewBox="0 0 24 24"
