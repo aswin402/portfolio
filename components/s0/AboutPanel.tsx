@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { toast } from "@/components/ui/toast";
 import { PROFILE } from "@/data/portfolio";
 import Lanyard from "@/components/ui/Lanyard";
+import { Skeleton } from "@/components/ui/skeleton";
 import StatsCounter from "@/components/ui/stats-counter";
 import { GithubCalendar } from "@/components/ui/github-calendar";
 import { EmailCopyButton } from "./SiteHeader";
@@ -35,11 +36,25 @@ export function AboutPanel() {
   const [lanyardDropped, setLanyardDropped] = useState(false);
   const [lanyardNear, setLanyardNear] = useState(false);
   const [lanyardMounted, setLanyardMounted] = useState(false);
+  const [lanyardReady, setLanyardReady] = useState(false);
+  const [crestLoaded, setCrestLoaded] = useState(false);
   const [desktopAnchorX, setDesktopAnchorX] = useState(0.73);
   const [isDesktop, setIsDesktop] = useState(true);
 
   const contactRef = useRef<HTMLElement>(null);
   const laneRef = useRef<HTMLDivElement>(null);
+  const crestDarkRef = useRef<HTMLImageElement>(null);
+  const crestLightRef = useRef<HTMLImageElement>(null);
+
+  useEffect(() => {
+    if (
+      (crestDarkRef.current?.complete && crestDarkRef.current.naturalWidth > 0) ||
+      (crestLightRef.current?.complete && crestLightRef.current.naturalWidth > 0)
+    ) {
+      const id = window.requestAnimationFrame(() => setCrestLoaded(true));
+      return () => window.cancelAnimationFrame(id);
+    }
+  }, []);
 
   // Lazy-mount the heavy 3D Three.js Lanyard ONLY when #contact approaches the viewport,
   // and unmount cleanly ~950ms after retracting back up behind the navbar to reclaim GPU RAM.
@@ -48,7 +63,10 @@ export function AboutPanel() {
       const id = window.setTimeout(() => setLanyardMounted(true), 0);
       return () => window.clearTimeout(id);
     }
-    const id = window.setTimeout(() => setLanyardMounted(false), 950);
+    const id = window.setTimeout(() => {
+      setLanyardMounted(false);
+      setLanyardReady(false);
+    }, 950);
     return () => window.clearTimeout(id);
   }, [lanyardNear, lanyardDropped]);
 
@@ -287,20 +305,36 @@ export function AboutPanel() {
       {/* Primary About Section: Borderless Japanese Neo-Traditional AV Logo + Bio */}
       <section className="about-panel" aria-label="About Aswin Vishal A">
         <div
-          className="about-panel__logo-wrap about-panel__crest"
+          className="about-panel__logo-wrap about-panel__crest relative"
           title="Aswin Vishal A"
         >
+          {!crestLoaded && (
+            <Skeleton
+              variant="circle"
+              className="pointer-events-none absolute inset-[6%] z-[1]"
+            />
+          )}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
+            ref={crestDarkRef}
             src="/kurohi/aswin-logo-dark.webp"
             alt="Aswin Vishal A Japanese Neo-Traditional AV Logo"
-            className="about-crest__img about-crest__img--dark"
+            onLoad={() => setCrestLoaded(true)}
+            onError={() => setCrestLoaded(true)}
+            className={`about-crest__img about-crest__img--dark transition-opacity duration-300 ${
+              crestLoaded ? "opacity-100" : "opacity-0"
+            }`}
           />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
+            ref={crestLightRef}
             src="/kurohi/aswin-logo-light.webp"
             alt="Aswin Vishal A Japanese Neo-Traditional AV Logo"
-            className="about-crest__img about-crest__img--light"
+            onLoad={() => setCrestLoaded(true)}
+            onError={() => setCrestLoaded(true)}
+            className={`about-crest__img about-crest__img--light transition-opacity duration-300 ${
+              crestLoaded ? "opacity-100" : "opacity-0"
+            }`}
           />
         </div>
 
@@ -661,6 +695,18 @@ export function AboutPanel() {
             ref={laneRef}
             className="lg:col-span-5 relative bg-transparent -mt-px lg:mt-0 h-[470px] sm:h-[510px] lg:h-auto lg:min-h-[600px] flex flex-col"
           >
+            {lanyardDropped && !lanyardReady && (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 flex flex-col items-center justify-start pt-2"
+              >
+                <Skeleton className="w-7 h-20 rounded-none opacity-80" />
+                <div className="w-[218px] h-[306px] mt-1 p-3.5 rounded-[14px] border border-[#24191c] bg-[#140f11]/85 flex flex-col items-center gap-3">
+                  <Skeleton variant="pill" className="w-12 h-2.5" />
+                  <Skeleton className="w-full flex-1 rounded-[8px]" />
+                </div>
+              </div>
+            )}
             {!isDesktop && lanyardMounted && (
               <div className="relative flex-1 w-full h-full">
                 <Lanyard
@@ -683,6 +729,7 @@ export function AboutPanel() {
                   interactive={true}
                   intro={true}
                   dropped={lanyardDropped}
+                  onReady={() => setLanyardReady(true)}
                 />
               </div>
             )}
@@ -726,6 +773,7 @@ export function AboutPanel() {
             intro={true}
             dropped={lanyardDropped}
             passthrough={true}
+            onReady={() => setLanyardReady(true)}
           />
         </div>
       )}

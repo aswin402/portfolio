@@ -3378,3 +3378,58 @@ html[data-theme="light"] .cur.cur-snake {
   z-index: 9990 !important;
   font-family: var(--font-sans), Montserrat, sans-serif;
 }
+
+
+/* ==========================================================================
+   KUROHI ARCHITECTURAL LOADING SKELETONS (OBSIDIAN DARK & WASHI LIGHT)
+   ========================================================================== */
+:root,
+:root[data-theme="dark"] {
+  --kurohi-skel-base: #191214;
+  --kurohi-skel-sheen: rgba(255, 110, 74, 0.11);
+  --kurohi-skel-edge: rgba(240, 233, 233, 0.05);
+}
+
+:root[data-theme="light"] {
+  --kurohi-skel-base: #ebe2da;
+  --kurohi-skel-sheen: rgba(255, 255, 255, 0.65);
+  --kurohi-skel-edge: rgba(20, 16, 17, 0.06);
+}
+
+.kurohi-skeleton {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--kurohi-skel-base);
+  box-shadow: inset 0 0 0 1px var(--kurohi-skel-edge);
+}
+
+.kurohi-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translate3d(-100%, 0, 0);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--kurohi-skel-sheen) 50%,
+    transparent 100%
+  );
+  animation: kurohi-skeleton-sweep 1.45s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  pointer-events: none;
+}
+
+@keyframes kurohi-skeleton-sweep {
+  0% {
+    transform: translate3d(-100%, 0, 0);
+  }
+  100% {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kurohi-skeleton::after {
+    animation: none;
+    opacity: 0;
+  }
+}

@@ -42,6 +42,7 @@ export interface LanyardProps {
   intro?: boolean;
   dropped?: boolean;
   passthrough?: boolean;
+  onReady?: () => void;
   className?: string;
   style?: CSSProperties;
 }
@@ -898,10 +899,15 @@ const Lanyard = ({
   intro = true,
   dropped = true,
   passthrough = false,
+  onReady,
   className = '',
   style
 }: LanyardProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
+  const onReadyRef = useRef(onReady);
+  useEffect(() => {
+    onReadyRef.current = onReady;
+  }, [onReady]);
   const nextSettings: Settings = {
     frontImage,
     backImage,
@@ -1060,6 +1066,7 @@ const Lanyard = ({
     let hovering = false;
     let press: Press | null = null;
     let imageToken = 0;
+    let readyFired = false;
     let baseAnchorY = 2;
     let viewWorldHeight = 4;
     let liftOffset = settingsRef.current.dropped ? 0 : 1;
@@ -1231,6 +1238,10 @@ const Lanyard = ({
           images.strap = strap;
           paintFaces();
           repaintStrap();
+          if (!readyFired) {
+            readyFired = true;
+            onReadyRef.current?.();
+          }
         });
       }
       const faceKey = `${layoutKey}|${s.cardColor}|${s.imageFit}`;

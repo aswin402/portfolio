@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { CaseStudy } from "@/data/portfolio";
+import { SkeletonImage } from "@/components/ui/skeleton";
 
 /* ==========================================================================
    1. LIVE PROCEDURAL KUROHI WAVE CANVAS (Clean, No Fake Terminal Bar or Dots)
@@ -134,12 +135,13 @@ export function LiveAsciiHudCanvas({ compact = false }: { compact?: boolean }) {
 export function CaseCoverVisual({ study }: { study: CaseStudy }) {
   return (
     <div className="case-artwork">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
+      <SkeletonImage
         src={study.image}
         alt={`${study.title} Japanese Neo-Traditional illustration`}
         loading="lazy"
         decoding="async"
+        skeletonVariant="emblem"
+        wrapperClassName="w-full h-full"
         className="case-artwork__img"
       />
     </div>
@@ -366,11 +368,14 @@ export function SpatialARDeck({
       </div>
 
       {badge && (
-        /* eslint-disable-next-line @next/next/no-img-element */
-        <img
-          className="case-screens__badge"
+        <SkeletonImage
           src={badge}
           alt="System architecture emblem"
+          loading="lazy"
+          decoding="async"
+          skeletonVariant="circle"
+          wrapperClassName="case-screens__badge"
+          className="w-full h-full object-contain block"
         />
       )}
 

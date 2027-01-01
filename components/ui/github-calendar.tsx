@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { cn } from "@/lib/utils";
+import { Skeleton } from "./skeleton";
 import StatsCounter from "./stats-counter";
 
 interface ContributionDay {
@@ -300,13 +301,54 @@ export function GithubCalendar({
   }
 
   if (loading) {
+    const skelShape = getShapeClass(shape);
+    const skeletonCols = Array.from({ length: 52 }, (_, idx) => idx);
+    const skeletonRows = [0, 1, 2, 3, 4, 5, 6];
     return (
       <div
-        className={cn(
-          "w-full h-36 animate-pulse bg-[var(--kurohi-bg-surface)]",
-          className
+        role="status"
+        aria-label={`Loading live GitHub contributions for ${username}`}
+        className={cn("w-full flex flex-col gap-5", className)}
+      >
+        {showTotal && (
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="inline-flex items-center gap-2">
+              <Skeleton variant="circle" className="w-4 h-4 shrink-0" />
+              <Skeleton className="h-4 w-24" />
+            </div>
+            <Skeleton className="h-4 w-48" />
+          </div>
         )}
-      />
+
+        <div className="w-full overflow-x-auto pb-1">
+          <div
+            className="grid gap-[3px] min-w-[680px] w-full"
+            style={{ gridTemplateColumns: "repeat(52, minmax(0, 1fr))" }}
+          >
+            {skeletonCols.map((col) => (
+              <div key={`gh-skel-col-${col}`} className="flex flex-col gap-[3px]">
+                {skeletonRows.map((row) => (
+                  <div
+                    key={`gh-skel-${col}-${row}`}
+                    className={cn("kurohi-skeleton w-full aspect-square", skelShape)}
+                  />
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex items-center justify-end gap-1.5">
+          <Skeleton className="h-3 w-7" />
+          {[0, 1, 2, 3, 4].map((lvl) => (
+            <Skeleton
+              key={`gh-skel-legend-${lvl}`}
+              className={cn("w-[11px] h-[11px]", skelShape)}
+            />
+          ))}
+          <Skeleton className="h-3 w-8" />
+        </div>
+      </div>
     );
   }
 

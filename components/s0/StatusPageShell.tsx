@@ -15,6 +15,7 @@ import CircularThemeProvider, {
 } from "@/components/ui/CircularThemeProvider";
 import { FlappyCraneGame } from "@/components/ui/FlappyCraneGame";
 import { SerpentCursor } from "@/components/ui/SerpentCursor";
+import { SkeletonImage } from "@/components/ui/skeleton";
 import { getOfflineAssetUrl } from "@/lib/offlineAssets";
 
 const THEME_STORAGE_KEY = "kurohi-portfolio-theme";
@@ -227,10 +228,12 @@ export function StatusPageShell({
               height: "clamp(132px, 24dvh, 210px)",
             }}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+            <SkeletonImage
               src={getOfflineAssetUrl(spec.image)}
               alt={spec.imageAlt}
+              decoding="async"
+              skeletonVariant="emblem"
+              wrapperClassName="w-full h-full"
               className="w-full h-full object-contain block"
             />
           </div>

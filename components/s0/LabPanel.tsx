@@ -8,6 +8,7 @@ import {
   StackIconShape,
 } from "@/data/stack-icons";
 import AsciiGlitchRipple from "@/components/ui/ascii-glitch-ripple";
+import { SkeletonImage } from "@/components/ui/skeleton";
 import StatsCounter from "@/components/ui/stats-counter";
 import { LiveAsciiHudCanvas } from "./CaseVisuals";
 import { StandaloneCaseStudyPage } from "./CaseStudyReader";
@@ -174,15 +175,15 @@ export function LabPanel({
         >
           <div className="lg:col-span-6 space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center gap-6">
-              {/* Borderless Transparent Project Artwork */}
-              <div className="w-36 h-36 sm:w-40 sm:h-40 shrink-0 flex items-center justify-center">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={current.image}
-                  alt={`${current.title} illustration`}
-                  className="w-full h-full object-contain block"
-                />
-              </div>
+              {/* Borderless Transparent Project Artwork with Kurohi Skeleton */}
+              <SkeletonImage
+                src={current.image}
+                alt={`${current.title} illustration`}
+                decoding="async"
+                skeletonVariant="emblem"
+                wrapperClassName="w-36 h-36 sm:w-40 sm:h-40 shrink-0"
+                className="w-full h-full object-contain block"
+              />
               <div className="space-y-2">
                 <h2 className="font-[family-name:var(--font-anton)] text-3xl md:text-4xl uppercase leading-[0.95] text-[var(--kurohi-text)]">
                   <AsciiGlitchRipple as="span" dur={850} spread={1.15}>
@@ -253,17 +254,16 @@ export function LabPanel({
                     : "var(--kurohi-bg-elevated)",
                 }}
               >
-                {/* Borderless Miniature Cutout directly on Surface */}
-                <div className="w-16 h-16 shrink-0 flex items-center justify-center">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={item.image}
-                    alt={`${item.title} illustration`}
-                    loading="lazy"
-                    decoding="async"
-                    className="w-full h-full object-contain block"
-                  />
-                </div>
+                {/* Borderless Miniature Cutout directly on Surface with Kurohi Skeleton */}
+                <SkeletonImage
+                  src={item.image}
+                  alt={`${item.title} illustration`}
+                  loading="lazy"
+                  decoding="async"
+                  skeletonVariant="emblem"
+                  wrapperClassName="w-16 h-16 shrink-0"
+                  className="w-full h-full object-contain block"
+                />
 
                 <div className="min-w-0 flex-1 space-y-1.5">
                   <div className="flex items-baseline justify-between gap-3">

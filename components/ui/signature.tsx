@@ -4,6 +4,7 @@ import { useEffect, useId, useState } from "react";
 import { motion } from "motion/react";
 import * as opentype from "opentype.js";
 import { cn } from "@/lib/utils";
+import { Skeleton } from "./skeleton";
 
 export interface SignatureProps {
   /** Text to generate signature for */
@@ -48,6 +49,7 @@ export function Signature({
 }: SignatureProps) {
   const [paths, setPaths] = useState<GlyphStroke[]>([]);
   const [width, setWidth] = useState<number>(300);
+  const [loading, setLoading] = useState(true);
   const height = Math.round(fontSize * 2.1);
   const horizontalPadding = fontSize * 0.16;
   const baseline = Math.round(fontSize * 1.42);
@@ -105,11 +107,13 @@ export function Signature({
         if (controller.signal.aborted) return;
         setPaths(newPaths);
         setWidth(Math.max(120, Math.ceil(x + horizontalPadding)));
+        setLoading(false);
       } catch (error) {
         if (controller.signal.aborted) return;
         console.error("Signature component font load error:", error);
         setPaths([]);
         setWidth(text.length * fontSize * 0.6);
+        setLoading(false);
       }
     }
 
@@ -123,6 +127,24 @@ export function Signature({
     hidden: { pathLength: 0, opacity: 0 },
     visible: { pathLength: 1, opacity: 1 },
   };
+
+  if (loading && paths.length === 0) {
+    const estWidth = Math.max(160, Math.min(340, Math.round(text.length * fontSize * 0.52)));
+    return (
+      <span
+        role="status"
+        aria-label={`Loading ${text}`}
+        className={cn("inline-flex items-center justify-center", className)}
+        style={{ width: estWidth, height }}
+      >
+        <Skeleton
+          variant="pill"
+          className="w-[84%] opacity-75"
+          style={{ height: Math.max(22, Math.round(fontSize * 0.62)) }}
+        />
+      </span>
+    );
+  }
 
   return (
     <motion.svg

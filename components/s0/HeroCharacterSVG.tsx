@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   CharacterSvgView,
   CharacterViewMode,
@@ -59,9 +60,19 @@ export function HeroCharacterSVG({
   const rightLashRef = useRef<SVGPathElement>(null);
 
   const [isDragging, setIsDragging] = useState(false);
+  const [frontLoaded, setFrontLoaded] = useState(false);
+  const frontImgRef = useRef<HTMLImageElement>(null);
   // Only load & decode the 7 side/back 360° views once the user interacts or selects another view
   const [turntableArmed, setTurntableArmed] = useState(viewMode !== "front");
   const wakeLoopRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    const img = frontImgRef.current;
+    if (img && img.complete && img.naturalWidth > 0) {
+      const id = window.requestAnimationFrame(() => setFrontLoaded(true));
+      return () => window.cancelAnimationFrame(id);
+    }
+  }, []);
 
   const isAutoSpin = viewMode === "auto";
   const allViewsMounted = turntableArmed || viewMode !== "front";
@@ -271,6 +282,17 @@ export function HeroCharacterSVG({
       >
         {/* Grounded organic breathing container anchored at shoe soles */}
         <div ref={breatheRef} className="hero-svg-breathe">
+          {!frontLoaded && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 flex items-center justify-center"
+            >
+              <Skeleton
+                variant="pill"
+                className="w-[46%] h-[78%] opacity-40"
+              />
+            </div>
+          )}
           {mountedViews.map((view) => (
             <div
               key={view}
@@ -285,6 +307,7 @@ export function HeroCharacterSVG({
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
+                ref={view === "front" ? frontImgRef : undefined}
                 src={SVG_VIEW_SRC[view]}
                 alt={
                   view === "front"
@@ -295,7 +318,15 @@ export function HeroCharacterSVG({
                 decoding="async"
                 fetchPriority={view === "front" ? "high" : "low"}
                 draggable={false}
-                className="hero-svg-layer"
+                onLoad={view === "front" ? () => setFrontLoaded(true) : undefined}
+                onError={view === "front" ? () => setFrontLoaded(true) : undefined}
+                className={`hero-svg-layer${
+                  view === "front"
+                    ? ` transition-opacity duration-300 ${
+                        frontLoaded ? "opacity-100" : "opacity-0"
+                      }`
+                    : ""
+                }`}
               />
 
               {/* Subtle calibrated eyelid blink overlay on Front view only */}

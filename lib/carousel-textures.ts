@@ -52,6 +52,24 @@ export function createCarouselCardTexture(
 
     if (artImg) {
       ctx.drawImage(artImg, artX, artY, artSize, artSize);
+    } else {
+      // Subtle Kurohi circular emblem skeleton placeholder while cutout image fetches
+      const cx = width / 2;
+      const cy = artY + artSize / 2;
+      const r = artSize * 0.38;
+      ctx.save();
+      ctx.fillStyle = isDarkCard
+        ? "rgba(255, 69, 51, 0.045)"
+        : "rgba(20, 16, 17, 0.045)";
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = isDarkCard
+        ? "rgba(240, 233, 233, 0.09)"
+        : "rgba(20, 16, 17, 0.09)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.restore();
     }
 
     // 3. Restrained editorial title & concise plain subtitle

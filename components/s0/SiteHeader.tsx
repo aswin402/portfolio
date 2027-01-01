@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useLayoutEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { PROFILE, S0ThemeName } from "@/data/portfolio";
 import { Classic } from "@/components/ui/classic";
 import { useCircularTheme } from "@/components/ui/CircularThemeProvider";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export type NavTabId = "work" | "lab" | "about";
 
@@ -98,6 +99,9 @@ export function SiteHeader({
   theme,
 }: SiteHeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [logoLoaded, setLogoLoaded] = useState(false);
+  const logoDarkRef = useRef<HTMLImageElement>(null);
+  const logoLightRef = useRef<HTMLImageElement>(null);
   const tabsRef = useRef<HTMLElement>(null);
   const btnRefs = useRef<Partial<Record<NavTabId, HTMLButtonElement | null>>>({});
   const [indicator, setIndicator] = useState<{ left: number; width: number }>({
@@ -106,6 +110,16 @@ export function SiteHeader({
   });
   const { triggerTransition } = useCircularTheme();
   const isDark = theme === "Dark";
+
+  useEffect(() => {
+    if (
+      (logoDarkRef.current?.complete && logoDarkRef.current.naturalWidth > 0) ||
+      (logoLightRef.current?.complete && logoLightRef.current.naturalWidth > 0)
+    ) {
+      const id = window.requestAnimationFrame(() => setLogoLoaded(true));
+      return () => window.cancelAnimationFrame(id);
+    }
+  }, []);
 
   useLayoutEffect(() => {
     const syncIndicator = () => {
@@ -151,18 +165,34 @@ export function SiteHeader({
             onClick={() => handleSelectTab("work")}
             data-click-burst=""
           >
-            <span className="logo-mark">
+            <span className="logo-mark relative">
+              {!logoLoaded && (
+                <Skeleton
+                  variant="circle"
+                  className="pointer-events-none absolute inset-0"
+                />
+              )}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
+                ref={logoDarkRef}
                 src="/kurohi/aswin-logo-dark.webp"
                 alt="Aswin Vishal A Japanese Neo-Traditional AV Logo"
-                className="logo-mark__img logo-mark__img--dark"
+                onLoad={() => setLogoLoaded(true)}
+                onError={() => setLogoLoaded(true)}
+                className={`logo-mark__img logo-mark__img--dark transition-opacity duration-200 ${
+                  logoLoaded ? "opacity-100" : "opacity-0"
+                }`}
               />
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
+                ref={logoLightRef}
                 src="/kurohi/aswin-logo-light.webp"
                 alt="Aswin Vishal A Japanese Neo-Traditional AV Logo"
-                className="logo-mark__img logo-mark__img--light"
+                onLoad={() => setLogoLoaded(true)}
+                onError={() => setLogoLoaded(true)}
+                className={`logo-mark__img logo-mark__img--light transition-opacity duration-200 ${
+                  logoLoaded ? "opacity-100" : "opacity-0"
+                }`}
               />
             </span>
           </button>
