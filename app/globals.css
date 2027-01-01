@@ -895,7 +895,9 @@ html[data-header-black] .site-header .theme-toggle:hover {
 .email-copy {
   appearance: none;
   position: relative;
-  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 0;
   border: 0;
   background: transparent;
   color: var(--header-ink);
@@ -903,7 +905,7 @@ html[data-header-black] .site-header .theme-toggle:hover {
   font-family: inherit;
   font-size: 0.82rem;
   font-weight: 600;
-  line-height: 1;
+  line-height: 1.38;
   white-space: nowrap;
   text-transform: none;
 }
