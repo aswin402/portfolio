@@ -3466,10 +3466,15 @@ html[data-theme="light"] .cur.cur-snake {
 }
 
 /* ==========================================================================
-   KUROHI OPTICAL CROSS-BLUR PAGE TRANSITION (GREAT UI + THEME-TOGGLE CURVE)
-   GPU-composited multi-stop logarithmic blur (mirrors CircularThemeProvider's
-   62% optical curve & cubic-bezier(0.22, 1, 0.36, 1) silky deceleration).
+   KUROHI OPTICAL CROSS-BLUR PAGE TRANSITION (VIEW TRANSITIONS + FALLBACK)
+   Matches CircularThemeProvider's 58–62% optical blur curve & silk easing.
+   Uses literal pixel blur values (never var()) so every engine interpolates
+   blur smoothly at 60–120fps.
    ========================================================================== */
+
+html[data-vt-keep-header="true"] .site-header {
+  view-transition-name: kurohi-header;
+}
 
 .kurohi-cross-blur-veil {
   position: fixed;
@@ -3478,24 +3483,22 @@ html[data-theme="light"] .cur.cur-snake {
   pointer-events: auto;
   background: radial-gradient(
     ellipse at 50% 44%,
-    rgba(var(--kurohi-bg-rgb), 0.32) 0%,
-    rgba(var(--kurohi-bg-rgb), 0.52) 100%
+    rgba(var(--kurohi-bg-rgb), 0.26) 0%,
+    rgba(var(--kurohi-bg-rgb), 0.48) 100%
   );
   will-change: opacity, backdrop-filter;
 }
 .kurohi-cross-blur-veil--entering {
-  animation: kurohi-cross-blur-in var(--cb-enter-ms, 380ms)
-    cubic-bezier(0.32, 0, 0.22, 1) both;
+  animation: kurohi-cross-blur-in 360ms cubic-bezier(0.32, 0, 0.22, 1) both;
 }
 .kurohi-cross-blur-veil--holding {
   opacity: 1;
-  backdrop-filter: blur(var(--cb-max-blur, 24px));
-  -webkit-backdrop-filter: blur(var(--cb-max-blur, 24px));
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
 }
 .kurohi-cross-blur-veil--exiting {
   pointer-events: none;
-  animation: kurohi-cross-blur-out var(--cb-exit-ms, 580ms)
-    cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: kurohi-cross-blur-out 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes kurohi-cross-blur-in {
@@ -3506,26 +3509,26 @@ html[data-theme="light"] .cur.cur-snake {
   }
   46% {
     opacity: 0.72;
-    backdrop-filter: blur(var(--cb-mid-enter-blur, 10px));
-    -webkit-backdrop-filter: blur(var(--cb-mid-enter-blur, 10px));
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
   }
   100% {
     opacity: 1;
-    backdrop-filter: blur(var(--cb-max-blur, 24px));
-    -webkit-backdrop-filter: blur(var(--cb-max-blur, 24px));
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
   }
 }
 
 @keyframes kurohi-cross-blur-out {
   0% {
     opacity: 1;
-    backdrop-filter: blur(var(--cb-max-blur, 24px));
-    -webkit-backdrop-filter: blur(var(--cb-max-blur, 24px));
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
   }
   58% {
     opacity: 0.42;
-    backdrop-filter: blur(var(--cb-mid-exit-blur, 7px));
-    -webkit-backdrop-filter: blur(var(--cb-mid-exit-blur, 7px));
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
   }
   100% {
     opacity: 0;
@@ -3539,73 +3542,72 @@ html[data-theme="light"] .cur.cur-snake {
   width: 100%;
 }
 
-/* 1. Lateral Tab Switch (Work <-> Lab <-> About, Let's Connect) */
+/* Fallback Stage Transitions (only active on browsers without View Transitions API) */
 .nav-stage--tab.nav-stage--exiting {
   pointer-events: none;
-  animation: kurohi-soft-dim 0.38s cubic-bezier(0.32, 0, 0.22, 1) forwards;
+  animation: kurohi-stage-blur-out 360ms cubic-bezier(0.32, 0, 0.22, 1) forwards;
 }
 .nav-stage--tab.nav-stage--entering {
-  animation: kurohi-soft-bloom 0.58s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both;
+  animation: kurohi-stage-blur-in 560ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both;
 }
 .nav-stage--tab.nav-stage--entering > .work-hero,
 .nav-stage--tab.nav-stage--entering > .case-stack,
 .nav-stage--tab.nav-stage--entering > .lab-view-root > section,
 .nav-stage--tab.nav-stage--entering > .about-view-root > section {
-  animation: kurohi-tab-glide-in 0.58s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both;
+  animation: kurohi-tab-glide-in 560ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both;
 }
 
-/* 2. Hierarchical Dive: Gallery -> Case Study Open */
 .nav-stage--case-open.nav-stage--exiting {
   pointer-events: none;
-  animation: kurohi-soft-dim 0.38s cubic-bezier(0.32, 0, 0.22, 1) forwards;
+  animation: kurohi-stage-blur-out 360ms cubic-bezier(0.32, 0, 0.22, 1) forwards;
 }
 .nav-stage--case-open.nav-stage--exiting .case-frame {
-  animation: kurohi-frame-dive-out 0.38s cubic-bezier(0.32, 0, 0.22, 1) forwards;
+  animation: kurohi-frame-dive-out 360ms cubic-bezier(0.32, 0, 0.22, 1) forwards;
 }
 .nav-stage--case-open.nav-stage--entering .case-section--open {
-  animation: kurohi-case-dive-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both;
+  animation: kurohi-case-dive-in 580ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both;
 }
 
-/* 3. Hierarchical Return: Case Study -> Back to Gallery */
 .nav-stage--case-close.nav-stage--exiting {
   pointer-events: none;
 }
 .nav-stage--case-close.nav-stage--exiting .case-section--open {
-  animation: kurohi-case-step-out 0.38s cubic-bezier(0.32, 0, 0.22, 1) forwards;
+  animation: kurohi-case-step-out 360ms cubic-bezier(0.32, 0, 0.22, 1) forwards;
 }
 .nav-stage--case-close.nav-stage--entering {
-  animation: kurohi-soft-bloom 0.58s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both;
+  animation: kurohi-stage-blur-in 560ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both;
 }
 .nav-stage--case-close.nav-stage--entering .case-frame {
-  animation: kurohi-frame-return 0.58s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both;
+  animation: kurohi-frame-return 560ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both;
 }
 
-/* 4. Sequential Monograph Page-Turn: Case Study A -> Case Study B */
 .nav-stage--case-switch.nav-stage--exiting {
   pointer-events: none;
 }
 .nav-stage--case-switch.nav-stage--exiting .case-section--open {
-  animation: kurohi-case-turn-out 0.38s cubic-bezier(0.32, 0, 0.22, 1) forwards;
+  animation: kurohi-case-turn-out 360ms cubic-bezier(0.32, 0, 0.22, 1) forwards;
 }
 .nav-stage--case-switch.nav-stage--entering .case-section--open {
-  animation: kurohi-case-turn-in 0.58s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both;
+  animation: kurohi-case-turn-in 560ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both;
 }
 
-/* 5. Cross-Route Next.js App Router Entrance (app/template.tsx & Doc/Status Shells) */
+/* Cross-Route Next.js App Router Entrance (app/template.tsx & Doc/Status Shells) */
 .kurohi-route-enter {
-  animation: kurohi-soft-bloom 0.58s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: kurohi-stage-blur-in 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .kurohi-doc-main {
-  animation: kurohi-tab-glide-in 0.56s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: kurohi-tab-glide-in 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-@keyframes kurohi-soft-dim {
-  0% { opacity: 1; }
-  100% { opacity: 0.35; }
+@keyframes kurohi-stage-blur-out {
+  0% { opacity: 1; filter: blur(0px); }
+  50% { opacity: 0.55; filter: blur(8px); }
+  100% { opacity: 0.15; filter: blur(18px); }
 }
-@keyframes kurohi-soft-bloom {
-  0% { opacity: 0.35; }
-  100% { opacity: 1; }
+@keyframes kurohi-stage-blur-in {
+  0% { opacity: 0.15; filter: blur(18px); }
+  58% { opacity: 0.92; filter: blur(5px); }
+  100% { opacity: 1; filter: blur(0px); }
 }
 @keyframes kurohi-tab-glide-in {
   0% { transform: translate3d(0, 14px, 0); }
@@ -3616,22 +3618,24 @@ html[data-theme="light"] .cur.cur-snake {
   100% { transform: scale(0.976); }
 }
 @keyframes kurohi-case-dive-in {
-  0% { opacity: 0.3; transform: translate3d(0, 24px, 0) scale(0.984); }
-  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  0% { opacity: 0.15; filter: blur(18px); transform: translate3d(0, 24px, 0) scale(0.984); }
+  58% { opacity: 0.92; filter: blur(5px); }
+  100% { opacity: 1; filter: blur(0px); transform: translate3d(0, 0, 0) scale(1); }
 }
 @keyframes kurohi-case-step-out {
-  0% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-  100% { opacity: 0.3; transform: translate3d(0, 18px, 0) scale(0.986); }
+  0% { opacity: 1; filter: blur(0px); transform: translate3d(0, 0, 0) scale(1); }
+  100% { opacity: 0.15; filter: blur(18px); transform: translate3d(0, 18px, 0) scale(0.986); }
 }
 @keyframes kurohi-frame-return {
   0% { transform: scale(0.984); }
   100% { transform: scale(1); }
 }
 @keyframes kurohi-case-turn-out {
-  0% { opacity: 1; transform: translate3d(0, 0, 0); }
-  100% { opacity: 0.3; transform: translate3d(-22px, 0, 0); }
+  0% { opacity: 1; filter: blur(0px); transform: translate3d(0, 0, 0); }
+  100% { opacity: 0.15; filter: blur(16px); transform: translate3d(-22px, 0, 0); }
 }
 @keyframes kurohi-case-turn-in {
-  0% { opacity: 0.3; transform: translate3d(24px, 0, 0); }
-  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+  0% { opacity: 0.15; filter: blur(16px); transform: translate3d(24px, 0, 0); }
+  58% { opacity: 0.92; filter: blur(4px); }
+  100% { opacity: 1; filter: blur(0px); transform: translate3d(0, 0, 0); }
 }

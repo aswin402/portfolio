@@ -386,11 +386,12 @@ export function PortfolioShell({
       () => {
         scrollToForm();
         window.setTimeout(scrollToForm, 120);
-      }
+      },
+      () => import("./AboutPanel")
     );
   }, [lenisRef, runTransition]);
 
-  // Tab navigation with History API sync & smooth lateral dissolve
+  // Tab navigation with History API sync & smooth optical cross-blur
   const handleTabChange = useCallback(
     (tab: NavTabId) => {
       const cur = navStateRef.current;
@@ -407,6 +408,12 @@ export function PortfolioShell({
       }
 
       setVisualTab(tab);
+      const preload =
+        tab === "lab"
+          ? () => import("./LabPanel")
+          : tab === "about"
+          ? () => import("./AboutPanel")
+          : () => import("./HeroCarousel3D");
       runTransition(
         "tab",
         () => {
@@ -421,7 +428,8 @@ export function PortfolioShell({
         () => {
           scrollInstant(0);
           window.dispatchEvent(new Event("scroll"));
-        }
+        },
+        preload
       );
     },
     [visualTab, navPhase, lenisRef, runTransition, scrollInstant]
@@ -640,15 +648,14 @@ export function PortfolioShell({
         theme={theme}
       />
 
-      {/* Great UI Cross-Blur Page Transition Veil — Matched to Circular Theme Blur Curve */}
+      {/* Great UI Cross-Blur Fallback Veil (for browsers without View Transitions API) */}
       <CrossBlurPageTransition
         trigger={blurTrigger}
         onViewSwap={handleViewSwap}
         onComplete={handleTransitionComplete}
-        enterDuration={0.38}
-        holdDuration={0.045}
-        exitDuration={0.58}
-        maxBlur={24}
+        enterDuration={0.36}
+        holdDuration={0.04}
+        exitDuration={0.56}
       />
 
       {/* Floating Kurohi-Themed Back Button */}
