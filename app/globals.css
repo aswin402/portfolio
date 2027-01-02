@@ -540,10 +540,12 @@ html.lenis.lenis-smooth {
     opacity var(--case-open-duration, 0.4s) var(--case-open-ease, ease);
 }
 .page--case-open .site-header,
+.page--case-opening .site-header,
 .page--case-closing .site-header {
   background-color: var(--kurohi-bg);
 }
-.page--case-open .site-header {
+.page--case-open .site-header,
+.page--case-opening .site-header {
   transform: translateY(-100%);
   opacity: 0;
   pointer-events: none;
@@ -1785,11 +1787,20 @@ html[data-last-case-docked] .case-divider-pin {
   border-color: transparent;
   overflow: hidden;
   padding: clamp(64px, 7vh, 84px) clamp(24px, 4vw, 56px) clamp(32px, 4vh, 52px);
-  animation: case-open-frame-in 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-@keyframes case-open-frame-in {
-  0% { transform: scale(0.96); opacity: 0.6; }
-  to { transform: scale(1); opacity: 1; }
+.case-section--open .case-artwork__img {
+  animation: case-open-art-settle 0.62s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.case-section--open .case-cover__content {
+  animation: case-open-copy-settle 0.56s cubic-bezier(0.16, 1, 0.3, 1) 0.06s both;
+}
+@keyframes case-open-art-settle {
+  0% { transform: scale(0.95) translateY(10px); opacity: 0.72; }
+  to { transform: scale(1) translateY(0); opacity: 1; }
+}
+@keyframes case-open-copy-settle {
+  0% { transform: translateY(14px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
 }
 .case-section--open .case-frame::before,
 .case-section--open .case-frame__safe,
@@ -1870,7 +1881,14 @@ html[data-last-case-docked] .case-divider-pin {
   opacity: 1;
   transform: translateY(0);
   pointer-events: auto;
-  transition-delay: 0.2s;
+  transition-delay: 0.16s;
+}
+.page--case-closing .case-back {
+  opacity: 0 !important;
+  transform: translateY(-16px) !important;
+  pointer-events: none !important;
+  transition-delay: 0s !important;
+  transition-duration: 0.18s !important;
 }
 
 /* Kurohi Obsidian Metadata + Intro Banner */
@@ -3432,4 +3450,111 @@ html[data-theme="light"] .cur.cur-snake {
     animation: none;
     opacity: 0;
   }
+  .kurohi-route-enter,
+  .kurohi-doc-main,
+  .nav-stage,
+  .nav-stage > *,
+  .nav-stage .case-section--open,
+  .nav-stage .case-frame,
+  .case-section--open .case-artwork__img,
+  .case-section--open .case-cover__content {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ==========================================================================
+   KUROHI CROSS-BLUR NAVIGATION CHOREOGRAPHY
+   Pairs subtly with Great UI CrossBlurPageTransition (compositor-only,
+   clears transforms cleanly at rest so sticky & fixed descendants stay native).
+   ========================================================================== */
+
+.nav-stage {
+  position: relative;
+  width: 100%;
+}
+
+/* 1. Lateral Tab Switch (Work <-> Lab <-> About, Let's Connect) */
+.nav-stage--tab.nav-stage--exiting {
+  pointer-events: none;
+}
+.nav-stage--tab.nav-stage--entering > .work-hero,
+.nav-stage--tab.nav-stage--entering > .case-stack,
+.nav-stage--tab.nav-stage--entering > .lab-view-root > section,
+.nav-stage--tab.nav-stage--entering > .about-view-root > section {
+  animation: kurohi-tab-glide-in 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* 2. Hierarchical Dive: Gallery -> Case Study Open */
+.nav-stage--case-open.nav-stage--exiting {
+  pointer-events: none;
+}
+.nav-stage--case-open.nav-stage--exiting .case-frame {
+  animation: kurohi-frame-dive-out 0.28s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+.nav-stage--case-open.nav-stage--entering .case-section--open {
+  animation: kurohi-case-dive-in 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* 3. Hierarchical Return: Case Study -> Back to Gallery */
+.nav-stage--case-close.nav-stage--exiting {
+  pointer-events: none;
+}
+.nav-stage--case-close.nav-stage--exiting .case-section--open {
+  animation: kurohi-case-step-out 0.28s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+.nav-stage--case-close.nav-stage--entering .case-frame {
+  animation: kurohi-frame-return 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* 4. Sequential Monograph Page-Turn: Case Study A -> Case Study B */
+.nav-stage--case-switch.nav-stage--exiting {
+  pointer-events: none;
+}
+.nav-stage--case-switch.nav-stage--exiting .case-section--open {
+  animation: kurohi-case-turn-out 0.28s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+.nav-stage--case-switch.nav-stage--entering .case-section--open {
+  animation: kurohi-case-turn-in 0.36s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* 5. Cross-Route Next.js App Router Entrance (app/template.tsx & Doc/Status Shells) */
+.kurohi-route-enter {
+  animation: kurohi-fade-in 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.kurohi-doc-main {
+  animation: kurohi-tab-glide-in 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes kurohi-fade-in {
+  0% { opacity: 0.72; }
+  100% { opacity: 1; }
+}
+@keyframes kurohi-tab-glide-in {
+  0% { transform: translate3d(0, 12px, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+@keyframes kurohi-frame-dive-out {
+  0% { transform: scale(1); }
+  100% { transform: scale(0.98); }
+}
+@keyframes kurohi-case-dive-in {
+  0% { transform: translate3d(0, 20px, 0) scale(0.986); }
+  100% { transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes kurohi-case-step-out {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(0, 16px, 0) scale(0.988); }
+}
+@keyframes kurohi-frame-return {
+  0% { transform: scale(0.986); }
+  100% { transform: scale(1); }
+}
+@keyframes kurohi-case-turn-out {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-18px, 0, 0); }
+}
+@keyframes kurohi-case-turn-in {
+  0% { transform: translate3d(20px, 0, 0); }
+  100% { transform: translate3d(0, 0, 0); }
 }

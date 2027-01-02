@@ -226,7 +226,7 @@ export function StatusPageShell({
         </header>
 
         {/* Centered Single-Column Japanese Neo-Traditional Composition — Viewport-Fit on All Screens */}
-        <main className="flex-1 w-full max-w-xl mx-auto px-5 sm:px-6 py-5 sm:py-8 flex flex-col items-center justify-center text-center">
+        <main className="kurohi-doc-main flex-1 w-full max-w-xl mx-auto px-5 sm:px-6 py-5 sm:py-8 flex flex-col items-center justify-center text-center">
           <div
             className="flex items-center justify-center mb-4 sm:mb-5 shrink-0"
             style={{

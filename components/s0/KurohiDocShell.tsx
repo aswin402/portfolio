@@ -154,7 +154,7 @@ export function KurohiDocShell({ activePath, children }: KurohiDocShellProps) {
           </nav>
         </header>
 
-        <main className="flex-1 w-full max-w-4xl mx-auto px-5 sm:px-8 md:px-10 py-12 md:py-16">
+        <main className="kurohi-doc-main flex-1 w-full max-w-4xl mx-auto px-5 sm:px-8 md:px-10 py-12 md:py-16">
           {children}
         </main>
 

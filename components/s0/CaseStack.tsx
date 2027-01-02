@@ -13,6 +13,7 @@ import {
 
 interface CaseStackProps {
   openCaseIndex: number | null;
+  caseReplayKey?: number;
   onOpenCase: (index: number) => void;
   onSwitchCase: (index: number) => void;
   onExplore?: () => void;
@@ -20,6 +21,7 @@ interface CaseStackProps {
 
 export function CaseStack({
   openCaseIndex,
+  caseReplayKey = 0,
   onOpenCase,
   onSwitchCase,
   onExplore,
@@ -188,6 +190,7 @@ export function CaseStack({
 
               {isOpen && (
                 <CaseStudyDetailBody
+                  key={`${study.slug}-${caseReplayKey}`}
                   study={study}
                   moreStudies={CASE_STUDIES}
                   onSwitchSlug={handleSwitchSlug}

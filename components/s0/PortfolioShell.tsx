@@ -24,6 +24,10 @@ import {
   useS0ScrollMetrics,
   useScrollReveal,
 } from "@/hooks/useS0Engine";
+import {
+  NavTransitionKind,
+  useNavTransition,
+} from "@/hooks/usePortfolioNavigation";
 import { IntroLoader, IntroPhase } from "./IntroLoader";
 import { NavTabId, SiteHeader } from "./SiteHeader";
 import {
@@ -34,6 +38,7 @@ import {
 import { CaseStack } from "./CaseStack";
 import { SiteFooter } from "./SiteFooter";
 import CircularThemeProvider from "@/components/ui/CircularThemeProvider";
+import CrossBlurPageTransition from "@/components/ui/CrossBlurPageTransition";
 import { SerpentCursor } from "@/components/ui/SerpentCursor";
 
 const HeroCarousel3D = dynamic(
@@ -95,12 +100,23 @@ export function PortfolioShell({
   initialLabSlug,
 }: PortfolioShellProps) {
   const [activeTab, setActiveTab] = useState<NavTabId>(initialTab);
+  const [visualTab, setVisualTab] = useState<NavTabId>(initialTab);
   const [openCaseIndex, setOpenCaseIndex] = useState<number | null>(() =>
     findCaseIndexBySlug(initialCaseSlug)
   );
   const [openLabSlug, setOpenLabSlug] = useState<string | null>(() =>
     findLabSlug(initialLabSlug)
   );
+  const {
+    navKind,
+    navPhase,
+    blurTrigger,
+    caseReplayKey,
+    bumpCaseReplay,
+    runTransition,
+    handleViewSwap,
+    handleTransitionComplete,
+  } = useNavTransition();
   const theme = useSyncExternalStore(
     subscribeTheme,
     getThemeSnapshot,
@@ -144,6 +160,15 @@ export function PortfolioShell({
   const introStartedRef = useRef(skipIntro);
   const prevTabRef = useRef<NavTabId>(activeTab);
   const savedScrollYRef = useRef(0);
+  const navStateRef = useRef({
+    activeTab,
+    openCaseIndex,
+    openLabSlug,
+  });
+
+  useEffect(() => {
+    navStateRef.current = { activeTab, openCaseIndex, openLabSlug };
+  }, [activeTab, openCaseIndex, openLabSlug]);
 
   const isWork = activeTab === "work";
   const isCaseOpen = openCaseIndex !== null || openLabSlug !== null;
@@ -334,15 +359,7 @@ export function PortfolioShell({
 
   // Navigate directly from Homepage Footer "Let's Connect" to About -> Get in touch form
   const handleOpenContact = useCallback(() => {
-    setActiveTab("about");
-    setOpenCaseIndex(null);
-    setOpenLabSlug(null);
-    if (
-      window.location.pathname !== "/about" ||
-      window.location.hash !== "#contact"
-    ) {
-      window.history.pushState(null, "", "/about#contact");
-    }
+    setVisualTab("about");
     const scrollToForm = () => {
       const target = document.getElementById("contact");
       if (!target) return;
@@ -353,128 +370,215 @@ export function PortfolioShell({
       target.scrollIntoView({ behavior: "instant", block: "start" });
       window.dispatchEvent(new Event("scroll"));
     };
-    requestAnimationFrame(() => {
-      scrollToForm();
-      window.setTimeout(scrollToForm, 120);
-    });
-  }, [lenisRef]);
-
-  // Tab navigation with History API sync
-  const handleTabChange = useCallback(
-    (tab: NavTabId) => {
-      setActiveTab(tab);
-      setOpenCaseIndex(null);
-      setOpenLabSlug(null);
-      const nextPath = tab === "work" ? "/design" : `/${tab}`;
-      if (window.location.pathname !== nextPath || window.location.hash) {
-        window.history.pushState(null, "", nextPath);
-      }
-      requestAnimationFrame(() => scrollInstant(0));
-    },
-    [scrollInstant]
-  );
-
-  // Open Work Case Deep-Dive
-  const handleOpenCase = useCallback(
-    (index: number) => {
-      savedScrollYRef.current = window.scrollY;
-      setOpenCaseIndex(index);
-      setOpenLabSlug(null);
-      const slug = CASE_STUDIES[index]?.slug;
-      if (slug) {
-        const nextPath = `/design/${slug}`;
-        if (window.location.pathname !== nextPath) {
-          window.history.pushState(null, "", nextPath);
-        }
-      }
-      requestAnimationFrame(() => scrollInstant(0));
-    },
-    [scrollInstant]
-  );
-
-  // Open Lab Project Case Deep-Dive
-  const handleOpenLabCase = useCallback(
-    (slug: string) => {
-      if (!findLabSlug(slug)) return;
-      savedScrollYRef.current = window.scrollY;
-      setOpenCaseIndex(null);
-      setOpenLabSlug(slug);
-      const nextPath = `/lab/${slug}`;
-      if (window.location.pathname !== nextPath) {
-        window.history.pushState(null, "", nextPath);
-      }
-      requestAnimationFrame(() => scrollInstant(0));
-    },
-    [scrollInstant]
-  );
-
-  // Close Work or Lab Case Deep-Dive back to originating view + scroll position
-  const handleCloseCase = useCallback(() => {
-    const closingLab = openLabSlug !== null;
-    setOpenCaseIndex(null);
-    setOpenLabSlug(null);
-    const backPath = closingLab ? "/lab" : "/design";
-    if (window.location.pathname !== backPath) {
-      window.history.pushState(null, "", backPath);
-    }
-    const restoreY = savedScrollYRef.current;
-    requestAnimationFrame(() => {
-      scrollInstant(restoreY);
-      window.dispatchEvent(new Event("scroll"));
-    });
-  }, [openLabSlug, scrollInstant]);
-
-  // Switch directly to another Work case study from bottom teaser strip
-  const handleSwitchCase = useCallback(
-    (index: number) => {
-      setOpenCaseIndex(index);
-      setOpenLabSlug(null);
-      const slug = CASE_STUDIES[index]?.slug;
-      if (slug) {
-        const nextPath = `/design/${slug}`;
-        if (window.location.pathname !== nextPath) {
-          window.history.pushState(null, "", nextPath);
-        }
-      }
-      requestAnimationFrame(() => scrollInstant(0));
-    },
-    [scrollInstant]
-  );
-
-  // Switch directly to another Lab project case study from bottom teaser strip
-  const handleSwitchLabCase = useCallback(
-    (slug: string) => {
-      if (!findLabSlug(slug)) return;
-      setOpenCaseIndex(null);
-      setOpenLabSlug(slug);
-      const nextPath = `/lab/${slug}`;
-      if (window.location.pathname !== nextPath) {
-        window.history.pushState(null, "", nextPath);
-      }
-      requestAnimationFrame(() => scrollInstant(0));
-    },
-    [scrollInstant]
-  );
-
-  // Browser back/forward + Escape key to exit case study
-  useEffect(() => {
-    const onPopState = () => {
-      const path = window.location.pathname;
-      if (path.startsWith("/about")) {
+    runTransition(
+      "tab",
+      () => {
         setActiveTab("about");
         setOpenCaseIndex(null);
         setOpenLabSlug(null);
-      } else if (path.startsWith("/lab")) {
-        setActiveTab("lab");
-        setOpenCaseIndex(null);
-        const match = path.match(/^\/lab\/([^/]+)\/?$/);
-        setOpenLabSlug(match ? findLabSlug(match[1]) : null);
-      } else {
-        setActiveTab("work");
-        setOpenLabSlug(null);
-        const match = path.match(/^\/design\/([^/]+)\/?$/);
-        setOpenCaseIndex(match ? findCaseIndexBySlug(match[1]) : null);
+        if (
+          window.location.pathname !== "/about" ||
+          window.location.hash !== "#contact"
+        ) {
+          window.history.pushState(null, "", "/about#contact");
+        }
+      },
+      () => {
+        scrollToForm();
+        window.setTimeout(scrollToForm, 120);
       }
+    );
+  }, [lenisRef, runTransition]);
+
+  // Tab navigation with History API sync & smooth lateral dissolve
+  const handleTabChange = useCallback(
+    (tab: NavTabId) => {
+      const cur = navStateRef.current;
+      const curCaseOpen = cur.openCaseIndex !== null || cur.openLabSlug !== null;
+      if (tab === visualTab && !curCaseOpen && navPhase === "idle") {
+        if (window.scrollY > 8) {
+          if (lenisRef.current) {
+            lenisRef.current.scrollTo(0, { duration: 0.72 });
+          } else {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }
+        }
+        return;
+      }
+
+      setVisualTab(tab);
+      runTransition(
+        "tab",
+        () => {
+          setActiveTab(tab);
+          setOpenCaseIndex(null);
+          setOpenLabSlug(null);
+          const nextPath = tab === "work" ? "/design" : `/${tab}`;
+          if (window.location.pathname !== nextPath || window.location.hash) {
+            window.history.pushState(null, "", nextPath);
+          }
+        },
+        () => {
+          scrollInstant(0);
+          window.dispatchEvent(new Event("scroll"));
+        }
+      );
+    },
+    [visualTab, navPhase, lenisRef, runTransition, scrollInstant]
+  );
+
+  const pushPath = useCallback((nextPath: string, allowHashMatch = false) => {
+    const cur = allowHashMatch
+      ? `${window.location.pathname}${window.location.hash}`
+      : window.location.pathname;
+    if (cur !== nextPath) window.history.pushState(null, "", nextPath);
+  }, []);
+
+  // Open Work Case Deep-Dive with hierarchical dive transition
+  const handleOpenCase = useCallback(
+    (index: number) => {
+      if (navStateRef.current.openCaseIndex === index && navPhase !== "exiting") return;
+      savedScrollYRef.current = window.scrollY;
+      runTransition(
+        "case-open",
+        () => {
+          setOpenCaseIndex(index);
+          setOpenLabSlug(null);
+          bumpCaseReplay();
+          const slug = CASE_STUDIES[index]?.slug;
+          if (slug) pushPath(`/design/${slug}`);
+        },
+        () => scrollInstant(0)
+      );
+    },
+    [navPhase, runTransition, bumpCaseReplay, pushPath, scrollInstant]
+  );
+
+  // Open Lab Project Case Deep-Dive with hierarchical dive transition
+  const handleOpenLabCase = useCallback(
+    (slug: string) => {
+      if (!findLabSlug(slug)) return;
+      if (navStateRef.current.openLabSlug === slug && navPhase !== "exiting") return;
+      savedScrollYRef.current = window.scrollY;
+      runTransition(
+        "case-open",
+        () => {
+          setOpenCaseIndex(null);
+          setOpenLabSlug(slug);
+          bumpCaseReplay();
+          pushPath(`/lab/${slug}`);
+        },
+        () => scrollInstant(0)
+      );
+    },
+    [navPhase, runTransition, bumpCaseReplay, pushPath, scrollInstant]
+  );
+
+  // Close Work or Lab Case Deep-Dive smoothly back to originating view + exact scroll position
+  const handleCloseCase = useCallback(() => {
+    const cur = navStateRef.current;
+    if (cur.openCaseIndex === null && cur.openLabSlug === null) return;
+    const closingLab = cur.openLabSlug !== null;
+    const restoreY = savedScrollYRef.current;
+    runTransition(
+      "case-close",
+      () => {
+        setOpenCaseIndex(null);
+        setOpenLabSlug(null);
+        pushPath(closingLab ? "/lab" : "/design");
+      },
+      () => {
+        scrollInstant(restoreY);
+        window.dispatchEvent(new Event("scroll"));
+      }
+    );
+  }, [runTransition, pushPath, scrollInstant]);
+
+  // Switch directly to another Work case study with smooth monograph page-turn
+  const handleSwitchCase = useCallback(
+    (index: number) => {
+      runTransition(
+        "case-switch",
+        () => {
+          setOpenCaseIndex(index);
+          setOpenLabSlug(null);
+          bumpCaseReplay();
+          const slug = CASE_STUDIES[index]?.slug;
+          if (slug) pushPath(`/design/${slug}`);
+        },
+        () => scrollInstant(0)
+      );
+    },
+    [runTransition, bumpCaseReplay, pushPath, scrollInstant]
+  );
+
+  // Switch directly to another Lab project case study with smooth monograph page-turn
+  const handleSwitchLabCase = useCallback(
+    (slug: string) => {
+      if (!findLabSlug(slug)) return;
+      runTransition(
+        "case-switch",
+        () => {
+          setOpenCaseIndex(null);
+          setOpenLabSlug(slug);
+          bumpCaseReplay();
+          pushPath(`/lab/${slug}`);
+        },
+        () => scrollInstant(0)
+      );
+    },
+    [runTransition, bumpCaseReplay, pushPath, scrollInstant]
+  );
+
+  // Browser back/forward + Escape key to exit case study smoothly
+  useEffect(() => {
+    const onPopState = () => {
+      const path = window.location.pathname;
+      const prev = navStateRef.current;
+      const wasCaseOpen = prev.openCaseIndex !== null || prev.openLabSlug !== null;
+
+      let nextTab: NavTabId = "work";
+      let nextCaseIdx: number | null = null;
+      let nextLabSlug: string | null = null;
+
+      if (path.startsWith("/about")) {
+        nextTab = "about";
+      } else if (path.startsWith("/lab")) {
+        nextTab = "lab";
+        const match = path.match(/^\/lab\/([^/]+)\/?$/);
+        nextLabSlug = match ? findLabSlug(match[1]) : null;
+      } else {
+        nextTab = "work";
+        const match = path.match(/^\/design\/([^/]+)\/?$/);
+        nextCaseIdx = match ? findCaseIndexBySlug(match[1]) : null;
+      }
+
+      const willBeCaseOpen = nextCaseIdx !== null || nextLabSlug !== null;
+      const kind: NavTransitionKind =
+        wasCaseOpen && !willBeCaseOpen
+          ? "case-close"
+          : !wasCaseOpen && willBeCaseOpen
+          ? "case-open"
+          : wasCaseOpen && willBeCaseOpen
+          ? "case-switch"
+          : "tab";
+
+      setVisualTab(nextTab);
+      const restoreY = kind === "case-close" ? savedScrollYRef.current : 0;
+
+      runTransition(
+        kind,
+        () => {
+          setActiveTab(nextTab);
+          setOpenCaseIndex(nextCaseIdx);
+          setOpenLabSlug(nextLabSlug);
+          if (willBeCaseOpen) bumpCaseReplay();
+        },
+        () => {
+          scrollInstant(restoreY);
+          window.dispatchEvent(new Event("scroll"));
+        }
+      );
     };
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape" && (openCaseIndex !== null || openLabSlug !== null)) {
@@ -488,7 +592,10 @@ export function PortfolioShell({
       window.removeEventListener("popstate", onPopState);
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [openCaseIndex, openLabSlug, handleCloseCase]);
+  }, [openCaseIndex, openLabSlug, handleCloseCase, runTransition, bumpCaseReplay, scrollInstant]);
+
+  const isCaseOpening = navKind === "case-open" && navPhase === "exiting";
+  const isCaseClosing = navKind === "case-close" && navPhase === "exiting";
 
   const pageClassName = [
     "page",
@@ -496,6 +603,8 @@ export function PortfolioShell({
     `page--intro-${introPhase}`,
     spinStarted ? "page--surged" : "",
     isCaseOpen ? "page--case-open" : "",
+    isCaseOpening ? "page--case-opening" : "",
+    isCaseClosing ? "page--case-closing" : "",
   ]
     .filter(Boolean)
     .join(" ");
@@ -525,10 +634,20 @@ export function PortfolioShell({
 
       {/* Fixed 3-Column Header with Live Contour Inversion & Kurohi Theme Switcher */}
       <SiteHeader
-        activeTab={activeTab}
+        activeTab={visualTab}
         onTabChange={handleTabChange}
-        caseOpen={isCaseOpen}
+        caseOpen={isCaseOpen || isCaseOpening}
         theme={theme}
+      />
+
+      {/* Great UI Cross-Blur Page Transition Veil */}
+      <CrossBlurPageTransition
+        trigger={blurTrigger}
+        onViewSwap={handleViewSwap}
+        onComplete={handleTransitionComplete}
+        duration={0.56}
+        maxBlur={22}
+        ease="easeInOut"
       />
 
       {/* Floating Kurohi-Themed Back Button */}
@@ -536,8 +655,8 @@ export function PortfolioShell({
         className="case-back"
         type="button"
         onClick={handleCloseCase}
-        tabIndex={isCaseOpen ? 0 : -1}
-        aria-hidden={!isCaseOpen}
+        tabIndex={isCaseOpen && !isCaseClosing ? 0 : -1}
+        aria-hidden={!isCaseOpen || isCaseClosing}
         aria-label="Back"
         data-click-bounce=""
       >
@@ -556,6 +675,12 @@ export function PortfolioShell({
         <span className="case-back__label">Back</span>
       </button>
 
+      {/* Smooth Choreographed Route & Case Study Stage */}
+      <div
+        className={`nav-stage nav-stage--${navKind} nav-stage--${navPhase}`}
+        data-nav-kind={navKind}
+        data-nav-phase={navPhase}
+      >
       {/* ====================================================================
           WORK VIEW: 3D Three.js Cylinder Hero + Sticky Framed Case Stack + Footer
          ==================================================================== */}
@@ -632,6 +757,7 @@ export function PortfolioShell({
           {/* Sticky Double-Hairline Case Study Stack */}
           <CaseStack
             openCaseIndex={openCaseIndex}
+            caseReplayKey={caseReplayKey}
             onOpenCase={handleOpenCase}
             onSwitchCase={handleSwitchCase}
             onExplore={handleExplore}
@@ -648,6 +774,7 @@ export function PortfolioShell({
       {activeTab === "lab" && (
         <LabPanel
           openLabSlug={openLabSlug}
+          caseReplayKey={caseReplayKey}
           onOpenLabCase={handleOpenLabCase}
           onSwitchLabCase={handleSwitchLabCase}
         />
@@ -657,6 +784,7 @@ export function PortfolioShell({
           ABOUT VIEW: Custom AV Emblem + Resume Experience + Direct Dispatch
          ==================================================================== */}
       {activeTab === "about" && <AboutPanel />}
+      </div>
       </main>
       <SerpentCursor />
     </CircularThemeProvider>

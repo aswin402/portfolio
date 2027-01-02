@@ -83,12 +83,14 @@ function StackBrandIcon({ shapes }: { shapes: StackIconShape[] }) {
 
 interface LabPanelProps {
   openLabSlug?: string | null;
+  caseReplayKey?: number;
   onOpenLabCase?: (slug: string) => void;
   onSwitchLabCase?: (slug: string) => void;
 }
 
 export function LabPanel({
   openLabSlug = null,
+  caseReplayKey = 0,
   onOpenLabCase,
   onSwitchLabCase,
 }: LabPanelProps) {
@@ -144,6 +146,7 @@ export function LabPanel({
   if (openStudy) {
     return (
       <StandaloneCaseStudyPage
+        key={`${openStudy.slug}-${caseReplayKey}`}
         study={openStudy}
         moreStudies={LAB_CASE_STUDIES}
         onSwitchSlug={(slug) => onSwitchLabCase?.(slug)}
@@ -152,7 +155,7 @@ export function LabPanel({
   }
 
   return (
-    <div className="w-full bg-[var(--kurohi-bg)] text-[var(--kurohi-text)]">
+    <div className="lab-view-root w-full bg-[var(--kurohi-bg)] text-[var(--kurohi-text)]">
       {/* Editorial Lab Header */}
       <section className="max-w-6xl mx-auto px-4 sm:px-6 md:px-10 pt-8 pb-14 md:pt-14 md:pb-20">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 md:gap-6 pb-8 md:pb-10">

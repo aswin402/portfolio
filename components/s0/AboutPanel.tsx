@@ -306,7 +306,7 @@ export function AboutPanel() {
   };
 
   return (
-    <div className="w-full bg-[var(--kurohi-bg)] text-[var(--kurohi-text)]">
+    <div className="about-view-root w-full bg-[var(--kurohi-bg)] text-[var(--kurohi-text)]">
       {/* Primary About Section: Borderless Japanese Neo-Traditional AV Logo + Bio */}
       <section className="about-panel" aria-label="About Aswin Vishal A">
         <div
