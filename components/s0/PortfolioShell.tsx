@@ -640,14 +640,15 @@ export function PortfolioShell({
         theme={theme}
       />
 
-      {/* Great UI Cross-Blur Page Transition Veil */}
+      {/* Great UI Cross-Blur Page Transition Veil — Matched to Circular Theme Blur Curve */}
       <CrossBlurPageTransition
         trigger={blurTrigger}
         onViewSwap={handleViewSwap}
         onComplete={handleTransitionComplete}
-        duration={0.56}
-        maxBlur={22}
-        ease="easeInOut"
+        enterDuration={0.38}
+        holdDuration={0.045}
+        exitDuration={0.58}
+        maxBlur={24}
       />
 
       {/* Floating Kurohi-Themed Back Button */}

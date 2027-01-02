@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { motion, Transition } from "motion/react";
 import { cn } from "@/lib/utils";
 
 export interface CrossBlurPageTransitionProps {
@@ -9,23 +8,29 @@ export interface CrossBlurPageTransitionProps {
   onViewSwap?: () => void;
   onComplete?: () => void;
   className?: string;
-  duration?: number;
+  /** Duration (seconds) to ramp the optical blur veil up over the outgoing view. */
+  enterDuration?: number;
+  /** Brief hold (seconds) at peak blur while React paints the incoming view & scroll position. */
+  holdDuration?: number;
+  /** Duration (seconds) to melt the optical blur veil smoothly into sharp focus. */
+  exitDuration?: number;
   maxBlur?: number;
-  ease?: Transition["ease"];
 }
+
+type BlurPhase = "idle" | "entering" | "holding" | "exiting";
 
 export default function CrossBlurPageTransition({
   trigger,
   onViewSwap,
   onComplete,
   className,
-  duration = 0.56,
-  maxBlur = 22,
-  ease = "easeInOut",
+  enterDuration = 0.38,
+  holdDuration = 0.045,
+  exitDuration = 0.58,
+  maxBlur = 24,
 }: CrossBlurPageTransitionProps) {
-  const [transitionState, setTransitionState] = useState<
-    "idle" | "entering" | "exiting"
-  >("idle");
+  const [phase, setPhase] = useState<BlurPhase>("idle");
+  const [runKey, setRunKey] = useState(0);
   const onViewSwapRef = useRef(onViewSwap);
   const onCompleteRef = useRef(onComplete);
 
@@ -46,57 +51,60 @@ export default function CrossBlurPageTransition({
       return;
     }
 
+    const enterMs = Math.round(enterDuration * 1000);
+    const holdMs = Math.round(holdDuration * 1000);
+    const exitMs = Math.round(exitDuration * 1000);
+
     const startId = window.requestAnimationFrame(() => {
-      setTransitionState("entering");
+      setRunKey((k) => k + 1);
+      setPhase("entering");
     });
 
-    const halfTime = (duration / 2) * 1000;
-
     const swapTimeout = window.setTimeout(() => {
+      setPhase("holding");
       onViewSwapRef.current?.();
-      setTransitionState("exiting");
-    }, halfTime);
+    }, enterMs);
+
+    const exitTimeout = window.setTimeout(() => {
+      setPhase("exiting");
+    }, enterMs + holdMs);
 
     const doneTimeout = window.setTimeout(() => {
-      setTransitionState("idle");
+      setPhase("idle");
       onCompleteRef.current?.();
-    }, duration * 1000);
+    }, enterMs + holdMs + exitMs);
 
     return () => {
       window.cancelAnimationFrame(startId);
       window.clearTimeout(swapTimeout);
+      window.clearTimeout(exitTimeout);
       window.clearTimeout(doneTimeout);
     };
-  }, [trigger, duration]);
+  }, [trigger, enterDuration, holdDuration, exitDuration]);
 
-  if (transitionState === "idle") return null;
+  if (phase === "idle") return null;
 
-  const targetBlur =
-    transitionState === "entering" ? `blur(${maxBlur}px)` : "blur(0px)";
+  const midEnterBlur = Math.max(2, Math.round(maxBlur * 0.42));
+  const midExitBlur = Math.max(2, Math.round(maxBlur * 0.28));
 
   return (
-    <motion.div
+    <div
+      key={runKey}
       aria-hidden="true"
-      initial={{
-        opacity: 0,
-        backdropFilter: "blur(0px)",
-      }}
-      animate={{
-        opacity: transitionState === "entering" ? 1 : 0,
-        backdropFilter: targetBlur,
-      }}
-      transition={{
-        duration: duration / 2,
-        ease,
-      }}
-      style={{
-        WebkitBackdropFilter: targetBlur,
-      }}
+      style={
+        {
+          ["--cb-max-blur" as string]: `${maxBlur}px`,
+          ["--cb-mid-enter-blur" as string]: `${midEnterBlur}px`,
+          ["--cb-mid-exit-blur" as string]: `${midExitBlur}px`,
+          ["--cb-enter-ms" as string]: `${Math.round(enterDuration * 1000)}ms`,
+          ["--cb-exit-ms" as string]: `${Math.round(exitDuration * 1000)}ms`,
+        } as React.CSSProperties
+      }
       className={cn(
-        "fixed inset-0 z-[95] bg-[#f5efea]/18 dark:bg-[#0c090a]/28",
-        transitionState === "exiting"
-          ? "pointer-events-none"
-          : "pointer-events-auto",
+        "kurohi-cross-blur-veil",
+        phase === "entering" && "kurohi-cross-blur-veil--entering",
+        phase === "holding" && "kurohi-cross-blur-veil--holding",
+        phase === "exiting" && "kurohi-cross-blur-veil--exiting",
         className
       )}
     />
